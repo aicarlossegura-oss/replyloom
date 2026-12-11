@@ -45,7 +45,7 @@ function formatMoney(cents: number, currency: string) {
 function formatLastContacted(value: Date | number | null) {
   if (!value) return "Sin contacto"
   const date = value instanceof Date ? value : new Date(value)
-  if (Number.isNaN(date.getTime())) return "No contact yet"
+  if (Number.isNaN(date.getTime())) return "Sin contacto"
 
   return `Último contacto: ${new Intl.DateTimeFormat("es-PE", {
     month: "short",
