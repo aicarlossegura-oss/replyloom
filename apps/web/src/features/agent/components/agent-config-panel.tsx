@@ -68,10 +68,6 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
     )
   }
 
-  // `systemPrompt` is a nullable D1 column (packages/db/src/schema/agent.ts)
-  // even though the API response type declares it as `string` -- default
-  // it defensively rather than trust that type all the way through.
-  /* eslint-disable @typescript-eslint/no-unnecessary-condition */
   if (formLoadedFor !== workspaceId && config) {
     setFormLoadedFor(workspaceId)
     setEnabled(config.enabled)
@@ -89,7 +85,6 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
         scopeDescription !== config.scopeDescription ||
         systemPrompt !== (config.systemPrompt ?? "") ||
         replyInGroups !== config.replyInGroups
-  /* eslint-enable @typescript-eslint/no-unnecessary-condition */
 
   return (
     <Panel className="p-4 sm:p-5">
@@ -104,17 +99,12 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
               </Badge>
             </div>
             <p className="text-sm text-muted-foreground">
-              Answers messages the keyword rules don&rsquo;t catch — grounded
-              in your knowledge base and handed to a human when it&rsquo;s out
-              of scope.
+              Handles customer sales and service conversations using your knowledge base,
+              with human handoff when verification or intervention is required.
             </p>
           </div>
           <div className="flex flex-col items-end gap-1">
-            <Switch
-              checked={enabled}
-              onCheckedChange={setEnabled}
-              aria-label="Enable AI agent"
-            />
+            <Switch checked={enabled} onCheckedChange={setEnabled} aria-label="Enable AI agent" />
             <span className="text-xs text-muted-foreground">
               {enabled ? "Active" : "Standing by"}
             </span>
@@ -126,59 +116,50 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
             <Label htmlFor="agent-business-name">Business name</Label>
             <Input
               id="agent-business-name"
-              placeholder="e.g. Acme Coffee Roasters"
+              placeholder="e.g. SURGO"
               value={businessName}
               onChange={(e) => setBusinessName(e.target.value)}
             />
-            <p className="text-xs text-muted-foreground">
-              How the agent introduces itself.
-            </p>
+            <p className="text-xs text-muted-foreground">How the agent introduces the business.</p>
           </div>
 
           <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3">
             <div className="flex flex-col gap-0.5">
               <Label className="text-sm">Reply in groups</Label>
-              <p className="text-xs text-muted-foreground">
-                Off by default — it only answers private chats.
-              </p>
+              <p className="text-xs text-muted-foreground">Off by default — it only answers private chats.</p>
             </div>
-            <Switch
-              checked={replyInGroups}
-              onCheckedChange={setReplyInGroups}
-              aria-label="Reply in groups"
-            />
+            <Switch checked={replyInGroups} onCheckedChange={setReplyInGroups} aria-label="Reply in groups" />
           </div>
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="agent-scope">What you support</Label>
+          <Label htmlFor="agent-scope">Business scope</Label>
           <Textarea
             id="agent-scope"
             className="min-h-24"
-            placeholder="e.g. Coffee subscriptions, order questions, machine advice. We don't do custom roasting requests."
+            placeholder="e.g. Peru telecom sales: fiber internet, mobile plans, portability, and customer follow-up."
             value={scopeDescription}
             onChange={(e) => setScopeDescription(e.target.value)}
           />
           <p className="text-xs text-muted-foreground">
-            Anything outside this is politely refused and handed to a human.
+            Define the products and customer requests the agent may handle.
           </p>
         </div>
 
         <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/20 p-4">
           <div className="flex flex-col gap-1">
             <Label htmlFor="agent-system-prompt" className="text-sm font-semibold">
-              Custom system prompt
+              Business instructions (system prompt)
             </Label>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Add business-specific instructions for how the AI should respond.
-              These are added to the support agent&rsquo;s base rules and knowledge
-              grounding.
+              Set the agent's role, sales process, tone, qualification questions, and handoff rules.
+              These instructions work alongside the knowledge base and safety rules.
             </p>
           </div>
           <Textarea
             id="agent-system-prompt"
             className="min-h-36 resize-y bg-background"
-            placeholder={`Example:\n- Be warm and concise.\n- Always mention our 30-day return policy for refund questions.\n- Ask for the order number before checking an order.`}
+            placeholder={`Example:\n- You are a consultative sales assistant.\n- Ask one question at a time.\n- Never invent prices or availability.\n- Transfer identity and eligibility checks to a human.`}
             value={systemPrompt}
             maxLength={4000}
             onChange={(e) => setSystemPrompt(e.target.value)}
@@ -204,9 +185,7 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
               }
               disabled={saveMutation.isPending}
             >
-              {saveMutation.isPending && (
-                <Loader2Icon className="animate-spin" />
-              )}
+              {saveMutation.isPending && <Loader2Icon className="animate-spin" />}
               <SaveIcon />
               {saveMutation.isPending ? "Saving…" : "Save changes"}
             </Button>
