@@ -35,7 +35,7 @@ export interface Deal {
 }
 
 function formatMoney(cents: number, currency: string) {
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat("es-PE", {
     style: "currency",
     currency,
     maximumFractionDigits: 0,
@@ -43,11 +43,11 @@ function formatMoney(cents: number, currency: string) {
 }
 
 function formatLastContacted(value: Date | number | null) {
-  if (!value) return "No contact yet"
+  if (!value) return "Sin contacto"
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return "No contact yet"
 
-  return `Last contact ${new Intl.DateTimeFormat(undefined, {
+  return `Último contacto: ${new Intl.DateTimeFormat("es-PE", {
     month: "short",
     day: "numeric",
   }).format(date)}`
@@ -100,7 +100,7 @@ export function DealCard({
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={`Actions for ${deal.title}`}
+                aria-label={`Acciones para ${deal.title}`}
                 className="-mr-1 -mt-1 size-7 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
               />
             }
@@ -110,12 +110,12 @@ export function DealCard({
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => onEdit(deal)}>
               <PencilIcon />
-              Edit deal
+              Editar oportunidad
             </DropdownMenuItem>
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
                 <ArrowRightIcon />
-                Move to stage
+                Mover a etapa
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
                 {stages
@@ -136,7 +136,7 @@ export function DealCard({
               onClick={() => onDelete(deal)}
             >
               <TrashIcon />
-              Delete deal
+              Eliminar oportunidad
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -151,9 +151,9 @@ export function DealCard({
             {(deal.contactName ?? "?").slice(0, 1).toUpperCase()}
           </span>
           <span className="min-w-0 text-start">
-            <span className="block truncate">{deal.contactName ?? "Unassigned"}</span>
+            <span className="block truncate">{deal.contactName ?? "Sin asignar"}</span>
             <span className="block truncate text-[11px]">
-              {deal.contactPhone ?? "WhatsApp contact"}
+              {deal.contactPhone ?? "Contacto de WhatsApp"}
             </span>
           </span>
         </button>
