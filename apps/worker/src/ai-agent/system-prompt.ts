@@ -1,4 +1,5 @@
 import type { AgentConfig, RetrievedChunk } from "./types";
+import { SURGO_PERU_SYSTEM_PROMPT } from "./prompts/surgo-peru";
 
 /**
  * Builds the system prompt for the generator model.
