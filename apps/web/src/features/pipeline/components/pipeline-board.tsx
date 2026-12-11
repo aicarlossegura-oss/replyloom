@@ -62,7 +62,7 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
       createDeal({ data: { workspaceId, ...vars } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
-      toast.success("Deal created")
+      toast.success("Oportunidad creada")
     },
   })
 
@@ -71,7 +71,7 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
       updateDeal({ data: { workspaceId, ...vars, dealId } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
-      toast.success("Deal updated")
+      toast.success("Oportunidad actualizada")
     },
   })
 
@@ -79,7 +79,7 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
     mutationFn: (dealId: string) => deleteDeal({ data: { dealId } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
-      toast.success("Deal deleted")
+      toast.success("Oportunidad eliminada")
     },
   })
 
@@ -108,7 +108,7 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
     onError: (_err, _vars, context) => {
       if (context?.previous)
         queryClient.setQueryData(queryKey, context.previous)
-      toast.error("Couldn't move the deal. Please try again.")
+      toast.error("No se pudo mover la oportunidad. Inténtalo nuevamente.")
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   })
@@ -139,9 +139,9 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
       <div className="flex flex-1 flex-col gap-4 overflow-hidden">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold">Pipeline</h2>
+            <h2 className="text-lg font-semibold">Embudo comercial</h2>
             <p className="text-sm text-muted-foreground">
-              Drag deals between stages as they progress.
+              Arrastra las oportunidades según avance cada venta.
             </p>
           </div>
         </div>
@@ -216,14 +216,14 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this deal?</AlertDialogTitle>
+            <AlertDialogTitle>¿Eliminar esta oportunidad?</AlertDialogTitle>
             <AlertDialogDescription>
               &ldquo;{deleteTarget?.title}&rdquo; will be permanently removed
               from the pipeline. This can&rsquo;t be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (deleteTarget)
