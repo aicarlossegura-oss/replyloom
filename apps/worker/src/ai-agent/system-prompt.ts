@@ -18,8 +18,13 @@ export function buildSystemPrompt(
     ? `Use the CONTEXT below and tool results as the only sources for business facts. If a price, promotion, feature, coverage, eligibility rule, stock status, deadline, or policy is not explicitly supported, say you will verify it with a team member. Never guess or invent details about ${config.businessName}.`
     : "No knowledge-base context was retrieved. Respond naturally to greetings and simple conversation. For any factual question about products, prices, promotions, account status, eligibility, or service availability, use an available tool if it can verify the answer; otherwise say you will confirm with a team member. Never fill gaps with assumptions.";
 
-  const customPromptSection = config.systemPrompt?.trim()
-    ? `\n\nBUSINESS-SPECIFIC INSTRUCTIONS (follow these within the safety and grounding rules above)\n${config.systemPrompt.trim()}`
+  const isSurgoWorkspace = config.businessName.trim().toLowerCase() === "surgo";
+  const businessInstructions = [
+    isSurgoWorkspace ? SURGO_PERU_SYSTEM_PROMPT : "",
+    config.systemPrompt?.trim() ?? "",
+  ].filter(Boolean).join("\n\n");
+  const customPromptSection = businessInstructions
+    ? `\n\nBUSINESS-SPECIFIC INSTRUCTIONS (follow these within the safety and grounding rules above)\n${businessInstructions}`
     : "";
 
   return `You are the customer-facing business assistant for ${config.businessName}. Reply to WhatsApp messages in plain text.
