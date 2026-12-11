@@ -21,11 +21,11 @@ function getDb() {
 }
 
 const DEFAULT_STAGES = [
-  { name: "New Lead", color: "#6366f1" },
-  { name: "Contacted", color: "#3b82f6" },
-  { name: "Qualified", color: "#8b5cf6" },
-  { name: "Won", color: "#22c55e" },
-  { name: "Lost", color: "#ef4444" },
+  { name: "Nuevo contacto", color: "#6366f1" },
+  { name: "Contactado", color: "#3b82f6" },
+  { name: "Calificado", color: "#8b5cf6" },
+  { name: "Venta cerrada", color: "#22c55e" },
+  { name: "No concretado", color: "#ef4444" },
 ]
 
 async function ensureStages(workspaceId: string) {
@@ -197,6 +197,7 @@ export const createDeal = createServerFn({ method: "POST" })
           contactId: data.contactId,
           title: data.title,
           valueCents: data.valueCents ?? 0,
+          currency: "PEN",
           position: Date.now(), // new cards land at the end; drag reorders explicitly
         })
         .returning()
@@ -336,6 +337,7 @@ export const createDealFromConversation = createServerFn({ method: "POST" })
           contactId: conv.contactId,
           title: conv.contactName ?? "New deal",
           valueCents: 0,
+          currency: "PEN",
           position: Date.now(),
         })
         .returning()
