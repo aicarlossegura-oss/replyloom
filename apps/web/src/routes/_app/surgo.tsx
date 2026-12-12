@@ -105,7 +105,16 @@ async function readXlsx(file: File) {
     const relationId = firstSheet?.getAttribute("r:id")
     const relation = Array.from(rels.getElementsByTagName("Relationship")).find(r => r.getAttribute("Id") === relationId)
     const target = relation?.getAttribute("Target")
-    if (target) sheetPath = target.startsWith("/") ? target.slice(1) : target.startsWith("worksheets/") ? "xl/" + target : "xl/" + target.replace(/^\.\//, "")
+    if (target) {
+      const parts = (target.startsWith("/") ? target.slice(1) : "xl/" + target).split("/")
+      const normalized: string[] = []
+      for (const part of parts) {
+        if (!part || part === ".") continue
+        if (part === "..") normalized.pop()
+        else normalized.push(part)
+      }
+      sheetPath = normalized.join("/")
+    }
   }
   const sheetXml = await readEntry(sheetPath)
   if (!sheetXml) throw new Error("No se encontró la primera hoja del Excel.")
@@ -173,7 +182,7 @@ function SurgoWorkspace() {
   }
   return <main className="flex flex-1 flex-col gap-5">
     <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.18em] text-cyan-700"><span className="h-2 w-2 rounded-full bg-cyan-500"/> SURGO · Perú</div><h1 className="mt-1 text-2xl font-semibold tracking-tight">Centro de operaciones comerciales</h1><p className="mt-1 text-sm text-muted-foreground">Leads persistentes, campañas y evaluaciones independientes por operador.</p></div><label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90"><Upload className="h-4 w-4"/>{importMutation.isPending?"Importando…":"Importar Excel"}<input className="hidden" type="file" accept=".xlsx,.csv" disabled={importMutation.isPending} onChange={e=>importFile(e.target.files?.[0])}/></label></div>
-    <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"><strong>Importación real en base de datos.</strong> Se recomienda Excel .xlsx. También se admite CSV. Encabezados obligatorios: TELEFONO y OPERADOR_PROSPECTO. Se requiere TELEFONO y OPERADOR_PROSPECTO. La importación no envía WhatsApp automáticamente.</div>
+    <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"><strong>Importación real en base de datos.</strong> Se recomienda Excel .xlsx. También se admite CSV. Encabezados obligatorios: TELEFONO y OPERADOR_PROSPECTO. La importación no envía WhatsApp automáticamente.</div>
     <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <Metric label="Leads guardados" value={String(leads.length)} detail="Registros persistentes del espacio" icon={<FileSpreadsheet/>}/>
       <Metric label="Evaluaciones pendientes" value={String(pending)} detail="Por operador, independientes" icon={<Clock3/>}/>
