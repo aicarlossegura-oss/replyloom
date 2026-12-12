@@ -63,6 +63,8 @@ export interface Env {
   WHATSAPP_SESSION: DurableObjectNamespace;
   SCHEDULER: DurableObjectNamespace;
   DB: D1Database;
+  /** Optional one-way bridge to SURGO's existing commercial CRM D1. */
+  SURGO_CRM_DB?: D1Database;
   MEDIA: R2Bucket;
   BROADCAST_QUEUE: Queue<BroadcastQueueMessage>;
   AI: Ai;
