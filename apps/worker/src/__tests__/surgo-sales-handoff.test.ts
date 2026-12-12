@@ -12,6 +12,9 @@ describe("SURGO human follow-up acceptance", () => {
     "Quiero que me contacten",
     "Pueden llamarme",
     "Quiero hablar con un asesor",
+    "Necesito un asesor",
+    "Quiero un asesor",
+    "Que me contacte un asesor",
     "Autorizo que me contacten",
   ])("accepts explicit affirmative: %s", (message) => {
     expect(isExplicitHumanAcceptance(message)).toBe(true);
