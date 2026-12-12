@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { syncSurgoCrmMessage } from "../surgo-crm-sync";
 
-function fakeD1(existingId: string | null = null, existingDoNotContact = 0, existingOptIn = 1, existingAiEnabled = 1) {
+function fakeD1(existingId: string | null = null, existingDoNotContact = 0, existingOptIn = 1, existingAiEnabled = 1, existingActive = 1) {
   const calls: Array<{ sql: string; values: unknown[] }> = [];
   const database = {
     prepare(sql: string) {
@@ -14,7 +14,7 @@ function fakeD1(existingId: string | null = null, existingDoNotContact = 0, exis
         async first() {
           calls.push({ sql, values: [...values] });
           return sql.startsWith("SELECT id, do_not_contact, whatsapp_opt_in, ai_enabled, active FROM crm_contacts")
-            ? (existingId ? { id: existingId, do_not_contact: existingDoNotContact, whatsapp_opt_in: existingOptIn, ai_enabled: existingAiEnabled, active: 1 } : null)
+            ? (existingId ? { id: existingId, do_not_contact: existingDoNotContact, whatsapp_opt_in: existingOptIn, ai_enabled: existingAiEnabled, active: existingActive } : null)
             : null;
         },
         async run() {
@@ -129,6 +129,12 @@ describe("SURGO CRM WhatsApp bridge", () => {
 
   it("suppresses automatic replies when consent or AI enablement is missing", async () => {
     const { database } = fakeD1("contact-1", 0, 0, 0);
+    const suppress = await syncSurgoCrmMessage(database, { ...base, body: "Hola" });
+    expect(suppress).toBe(true);
+  });
+
+  it("suppresses automatic replies for inactive CRM contacts", async () => {
+    const { database } = fakeD1("contact-1", 0, 1, 1, 0);
     const suppress = await syncSurgoCrmMessage(database, { ...base, body: "Hola" });
     expect(suppress).toBe(true);
   });
