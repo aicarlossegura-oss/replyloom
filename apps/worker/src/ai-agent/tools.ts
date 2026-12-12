@@ -539,15 +539,18 @@ const recordSurgoSalesHandoffTool: ToolDefinition = {
       source: "replyloom",
     });
 
+    const contactUpdate = offerName === "Consulta comercial"
+      ? crm.prepare("UPDATE crm_contacts SET updated_at = ? WHERE id = ?").bind(now, contact.id)
+      : crm.prepare(`UPDATE crm_contacts
+          SET accepted_offer_id = ?, accepted_offer_name = ?, accepted_at = ?, updated_at = ?
+          WHERE id = ?`).bind(offerId, offerName, now, now, contact.id);
+
     await crm.batch([
       crm.prepare(`INSERT OR IGNORE INTO crm_sales_handoffs
         (id, contact_id, offer_id, offer_name, customer_acceptance, status, validation_notes, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, 'pendiente_validacion', ?, ?, ?)`)
         .bind(handoffId, contact.id, offerId, offerName, acceptance, reason, now, now),
-      crm.prepare(`UPDATE crm_contacts
-        SET accepted_offer_id = ?, accepted_offer_name = ?, accepted_at = ?, updated_at = ?
-        WHERE id = ?`)
-        .bind(offerId, offerName, now, now, contact.id),
+      contactUpdate,
       crm.prepare("INSERT OR IGNORE INTO crm_ai_events (id, contact_id, event_type, details) VALUES (?, ?, ?, ?)")
         .bind(`${handoffId}:event`, contact.id, "sales_handoff_created", details),
     ]);
