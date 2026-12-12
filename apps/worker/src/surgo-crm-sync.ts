@@ -79,6 +79,29 @@ export async function syncSurgoCrmMessage(
       .run();
   }
 
+  // Keep conversation text in the dedicated message table only when the
+  // contact has explicitly opted in and has not opted out. Never duplicate
+  // message bodies in the generic AI event log.
+  const mayPersistMessage = existing?.whatsapp_opt_in === 1 && existing.do_not_contact !== 1 && !isOptOut;
+  if (mayPersistMessage && input.body) {
+    const direction = input.fromMe ? "out" : "in";
+    const messageId = `replyloom:${contactId}:${input.waMessageId}:${direction}`;
+    await database
+      .prepare(`INSERT OR IGNORE INTO crm_messages
+        (id, contact_id, wa_message_id, direction, body, status, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`)
+      .bind(
+        messageId,
+        contactId,
+        input.waMessageId,
+        direction,
+        input.body,
+        input.fromMe ? "sent" : "received",
+        now,
+      )
+      .run();
+  }
+
   const eventType = input.fromMe ? "whatsapp_message_out" : isOptOut ? "whatsapp_opt_out" : "whatsapp_message_in";
   // Store message metadata, not message text: avoid duplicating customer PII
   // into the generic AI event log. Deterministic ID makes history replays safe.
