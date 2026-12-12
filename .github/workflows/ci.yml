@@ -81,6 +81,20 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: Package SURGO Cloudflare source ZIP
+        run: |
+          zip -qr surgo-cloudflare-source.zip . \
+            -x '.git/*' '*/node_modules/*' 'node_modules/*' \
+               '*/dist/*' 'dist/*' '.wrangler/*' '*/.wrangler/*' \
+               '*/.dev.vars' '*/.env' '*/.env.*' '!*.example' \
+               '*/wrangler.jsonc' '*/worker-configuration.d.ts'
+      - name: Upload SURGO Cloudflare source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: surgo-cloudflare-source
+          path: surgo-cloudflare-source.zip
+          if-no-files-found: error
+          retention-days: 14
 
   check-patches:
     name: Check Baileys patches
