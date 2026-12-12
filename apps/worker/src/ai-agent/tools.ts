@@ -382,7 +382,7 @@ function normalizeAcceptanceText(value: string): string {
 
 export function isExplicitHumanAcceptance(value: string): boolean {
   const normalized = normalizeAcceptanceText(value);
-  if (!normalized || /\b(no quiero|no me contacten|no me llamen|no autorizo|no acepto)\b/.test(normalized)) {
+  if (!normalized || /\b(no|nunca|jamas)\b/.test(normalized)) {
     return false;
   }
   return /^(si|de acuerdo|acepto|confirmo|adelante|ok|okay|por supuesto|claro)(?:\b|$)/.test(normalized) ||
