@@ -42,11 +42,11 @@ export async function syncSurgoCrmMessage(
 ): Promise<boolean> {
   // Only canonical phone JIDs are safe to associate. Skip groups, LIDs,
   // broadcasts and other address formats rather than guessing a phone number.
-  if (!database || !input.remoteJid.endsWith("@s.whatsapp.net")) return false;
+  if (!database || !input.remoteJid.endsWith("@s.whatsapp.net")) return !input.fromMe;
 
   const phone = input.remoteJid.replace(/@s\.whatsapp\.net$/i, "");
-  if (!/^\d{8,15}$/.test(phone) || !input.waMessageId) return false;
-  if (!Number.isFinite(input.timestampMs) || input.timestampMs <= 0) return false;
+  if (!/^\d{8,15}$/.test(phone) || !input.waMessageId) return !input.fromMe;
+  if (!Number.isFinite(input.timestampMs) || input.timestampMs <= 0) return !input.fromMe;
 
   const now = new Date(input.timestampMs).toISOString();
   const isOptOut = !input.fromMe && matchesStopKeyword(input.body);
