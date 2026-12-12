@@ -522,7 +522,7 @@ const recordSurgoSalesHandoffTool: ToolDefinition = {
     const offerId = args.offer_id ? String(args.offer_id).trim().slice(0, 128) : null;
     if (offerId) {
       const product = await crm
-        .prepare("SELECT id, name FROM crm_products WHERE id = ? AND active = 1 LIMIT 1")
+        .prepare("SELECT id, name FROM crm_products WHERE id = ? AND active = 1 AND (valid_until IS NULL OR date(valid_until) >= date('now')) LIMIT 1")
         .bind(offerId)
         .first<{ id: string; name: string }>();
       if (!product || normalizeAcceptanceText(product.name) !== normalizeAcceptanceText(offerName)) {
