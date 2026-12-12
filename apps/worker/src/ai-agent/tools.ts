@@ -64,6 +64,7 @@ export function buildDefaultRegistry(): ToolRegistry {
   registry.register(recentConversationTool);
   registry.register(lookupDealsTool);
   registry.register(escalateToHumanTool);
+  registry.register(recordSurgoSalesHandoffTool);
   return registry;
 }
 
@@ -366,6 +367,110 @@ const lookupDealsTool: ToolDefinition = {
     return dealRows
       .map((d) => `${d.title} — stage: ${stageName.get(d.stageId) ?? "unknown"}, value: ${d.currency} ${(d.valueCents / 100).toFixed(2)}`)
       .join("\n");
+  },
+};
+
+function normalizeAcceptanceText(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^\\p{L}\\p{N}\\s]/gu, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
+}
+
+export function isExplicitHumanAcceptance(value: string): boolean {
+  const normalized = normalizeAcceptanceText(value);
+  if (!normalized || /\\b(no quiero|no me contacten|no me llamen|no autorizo|no acepto)\\b/.test(normalized)) {
+    return false;
+  }
+  return /^(si|de acuerdo|acepto|confirmo|adelante|ok|okay|por supuesto|claro)(?:\\b|$)/.test(normalized) ||
+    /\\b(quiero que me contacten|pueden contactarme|pueden llamarme|quiero hablar con un asesor|autorizo que me contacten)\\b/.test(normalized);
+}
+
+const recordSurgoSalesHandoffTool: ToolDefinition = {
+  name: "record_surgo_sales_handoff",
+  description:
+    "Create a SURGO CRM handoff for human validation ONLY after the customer explicitly accepts human follow-up. The customer's exact latest message must be supplied as customer_acceptance. This records a pending validation, never a completed sale.",
+  parameters: {
+    type: "object",
+    properties: {
+      offer_name: { type: "string", description: "Exact offer or campaign name grounded in the current approved catalogue" },
+      offer_id: { type: "string", description: "Optional existing SURGO product ID; omit if not available" },
+      customer_acceptance: { type: "string", description: "Exact text of the customer's latest inbound message accepting human follow-up" },
+      reason: { type: "string", description: "Brief qualification summary and what the human advisor must validate" },
+    },
+    required: ["offer_name", "customer_acceptance", "reason"],
+  },
+  handler: async (args, ctx) => {
+    const crm = ctx.env.SURGO_CRM_DB;
+    if (
+      ctx.config.businessName.trim().toLowerCase() !== "surgo" ||
+      !crm ||
+      ctx.env.SURGO_CRM_SYNC_ENABLED !== "true"
+    ) {
+      return "SURGO handoff is not enabled for this workspace.";
+    }
+    if (!ctx.customerPhone || !ctx.conversationId) {
+      return "Cannot create the handoff: customer phone or conversation is unavailable.";
+    }
+
+    const acceptance = String(args.customer_acceptance ?? "").trim().slice(0, 300);
+    const offerName = String(args.offer_name ?? "").trim().slice(0, 160);
+    const reason = String(args.reason ?? "").trim().slice(0, 500);
+    if (!acceptance || !offerName || !reason) {
+      return "Cannot create the handoff: offer, customer acceptance and validation notes are required.";
+    }
+
+    const replyloomDb = createDb(ctx.env.DB);
+    const latestInbound = await replyloomDb
+      .select({ id: messages.id, body: messages.body })
+      .from(messages)
+      .where(and(eq(messages.conversationId, ctx.conversationId), eq(messages.direction, "in")))
+      .orderBy(desc(messages.createdAt))
+      .limit(1)
+      .get();
+    if (
+      !latestInbound?.body ||
+      normalizeAcceptanceText(acceptance) !== normalizeAcceptanceText(latestInbound.body) ||
+      !isExplicitHumanAcceptance(latestInbound.body)
+    ) {
+      return "Handoff not created: the latest customer message does not contain a verifiable explicit acceptance of human follow-up.";
+    }
+
+    const contact = await crm
+      .prepare("SELECT id, whatsapp_opt_in, ai_enabled, do_not_contact FROM crm_contacts WHERE phone = ? LIMIT 1")
+      .bind(ctx.customerPhone)
+      .first<{ id: string; whatsapp_opt_in: number | null; ai_enabled: number | null; do_not_contact: number | null }>();
+    if (!contact || contact.whatsapp_opt_in !== 1 || contact.ai_enabled !== 1 || contact.do_not_contact === 1) {
+      return "Handoff not created: the SURGO contact is missing, has not opted in, has AI disabled, or has opted out.";
+    }
+
+    const now = new Date().toISOString();
+    const handoffId = `replyloom:${contact.id}:${latestInbound.id}`;
+    const offerId = args.offer_id ? String(args.offer_id).trim().slice(0, 128) : null;
+    const details = JSON.stringify({
+      handoff_id: handoffId,
+      offer_name: offerName,
+      status: "pendiente_validacion",
+      source: "replyloom",
+    });
+
+    await crm.batch([
+      crm.prepare(`INSERT OR IGNORE INTO crm_sales_handoffs
+        (id, contact_id, offer_id, offer_name, customer_acceptance, status, validation_notes, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, 'pendiente_validacion', ?, ?, ?)`)
+        .bind(handoffId, contact.id, offerId, offerName, acceptance, reason, now, now),
+      crm.prepare(`UPDATE crm_contacts
+        SET accepted_offer_id = ?, accepted_offer_name = ?, accepted_at = ?, updated_at = ?
+        WHERE id = ?`)
+        .bind(offerId, offerName, now, now, contact.id),
+      crm.prepare("INSERT OR IGNORE INTO crm_ai_events (id, contact_id, event_type, details) VALUES (?, ?, ?, ?)")
+        .bind(`${handoffId}:event`, contact.id, "sales_handoff_created", details),
+    ]);
+
+    return "Solicitud registrada en SURGO como pendiente de validación humana. No es una contratación confirmada; un asesor debe verificar oferta, titularidad, cobertura, precio final y condiciones.";
   },
 };
 
