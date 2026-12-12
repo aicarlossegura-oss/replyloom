@@ -50,6 +50,8 @@
   // database, not an isolated local copy.
   "d1_databases": [
     { "binding": "DB", "database_name": "whatsapp-ai", "database_id": "REPLACE_WITH_D1_DATABASE_ID", "migrations_dir": "../../packages/db/migrations", "remote": true }
+    // Existing SURGO CRM database: read/write bridge only; never run Replyloom migrations against it.
+    { "binding": "SURGO_CRM_DB", "database_name": "surgo-crm-db", "database_id": "REPLACE_WITH_SURGO_CRM_D1_ID", "remote": true }
   ],
   "r2_buckets": [
     { "binding": "MEDIA", "bucket_name": "whatsapp-ai-media" }
