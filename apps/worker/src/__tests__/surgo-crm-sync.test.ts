@@ -48,6 +48,12 @@ describe("SURGO CRM WhatsApp bridge", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("ignores invalid timestamps without touching D1", async () => {
+    const { database, calls } = fakeD1();
+    await syncSurgoCrmMessage(database, { ...base, timestampMs: Number.NaN });
+    expect(calls).toHaveLength(0);
+  });
+
   it("does nothing when the optional binding is absent", async () => {
     await expect(syncSurgoCrmMessage(undefined, base)).resolves.toBeUndefined();
   });
