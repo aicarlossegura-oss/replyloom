@@ -62,14 +62,16 @@ export const updateSurgoEvaluation = createServerFn({ method: "POST" }).validato
   const row = await database.select({ id: surgoEvaluations.id }).from(surgoEvaluations)
     .where(and(eq(surgoEvaluations.id, data.evaluationId), eq(surgoEvaluations.workspaceId, workspaceId))).get()
   if (!row) throw new Error("Evaluación no encontrada.")
-  const current = await getCurrentUser()\n  await database.update(surgoEvaluations).set({
+  const current = await getCurrentUser()
+  await database.update(surgoEvaluations).set({
     ...(data.commercialResult !== undefined ? { commercialResult: data.commercialResult } : {}),
     ...(data.coverageResult !== undefined ? { coverageResult: data.coverageResult } : {}),
     ...(data.productResult !== undefined ? { productResult: data.productResult } : {}),
     ...(data.installationResult !== undefined ? { installationResult: data.installationResult } : {}),
     ...(data.reason !== undefined ? { reason: data.reason } : {}),
     ...(data.evidence !== undefined ? { evidence: data.evidence } : {}),
-    evaluatedBy: current?.user?.id ?? null,\n    evaluatedAt: new Date(), updatedAt: new Date(),
+    evaluatedBy: current?.user?.id ?? null,
+    evaluatedAt: new Date(), updatedAt: new Date(),
   }).where(and(eq(surgoEvaluations.id, data.evaluationId), eq(surgoEvaluations.workspaceId, workspaceId))).run()
   return { ok: true }
 }))
