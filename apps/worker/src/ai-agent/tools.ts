@@ -373,20 +373,20 @@ const lookupDealsTool: ToolDefinition = {
 function normalizeAcceptanceText(value: string): string {
   return value
     .normalize("NFKD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/[^\\p{L}\\p{N}\\s]/gu, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
 export function isExplicitHumanAcceptance(value: string): boolean {
   const normalized = normalizeAcceptanceText(value);
-  if (!normalized || /\\b(no quiero|no me contacten|no me llamen|no autorizo|no acepto)\\b/.test(normalized)) {
+  if (!normalized || /\b(no quiero|no me contacten|no me llamen|no autorizo|no acepto)\b/.test(normalized)) {
     return false;
   }
-  return /^(si|de acuerdo|acepto|confirmo|adelante|ok|okay|por supuesto|claro)(?:\\b|$)/.test(normalized) ||
-    /\\b(quiero que me contacten|pueden contactarme|pueden llamarme|quiero hablar con un asesor|autorizo que me contacten)\\b/.test(normalized);
+  return /^(si|de acuerdo|acepto|confirmo|adelante|ok|okay|por supuesto|claro)(?:\b|$)/.test(normalized) ||
+    /\b(quiero que me contacten|pueden contactarme|pueden llamarme|quiero hablar con un asesor|autorizo que me contacten)\b/.test(normalized);
 }
 
 const recordSurgoSalesHandoffTool: ToolDefinition = {
