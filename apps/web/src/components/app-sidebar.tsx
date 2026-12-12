@@ -12,7 +12,8 @@ import {
   SidebarRail,
 } from "@workspace/ui/components/sidebar"
 import {
-  InboxIcon,\n  BriefcaseBusinessIcon,
+  InboxIcon,
+  BriefcaseBusinessIcon,
   UsersIcon,
   KanbanSquareIcon,
   SmartphoneIcon,
@@ -27,7 +28,8 @@ const data = {
   navMain: [
     { title: "Inbox", url: "/inbox", icon: <InboxIcon /> },
     { title: "Contacts", url: "/contacts", icon: <UsersIcon /> },
-    { title: "Pipeline", url: "/pipeline", icon: <KanbanSquareIcon /> },\n    { title: "SURGO · Operaciones", url: "/surgo", icon: <BriefcaseBusinessIcon /> },
+    { title: "Pipeline", url: "/pipeline", icon: <KanbanSquareIcon /> },
+    { title: "SURGO · Operaciones", url: "/surgo", icon: <BriefcaseBusinessIcon /> },
     { title: "Broadcasts", url: "/broadcasts", icon: <MegaphoneIcon /> },
     { title: "Automation", url: "/automation", icon: <SparklesIcon /> },
     { title: "Integrations", url: "/integrations", icon: <SmartphoneIcon /> },
