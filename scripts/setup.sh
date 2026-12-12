@@ -151,7 +151,7 @@ done
 
 # ── KV namespace (AI agent reply cache) ──────────────────────────────────
 echo "==> KV namespace ($KV_BINDING)..."
-CURRENT_KV_ID=$(grep -A2 '"kv_namespaces"' "$WORKER_CONFIG" | grep -o '"id": *"[^"]*"' | head -1 | sed 's/.*"\\([^"]*\\)"$/\\1/')
+CURRENT_KV_ID=$(grep -A2 '"kv_namespaces"' "$WORKER_CONFIG" | grep -o '"id": *"[^"]*"' | head -1 | sed 's/.*"id": *"\\([^"]*\\)".*/\\1/')
 if [ "$CURRENT_KV_ID" = "REPLACE_WITH_KV_NAMESPACE_ID" ] || [ -z "$CURRENT_KV_ID" ]; then
   # List first and reuse by title. This also handles a previous run that
   # created the namespace but stopped before writing its ID to wrangler.jsonc.
@@ -189,7 +189,7 @@ if [ "$CURRENT_KV_ID" = "REPLACE_WITH_KV_NAMESPACE_ID" ] || [ -z "$CURRENT_KV_ID
     const fs = require("fs");
     const path = process.env.WORKER_CONFIG;
     let src = fs.readFileSync(path, "utf8");
-    const pattern = /("kv_namespaces"[\\s\\S]*?"id": *)"[^"]*"/;
+    const pattern = /("kv_namespaces"[\s\S]*?"id": *)"[^"]*"/;
     if (!pattern.test(src)) throw new Error("REPLY_CACHE KV binding not found in worker config");
     src = src.replace(pattern, "$1" + JSON.stringify(process.env.KV_ID));
     fs.writeFileSync(path, src);
