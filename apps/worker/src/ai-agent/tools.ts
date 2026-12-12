@@ -397,14 +397,14 @@ const lookupSurgoOffersTool: ToolDefinition = {
       return "Indica primero la campaña exacta (Claro Hogar, Claro Postpago, MiFibra o WIN). No se consultaron ni mezclaron ofertas.";
     }
     const rows = await crm
-      .prepare(\`SELECT id, operator, name, monthly_price, details, campaign, currency,
+      .prepare(`SELECT id, operator, name, monthly_price, details, campaign, currency,
                       installation, permanence, eligibility, valid_until
                FROM crm_products
                WHERE active = 1
                  AND (valid_until IS NULL OR date(valid_until) >= date('now'))
                  AND campaign = ?
                ORDER BY name
-               LIMIT 20\`)
+               LIMIT 20`)
       .bind(campaign)
       .all<{
         id: string;
@@ -422,7 +422,7 @@ const lookupSurgoOffersTool: ToolDefinition = {
 
     if (!rows.results.length) {
       return campaign
-        ? \`No hay ofertas activas y vigentes registradas para la campaña \${campaign}. No cotices; solicita validación a un asesor.\`
+        ? `No hay ofertas activas y vigentes registradas para la campaña \${campaign}. No cotices; solicita validación a un asesor.`
         : "No hay ofertas activas y vigentes registradas en el catálogo SURGO. No cotices; solicita validación a un asesor.";
     }
 
