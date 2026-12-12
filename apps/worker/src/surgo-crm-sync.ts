@@ -16,6 +16,26 @@ export interface SurgoMessageInput {
   pushName?: string;
 }
 
+/**
+ * Shared fail-closed eligibility check for non-WhatsApp agent entry points.
+ * A contact must be active, opted in, AI-enabled and not opted out.
+ */
+export async function isSurgoContactAiEligible(
+  database: D1Database | undefined,
+  phone: string | undefined,
+): Promise<boolean> {
+  if (!database || !phone || !/^\\d{8,15}$/.test(phone)) return false;
+  const contact = await database
+    .prepare("SELECT active, whatsapp_opt_in, ai_enabled, do_not_contact FROM crm_contacts WHERE phone = ? LIMIT 1")
+    .bind(phone)
+    .first<{ active: number | null; whatsapp_opt_in: number | null; ai_enabled: number | null; do_not_contact: number | null }>();
+  return !!contact &&
+    contact.active === 1 &&
+    contact.whatsapp_opt_in === 1 &&
+    contact.ai_enabled === 1 &&
+    contact.do_not_contact !== 1;
+}
+
 export async function syncSurgoCrmMessage(
   database: D1Database | undefined,
   input: SurgoMessageInput,
