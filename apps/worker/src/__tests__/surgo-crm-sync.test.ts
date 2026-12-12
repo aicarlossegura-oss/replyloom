@@ -66,13 +66,13 @@ describe("SURGO CRM WhatsApp bridge", () => {
     "not-a-phone@s.whatsapp.net",
   ])("ignores unsupported JID %s without touching D1", async (remoteJid) => {
     const { database, calls } = fakeD1();
-    await syncSurgoCrmMessage(database, { ...base, remoteJid });
+    await expect(syncSurgoCrmMessage(database, { ...base, remoteJid })).resolves.toBe(true);
     expect(calls).toHaveLength(0);
   });
 
   it("ignores invalid timestamps without touching D1", async () => {
     const { database, calls } = fakeD1();
-    await syncSurgoCrmMessage(database, { ...base, timestampMs: Number.NaN });
+    await expect(syncSurgoCrmMessage(database, { ...base, timestampMs: Number.NaN })).resolves.toBe(true);
     expect(calls).toHaveLength(0);
   });
 
