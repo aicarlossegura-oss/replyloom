@@ -60,13 +60,14 @@ describe("SURGO CRM WhatsApp bridge", () => {
 
   it("creates a contact without granting WhatsApp consent or enabling AI", async () => {
     const { database, calls } = fakeD1();
-    const suppress = await syncSurgoCrmMessage(database, base);
+    const suppress = await syncSurgoCrmMessage(database, { ...base, body: "Hola" });
 
     const insert = calls.find((call) => call.sql.includes("INSERT INTO crm_contacts"));
     expect(insert).toBeDefined();
     expect(insert?.values).toContain("51987654321");
     expect(insert?.sql).not.toMatch(/whatsapp_opt_in|ai_enabled/i);
     expect(suppress).toBe(true);
+    expect(calls.some((call) => call.sql.includes("INSERT OR IGNORE INTO crm_messages"))).toBe(false);
 
     const event = calls.find((call) => call.sql.includes("INSERT OR IGNORE INTO crm_ai_events"));
     expect(event).toBeDefined();
@@ -107,6 +108,17 @@ describe("SURGO CRM WhatsApp bridge", () => {
     expect(insert?.values[insert.values.length - 1]).toBe(1);
     const event = calls.find((call) => call.sql.includes("INSERT OR IGNORE INTO crm_ai_events"));
     expect(event?.values[2]).toBe("whatsapp_opt_out");
+  });
+
+  it("stores message text in crm_messages only for opted-in contacts", async () => {
+    const { database, calls } = fakeD1("contact-1", 0, 1, 0);
+    await syncSurgoCrmMessage(database, { ...base, body: "Necesito información" });
+
+    const message = calls.find((call) => call.sql.includes("INSERT OR IGNORE INTO crm_messages"));
+    expect(message).toBeDefined();
+    expect(message?.values).toContain("Necesito información");
+    expect(message?.values).toContain("in");
+    expect(message?.values).toContain("received");
   });
 
   it("allows automatic replies only for explicitly opted-in and AI-enabled contacts", async () => {
