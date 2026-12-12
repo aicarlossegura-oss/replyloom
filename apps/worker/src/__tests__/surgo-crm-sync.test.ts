@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { syncSurgoCrmMessage } from "../surgo-crm-sync";
 
-function fakeD1(existingId: string | null = null) {
+function fakeD1(existingId: string | null = null, existingDoNotContact = 0) {
   const calls: Array<{ sql: string; values: unknown[] }> = [];
   const database = {
     prepare(sql: string) {
@@ -14,7 +14,7 @@ function fakeD1(existingId: string | null = null) {
         async first() {
           calls.push({ sql, values: [...values] });
           return sql.startsWith("SELECT id FROM crm_contacts")
-            ? (existingId ? { id: existingId } : null)
+            ? (existingId ? { id: existingId, do_not_contact: existingDoNotContact } : null)
             : null;
         },
         async run() {
@@ -87,6 +87,24 @@ describe("SURGO CRM WhatsApp bridge", () => {
     expect(update?.values).toContain(1);
     const event = calls.find((call) => call.sql.includes("INSERT OR IGNORE INTO crm_ai_events"));
     expect(event?.values[2]).toBe("whatsapp_message_out");
+  });
+
+  it("persists an inbound opt-out and returns a suppression signal", async () => {
+    const { database, calls } = fakeD1();
+    const suppress = await syncSurgoCrmMessage(database, { ...base, body: "No me escriban" });
+
+    expect(suppress).toBe(true);
+    const insert = calls.find((call) => call.sql.includes("INSERT INTO crm_contacts"));
+    expect(insert?.sql).toContain("do_not_contact");
+    expect(insert?.values.at(-1)).toBe(1);
+    const event = calls.find((call) => call.sql.includes("INSERT OR IGNORE INTO crm_ai_events"));
+    expect(event?.values[2]).toBe("whatsapp_opt_out");
+  });
+
+  it("keeps suppressing automatic replies for an opted-out contact", async () => {
+    const { database } = fakeD1("contact-1", 1);
+    const suppress = await syncSurgoCrmMessage(database, { ...base, body: "Hola" });
+    expect(suppress).toBe(true);
   });
 
   it("uses deterministic event IDs so history replays are idempotent", async () => {
