@@ -120,7 +120,6 @@ export async function processLiveMessage(
     const bridgeWork = syncSurgoCrmMessage(ctx.env.SURGO_CRM_DB, {
       remoteJid: parsed.remoteJid,
       fromMe: parsed.fromMe,
-      body: parsed.body,
       waMessageId: parsed.waMessageId,
       timestampMs: parsed.timestampMs,
       pushName: parsed.pushName,
