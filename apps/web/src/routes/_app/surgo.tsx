@@ -148,7 +148,7 @@ function parseGrid(records: string[][]) {
   })).filter(row => row.phone)
 }
 function whatsappUrl(phone: string) {
-  const digits = phone.replace(/\\D/g, "")
+  const digits = phone.replace(/\D/g, "")
   const international = digits.length === 9 ? "51" + digits : digits
   return "https://wa.me/" + international
 }
