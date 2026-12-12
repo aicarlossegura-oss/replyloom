@@ -13,8 +13,8 @@ function fakeD1(existingId: string | null = null, existingDoNotContact = 0, exis
         },
         async first() {
           calls.push({ sql, values: [...values] });
-          return sql.startsWith("SELECT id, do_not_contact, whatsapp_opt_in, ai_enabled FROM crm_contacts")
-            ? (existingId ? { id: existingId, do_not_contact: existingDoNotContact, whatsapp_opt_in: existingOptIn, ai_enabled: existingAiEnabled } : null)
+          return sql.startsWith("SELECT id, do_not_contact, whatsapp_opt_in, ai_enabled, active FROM crm_contacts")
+            ? (existingId ? { id: existingId, do_not_contact: existingDoNotContact, whatsapp_opt_in: existingOptIn, ai_enabled: existingAiEnabled, active: 1 } : null)
             : null;
         },
         async run() {
