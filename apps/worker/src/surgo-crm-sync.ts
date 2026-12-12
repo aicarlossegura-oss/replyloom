@@ -24,7 +24,7 @@ export async function isSurgoContactAiEligible(
   database: D1Database | undefined,
   phone: string | undefined,
 ): Promise<boolean> {
-  if (!database || !phone || !/^\\d{8,15}$/.test(phone)) return false;
+  if (!database || !phone || !/^\d{8,15}$/.test(phone)) return false;
   const contact = await database
     .prepare("SELECT active, whatsapp_opt_in, ai_enabled, do_not_contact FROM crm_contacts WHERE phone = ? LIMIT 1")
     .bind(phone)
