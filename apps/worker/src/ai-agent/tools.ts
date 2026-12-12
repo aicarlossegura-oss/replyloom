@@ -468,7 +468,8 @@ const recordSurgoSalesHandoffTool: ToolDefinition = {
   parameters: {
     type: "object",
     properties: {
-      offer_name: { type: "string", description: "Exact offer or campaign name grounded in the current approved catalogue" },
+      offer_name: { type: "string", description: "Exact offer name grounded in the current approved catalogue" },
+      campaign: { type: "string", description: "Exact campaign owning this offer; required for a specific product" },
       offer_id: { type: "string", description: "Optional existing SURGO product ID; omit if not available" },
       customer_acceptance: { type: "string", description: "Exact text of the customer's latest inbound message accepting human follow-up" },
       reason: { type: "string", description: "Brief qualification summary and what the human advisor must validate" },
@@ -490,6 +491,7 @@ const recordSurgoSalesHandoffTool: ToolDefinition = {
 
     const acceptance = String(args.customer_acceptance ?? "").trim().slice(0, 300);
     const offerName = String(args.offer_name ?? "").trim().slice(0, 160);
+    const campaign = String(args.campaign ?? "").trim().slice(0, 80);
     const reason = String(args.reason ?? "").trim().slice(0, 500);
     if (!acceptance || !offerName || !reason) {
       return "Cannot create the handoff: offer, customer acceptance and validation notes are required.";
@@ -522,19 +524,27 @@ const recordSurgoSalesHandoffTool: ToolDefinition = {
     let offerId = args.offer_id ? String(args.offer_id).trim().slice(0, 128) : null;
     if (offerId) {
       const product = await crm
-        .prepare("SELECT id, name FROM crm_products WHERE id = ? AND active = 1 AND (valid_until IS NULL OR date(valid_until) >= date('now')) LIMIT 1")
+        .prepare("SELECT id, name, campaign FROM crm_products WHERE id = ? AND active = 1 AND (valid_until IS NULL OR date(valid_until) >= date('now')) LIMIT 1")
         .bind(offerId)
-        .first<{ id: string; name: string }>();
-      if (!product || normalizeAcceptanceText(product.name) !== normalizeAcceptanceText(offerName)) {
-        return "Handoff not created: the supplied offer ID does not match an active SURGO CRM product.";
+        .first<{ id: string; name: string; campaign: string | null }>();
+      if (
+        !product ||
+        normalizeAcceptanceText(product.name) !== normalizeAcceptanceText(offerName) ||
+        normalizeAcceptanceText(product.campaign ?? "") !== normalizeAcceptanceText(campaign)
+      ) {
+        return "Handoff not created: the supplied offer ID does not match an active SURGO product in that campaign.";
       }
     } else if (offerName !== "Consulta comercial") {
+      if (!campaign) return "Handoff not created: the exact campaign is required for a specific offer.";
       const product = await crm
-        .prepare("SELECT id, name FROM crm_products WHERE name = ? AND active = 1 AND (valid_until IS NULL OR date(valid_until) >= date('now')) LIMIT 1")
-        .bind(offerName)
-        .first<{ id: string; name: string }>();
-      if (!product) {
-        return "Handoff not created: the named offer is not registered as an active, current SURGO CRM product.";
+        .prepare("SELECT id, name, campaign FROM crm_products WHERE name = ? AND campaign = ? AND active = 1 AND (valid_until IS NULL OR date(valid_until) >= date('now')) LIMIT 1")
+        .bind(offerName, campaign)
+        .first<{ id: string; name: string; campaign: string | null }>();
+      if (
+        !product ||
+        normalizeAcceptanceText(product.campaign ?? "") !== normalizeAcceptanceText(campaign)
+      ) {
+        return "Handoff not created: the named offer is not registered as an active, current product in that campaign.";
       }
       offerId = product.id;
     }
