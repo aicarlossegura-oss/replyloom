@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { syncSurgoCrmMessage } from "../surgo-crm-sync";
+import { isSurgoContactAiEligible, syncSurgoCrmMessage } from "../surgo-crm-sync";
 
 function fakeD1(existingId: string | null = null, existingDoNotContact = 0, existingOptIn = 1, existingAiEnabled = 1, existingActive = 1) {
   const calls: Array<{ sql: string; values: unknown[] }> = [];
@@ -13,9 +13,17 @@ function fakeD1(existingId: string | null = null, existingDoNotContact = 0, exis
         },
         async first() {
           calls.push({ sql, values: [...values] });
-          return sql.startsWith("SELECT id, do_not_contact, whatsapp_opt_in, ai_enabled, active FROM crm_contacts")
-            ? (existingId ? { id: existingId, do_not_contact: existingDoNotContact, whatsapp_opt_in: existingOptIn, ai_enabled: existingAiEnabled, active: existingActive } : null)
-            : null;
+          if (sql.startsWith("SELECT id, do_not_contact, whatsapp_opt_in, ai_enabled, active FROM crm_contacts")) {
+            return existingId
+              ? { id: existingId, do_not_contact: existingDoNotContact, whatsapp_opt_in: existingOptIn, ai_enabled: existingAiEnabled, active: existingActive }
+              : null;
+          }
+          if (sql.startsWith("SELECT active, whatsapp_opt_in, ai_enabled, do_not_contact FROM crm_contacts")) {
+            return existingId
+              ? { active: existingActive, whatsapp_opt_in: existingOptIn, ai_enabled: existingAiEnabled, do_not_contact: existingDoNotContact }
+              : null;
+          }
+          return null;
         },
         async run() {
           calls.push({ sql, values: [...values] });
@@ -37,6 +45,20 @@ const base = {
 };
 
 describe("SURGO CRM WhatsApp bridge", () => {
+  it("allows only active contacts with consent and AI enabled", async () => {
+    const { database } = fakeD1("contact-1", 0, 1, 1, 1);
+    await expect(isSurgoContactAiEligible(database, "51987654321")).resolves.toBe(true);
+  });
+
+  it("rejects contacts without consent or with opt-out/inactive flags", async () => {
+    const noConsent = fakeD1("contact-1", 0, 0, 1, 1);
+    const optedOut = fakeD1("contact-2", 1, 1, 1, 1);
+    const inactive = fakeD1("contact-3", 0, 1, 1, 0);
+    await expect(isSurgoContactAiEligible(noConsent.database, "51987654321")).resolves.toBe(false);
+    await expect(isSurgoContactAiEligible(optedOut.database, "51987654321")).resolves.toBe(false);
+    await expect(isSurgoContactAiEligible(inactive.database, "51987654321")).resolves.toBe(false);
+  });
+
   it.each([
     "120363012345678901@g.us",
     "123456789012345@lid",
