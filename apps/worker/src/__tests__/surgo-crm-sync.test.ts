@@ -118,6 +118,6 @@ describe("SURGO CRM WhatsApp bridge", () => {
     await syncSurgoCrmMessage(database, base);
 
     const event = calls.find((call) => call.sql.includes("INSERT OR IGNORE INTO crm_ai_events"));
-    expect(event?.values[0]).toBe("replyloom:51987654321:wamid-123:whatsapp_message_in");
+    expect(event?.values[0]).toBe("replyloom:contact-1:wamid-123:whatsapp_message_in");
   });
 });
