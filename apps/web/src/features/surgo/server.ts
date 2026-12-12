@@ -20,8 +20,9 @@ export const importSurgoLeads = createServerFn({ method: "POST" }).validator((da
 }) => {
   if (!Array.isArray(data.rows) || data.rows.length > 1000) throw new Error("Importa un máximo de 1.000 filas por lote.")
   for (const row of data.rows) {
-    if (!/^\+?[0-9\s()-]{7,20}$/.test(row.phone)) throw new Error("Hay un teléfono inválido.")
+    if (typeof row.phone !== "string" || !/^\+?[0-9\s()-]{7,20}$/.test(row.phone) || row.phone.replace(/\D/g, "").length < 8 || row.phone.replace(/\D/g, "").length > 15) throw new Error("Hay un teléfono inválido. Usa entre 8 y 15 dígitos con código de país cuando corresponda.")
     if (!["CLARO", "WIN", "MIFIBRA"].includes(row.sourceOperator)) throw new Error("OPERADOR_PROSPECTO debe ser CLARO, WIN o MIFIBRA.")
+    if (row.monthlySpend !== undefined && (!Number.isFinite(row.monthlySpend) || row.monthlySpend < 0)) throw new Error("GASTO_MENSUAL debe ser un importe numérico igual o mayor que cero.")
   }
   return data
 }).handler(withSafeErrors(async ({ data }) => {
