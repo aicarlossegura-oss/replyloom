@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { useMemo, useState } from "react"
-import { Upload, Search, Bot, ClipboardCheck, Clock3, CheckCircle2, AlertTriangle, ArrowRight, FileSpreadsheet } from "lucide-react"
+import type { ReactNode } from "react"
+import { Upload, Search, Bot, ClipboardCheck, Clock3, CheckCircle2, FileSpreadsheet } from "lucide-react"
 
 type Lead = { id: string; name: string; phone: string; campaign: "CLARO" | "WIN" | "MIFIBRA"; district: string; status: string; currentSpend: number; evaluations: { operator: string; result: string }[] }
 const seed: Lead[] = [
@@ -64,5 +65,5 @@ function SurgoWorkspace() {
     </section>
   </main>
 }
-function Metric({label,value,detail,icon}:{label:string;value:string;detail:string;icon:React.ReactNode}) { return <div className="rounded-xl border bg-card p-4"><div className="flex items-center justify-between text-sm text-muted-foreground"><span>{label}</span><span className="text-primary">{icon}</span></div><div className="mt-2 text-3xl font-semibold tabular-nums">{value}</div><p className="mt-1 text-xs text-muted-foreground">{detail}</p></div> }
+function Metric({label,value,detail,icon}:{label:string;value:string;detail:string;icon:ReactNode}) { return <div className="rounded-xl border bg-card p-4"><div className="flex items-center justify-between text-sm text-muted-foreground"><span>{label}</span><span className="text-primary">{icon}</span></div><div className="mt-2 text-3xl font-semibold tabular-nums">{value}</div><p className="mt-1 text-xs text-muted-foreground">{detail}</p></div> }
 function Info({title,body}:{title:string;body:string}) { return <div className="rounded-xl border bg-card p-4"><div className="mb-2 flex items-center gap-2 font-semibold"><CheckCircle2 className="h-4 w-4 text-cyan-600"/>{title}</div><p className="text-sm leading-6 text-muted-foreground">{body}</p></div> }
