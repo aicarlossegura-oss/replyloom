@@ -155,10 +155,11 @@ describe("SURGO CRM WhatsApp bridge", () => {
     expect(suppress).toBe(true);
   });
 
-  it("suppresses automatic replies for inactive CRM contacts", async () => {
-    const { database } = fakeD1("contact-1", 0, 1, 1, 0);
+  it("suppresses automatic replies and message persistence for inactive CRM contacts", async () => {
+    const { database, calls } = fakeD1("contact-1", 0, 1, 1, 0);
     const suppress = await syncSurgoCrmMessage(database, { ...base, body: "Hola" });
     expect(suppress).toBe(true);
+    expect(calls.some((call) => call.sql.includes("INSERT OR IGNORE INTO crm_messages"))).toBe(false);
   });
 
   it("keeps suppressing automatic replies for an opted-out contact", async () => {
