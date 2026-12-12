@@ -71,6 +71,7 @@ describe("SURGO CRM WhatsApp bridge", () => {
     expect(event).toBeDefined();
     expect(event?.values[2]).toBe("whatsapp_message_in");
     expect(String(event?.values[3])).not.toContain("body");
+    expect(String(event?.values[3])).not.toContain("phone");
   });
 
   it("updates inbound activity on an existing contact", async () => {
