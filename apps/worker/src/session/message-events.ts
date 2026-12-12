@@ -116,16 +116,28 @@ export async function processLiveMessage(
 
   // Optional one-way sync into SURGO's existing commercial CRM.
   // It records activity only; consent/AI flags are never enabled here.
+  let surgoDoNotContact = false;
   if (ctx.env.SURGO_CRM_DB) {
     const bridgeWork = syncSurgoCrmMessage(ctx.env.SURGO_CRM_DB, {
       remoteJid: parsed.remoteJid,
       fromMe: parsed.fromMe,
+      body: parsed.body,
       waMessageId: parsed.waMessageId,
       timestampMs: parsed.timestampMs,
       pushName: parsed.pushName,
-    }).catch((err: any) => ctx.log("error", `SURGO CRM sync failed: ${err?.message || err}`));
-    if (ctx.waitUntil) ctx.waitUntil(bridgeWork);
-    else await bridgeWork;
+    });
+    if (parsed.fromMe && ctx.waitUntil) {
+      // Outbound activity is metadata-only and can be recorded in the background.
+      ctx.waitUntil(bridgeWork.catch((err: any) => ctx.log("error", `SURGO CRM sync failed: ${err?.message || err}`)));
+    } else {
+      // Inbound sync is awaited so a stored opt-out suppresses any automatic reply
+      // to this message and to subsequent messages from this contact.
+      try {
+        surgoDoNotContact = await bridgeWork;
+      } catch (err: any) {
+        ctx.log("error", `SURGO CRM sync failed: ${err?.message || err}`);
+      }
+    }
   }
 
   // Broadcast to WebSocket subscribers so the CRM inbox updates in real-time.
@@ -205,7 +217,7 @@ export async function processLiveMessage(
   // agent as a fallback when no rule matched. Only for genuinely fresh
   // messages -- see AUTO_REPLY_MAX_AGE_MS above.
   const isFresh = upsertType === "notify" || Date.now() - parsed.timestampMs < AUTO_REPLY_MAX_AGE_MS;
-  if (!parsed.fromMe && ctx.socket && parsed.body && isFresh) {
+  if (!parsed.fromMe && !surgoDoNotContact && ctx.socket && parsed.body && isFresh) {
     try {
       const isGroup = parsed.remoteJid.endsWith("@g.us");
       const senderJid = parsed.participant ?? parsed.remoteJid;
