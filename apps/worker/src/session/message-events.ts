@@ -115,7 +115,7 @@ export async function processLiveMessage(
   }
 
   // Optional one-way sync into SURGO's existing commercial CRM.
-  // It records activity only; consent/AI flags are never enabled here.
+  // It syncs activity and consented message history; consent/AI flags are never enabled here.
   // When SURGO CRM is bound, keep all automated replies off until its consent/opt-out
   // state is actively synchronized. This makes the default deployment fail closed.
   let surgoDoNotContact = ctx.env.SURGO_CRM_SYNC_ENABLED !== "true" || !ctx.env.SURGO_CRM_DB;
