@@ -455,7 +455,7 @@ export function isExplicitHumanAcceptance(value: string): boolean {
     return false;
   }
   return /^(si|de acuerdo|acepto|confirmo|adelante|ok|okay|por supuesto|claro)(?:\b|$)/.test(normalized) ||
-    /\b(quiero que me contacten|pueden contactarme|pueden llamarme|quiero hablar con un asesor|autorizo que me contacten)\b/.test(normalized);
+    /\b(quiero que me contacten|pueden contactarme|pueden llamarme|quiero hablar con un asesor|quiero un asesor|necesito un asesor|hablar con un asesor|que me contacte un asesor|autorizo que me contacten)\b/.test(normalized);
 }
 
 const recordSurgoSalesHandoffTool: ToolDefinition = {
@@ -563,13 +563,40 @@ const escalateToHumanTool: ToolDefinition = {
     required: ["reason"],
   },
   handler: async (args, ctx) => {
+    const reason = String(args.reason ?? "No reason given").slice(0, 500);
     const db = createDb(ctx.env.DB);
     await db.insert(agentEscalations).values({
       workspaceId: ctx.workspaceId,
       conversationId: ctx.conversationId ?? null,
       remoteJid: ctx.remoteJid ?? null,
-      reason: String(args.reason ?? "No reason given").slice(0, 500),
+      reason,
     });
-    return "Escalated to a human agent — they'll follow up shortly.";
+
+    // When the customer explicitly asks for an advisor, mirror that request
+    // into SURGO's validation queue if the consent-gated bridge is enabled.
+    if (
+      ctx.config.businessName.trim().toLowerCase() === "surgo" &&
+      ctx.env.SURGO_CRM_DB &&
+      ctx.env.SURGO_CRM_SYNC_ENABLED === "true" &&
+      ctx.conversationId
+    ) {
+      const latestInbound = await db
+        .select({ body: messages.body })
+        .from(messages)
+        .where(and(eq(messages.conversationId, ctx.conversationId), eq(messages.direction, "in")))
+        .orderBy(desc(messages.createdAt))
+        .limit(1)
+        .get();
+      if (latestInbound?.body && isExplicitHumanAcceptance(latestInbound.body)) {
+        const handoff = await recordSurgoSalesHandoffTool.handler({
+          offer_name: "Consulta comercial",
+          customer_acceptance: latestInbound.body,
+          reason,
+        }, ctx);
+        if (handoff.startsWith("Solicitud registrada en SURGO")) return handoff;
+      }
+    }
+
+    return "He marcado la conversación para revisión de un asesor. No se ha confirmado ni registrado una contratación.";
   },
 };
