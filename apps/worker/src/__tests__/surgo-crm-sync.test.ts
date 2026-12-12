@@ -13,7 +13,7 @@ function fakeD1(existingId: string | null = null, existingDoNotContact = 0) {
         },
         async first() {
           calls.push({ sql, values: [...values] });
-          return sql.startsWith("SELECT id FROM crm_contacts")
+          return sql.startsWith("SELECT id, do_not_contact FROM crm_contacts")
             ? (existingId ? { id: existingId, do_not_contact: existingDoNotContact } : null)
             : null;
         },
