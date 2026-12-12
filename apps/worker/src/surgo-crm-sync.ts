@@ -5,7 +5,7 @@ import { matchesStopKeyword } from "@workspace/db";
  *
  * This bridge is deliberately one-way: it records contact activity only.
  * It never enables consent, AI, campaigns, or outbound sends. Message text is
- * inspected transiently for opt-out phrases and is never persisted here.
+ * inspected for opt-outs and stored only in crm_messages for opted-in contacts.
  */
 export interface SurgoMessageInput {
   remoteJid: string;
