@@ -1,0 +1,99 @@
+import { describe, expect, it, vi } from "vitest";
+import { syncSurgoCrmMessage } from "../surgo-crm-sync";
+
+function fakeD1(existingId: string | null = null) {
+  const calls: Array<{ sql: string; values: unknown[] }> = [];
+  const database = {
+    prepare(sql: string) {
+      const values: unknown[] = [];
+      const statement = {
+        bind(...args: unknown[]) {
+          values.push(...args);
+          return statement;
+        },
+        async first() {
+          calls.push({ sql, values: [...values] });
+          return sql.startsWith("SELECT id FROM crm_contacts")
+            ? (existingId ? { id: existingId } : null)
+            : null;
+        },
+        async run() {
+          calls.push({ sql, values: [...values] });
+          return { success: true };
+        },
+      };
+      return statement;
+    },
+  };
+  return { database: database as unknown as D1Database, calls };
+}
+
+const base = {
+  remoteJid: "51987654321@s.whatsapp.net",
+  fromMe: false,
+  waMessageId: "wamid-123",
+  timestampMs: Date.parse("2026-12-12T12:00:00.000Z"),
+  pushName: "Cliente",
+};
+
+describe("SURGO CRM WhatsApp bridge", () => {
+  it.each([
+    "120363012345678901@g.us",
+    "123456789012345@lid",
+    "status@broadcast",
+    "not-a-phone@s.whatsapp.net",
+  ])("ignores unsupported JID %s without touching D1", async (remoteJid) => {
+    const { database, calls } = fakeD1();
+    await syncSurgoCrmMessage(database, { ...base, remoteJid });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("does nothing when the optional binding is absent", async () => {
+    await expect(syncSurgoCrmMessage(undefined, base)).resolves.toBeUndefined();
+  });
+
+  it("creates a contact without granting WhatsApp consent or enabling AI", async () => {
+    const { database, calls } = fakeD1();
+    await syncSurgoCrmMessage(database, base);
+
+    const insert = calls.find((call) => call.sql.includes("INSERT INTO crm_contacts"));
+    expect(insert).toBeDefined();
+    expect(insert?.values).toContain("51987654321");
+    expect(insert?.sql).not.toMatch(/whatsapp_opt_in|ai_enabled/i);
+
+    const event = calls.find((call) => call.sql.includes("INSERT OR IGNORE INTO crm_ai_events"));
+    expect(event).toBeDefined();
+    expect(event?.values[2]).toBe("whatsapp_message_in");
+    expect(String(event?.values[3])).not.toContain("body");
+  });
+
+  it("updates inbound activity on an existing contact", async () => {
+    const { database, calls } = fakeD1("contact-1");
+    await syncSurgoCrmMessage(database, base);
+
+    const update = calls.find((call) => call.sql.includes("UPDATE crm_contacts"));
+    expect(update).toBeDefined();
+    expect(update?.sql).toContain("last_inbound_at");
+    expect(update?.sql).toContain("last_outbound_at");
+    expect(update?.values).toContain(0);
+    expect(update?.values).toContain("contact-1");
+  });
+
+  it("records outbound activity without changing inbound timestamp", async () => {
+    const { database, calls } = fakeD1("contact-1");
+    await syncSurgoCrmMessage(database, { ...base, fromMe: true });
+
+    const update = calls.find((call) => call.sql.includes("UPDATE crm_contacts"));
+    expect(update?.values).toContain(1);
+    const event = calls.find((call) => call.sql.includes("INSERT OR IGNORE INTO crm_ai_events"));
+    expect(event?.values[2]).toBe("whatsapp_message_out");
+  });
+
+  it("uses deterministic event IDs so history replays are idempotent", async () => {
+    const { database, calls } = fakeD1("contact-1");
+    await syncSurgoCrmMessage(database, base);
+
+    const event = calls.find((call) => call.sql.includes("INSERT OR IGNORE INTO crm_ai_events"));
+    expect(event?.values[0]).toBe("replyloom:51987654321:wamid-123:whatsapp_message_in");
+  });
+});
