@@ -149,8 +149,9 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const worker = fs.readFileSync('apps/worker/wrangler.jsonc', 'utf8');
-          const d1 = worker.match(/"binding": "DB"[^}]*"database_id": "([^"]+)"/)?.[1];
-          const kv = worker.match(/"binding": "REPLY_CACHE"[^}]*"id": "([^"]+)"/)?.[1];
+          // Match the actual binding objects, not commented examples elsewhere in JSONC.
+          const d1 = worker.match(/"binding": "DB",\s*"database_name": "whatsapp-ai",\s*"database_id": "([^"]+)"/)?.[1];
+          const kv = worker.match(/"binding": "REPLY_CACHE",\s*"id": "([^"]+)"/)?.[1];
           if (!d1 || !kv || /REPLACE_WITH_/.test(d1 + kv)) {
             throw new Error('Could not resolve whatsapp-ai D1 or REPLY_CACHE KV id after bootstrap.');
           }
