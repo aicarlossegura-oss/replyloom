@@ -32,11 +32,10 @@ export const importSurgoLeads = createServerFn({ method: "POST" }).validator((da
   for (const row of data.rows) {
     const phone = row.phone.replace(/\D/g, "")
     const existing = await database.select({ id: surgoLeads.id }).from(surgoLeads).where(and(eq(surgoLeads.workspaceId, workspaceId), eq(surgoLeads.phone, phone))).get()
-    let leadId = existing?.id
+    const leadId = existing?.id ?? crypto.randomUUID()
     if (existing) {
       duplicates++
     } else {
-      leadId = crypto.randomUUID()
       await database.insert(surgoLeads).values({
         id: leadId, workspaceId, phone, name: row.name?.trim() || null,
         sourceOperator: row.sourceOperator, district: row.district || null,
@@ -60,7 +59,7 @@ export const importSurgoLeads = createServerFn({ method: "POST" }).validator((da
       )).get()
     if (!priorEvaluation) {
       await database.insert(surgoEvaluations).values({
-        id: crypto.randomUUID(), workspaceId, leadId, operator: row.sourceOperator,
+        workspaceId, leadId, operator: row.sourceOperator,
         address: row.address || null,
       }).run()
     }
