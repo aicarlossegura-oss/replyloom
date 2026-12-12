@@ -61,6 +61,10 @@ Runs `scripts/setup.sh`, which is idempotent (safe to re-run; it reuses anything
 7. **D1 migrations** — applies `packages/db/migrations` only to `whatsapp-ai`; never to `surgo-crm-db`.
 8. **Secrets** — generates `BETTER_AUTH_SECRET` (web), plus `WS_TOKEN_SECRET` and `ENGINE_INTERNAL_SECRET` (same value on both Workers), if they aren't already set.
 
+### SURGO CRM bridge behavior
+
+The optional `SURGO_CRM_DB` binding points to the existing `surgo-crm-db` database. Replyloom's own tables and migrations remain in `whatsapp-ai`. The bridge only accepts direct canonical phone JIDs; group chats, broadcasts and LID-only addresses are skipped rather than guessed. It synchronizes contact activity and message metadata, not message bodies. New contacts keep WhatsApp consent and AI disabled. Recognized opt-out phrases set `do_not_contact`; opted-out contacts and inbound messages whose CRM consent state cannot be checked are excluded from automatic replies. The bridge does not initiate prospecting, send campaigns, validate coverage, or complete sales.
+
 After it finishes, set your real URLs: `BETTER_AUTH_URL` in `apps/web/wrangler.jsonc` (Better Auth uses it for cookies and redirects), `CORS_ORIGIN` in `apps/worker/wrangler.jsonc`, and `VITE_ENGINE_URL` in `apps/web/wrangler.jsonc` and `apps/web/.env.production`.
 
 ## `pnpm deploy`
