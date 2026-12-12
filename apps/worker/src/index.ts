@@ -532,8 +532,8 @@ async function route(request: Request, env: Env): Promise<Response> {
         if (!env.SURGO_CRM_DB || env.SURGO_CRM_SYNC_ENABLED !== "true") {
           return Response.json({ ok: false, error: "surgo_crm_sync_disabled" }, { status: 409 });
         }
-        const jidPhone = remoteJid?.match(/^(\\d+)@s\\.whatsapp\\.net$/)?.[1];
-        const customerPhone = String(phone ?? jidPhone ?? "").replace(/\\D/g, "");
+        const jidPhone = remoteJid?.match(/^(\d+)@s\.whatsapp\.net$/)?.[1];
+        const customerPhone = String(phone ?? jidPhone ?? "").replace(/\D/g, "");
         if (!(await isSurgoContactAiEligible(env.SURGO_CRM_DB, customerPhone))) {
           return Response.json({ ok: false, error: "surgo_contact_not_eligible" }, { status: 403 });
         }
