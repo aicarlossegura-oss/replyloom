@@ -328,7 +328,7 @@ function runCli() {
   }
 
   if (mode === "--from-env") {
-    const need = ["D1_DATABASE_ID", "KV_NAMESPACE_ID", "APP_URL", "ENGINE_URL"];
+    const need = ["D1_DATABASE_ID", "SURGO_CRM_D1_ID", "KV_NAMESPACE_ID", "APP_URL", "ENGINE_URL"];
     const missing = need.filter((k) => !process.env[k]);
     if (missing.length) {
       console.error(`Missing env: ${missing.join(", ")}`);
@@ -342,6 +342,11 @@ function runCli() {
       let src = readFileSync(join(root, tpl), "utf8");
       if (dst.endsWith(".jsonc")) {
         src = set(src, "database_id", process.env.D1_DATABASE_ID);
+        if (dst.startsWith("apps/worker/")) {
+          const surgoBinding = /("binding": "SURGO_CRM_DB"[^\\n]*"database_id": ")[^"]*"/;
+          if (!surgoBinding.test(src)) throw new Error("SURGO_CRM_DB binding missing from worker template");
+          src = src.replace(surgoBinding, (_match, prefix) => prefix + process.env.SURGO_CRM_D1_ID + String.fromCharCode(34));
+        }
         src = src.replace(/("binding": "REPLY_CACHE", "id": )"[^"]*"/, `$1${JSON.stringify(process.env.KV_NAMESPACE_ID)}`);
         src = set(src, "BETTER_AUTH_URL", app);
         src = set(src, "VITE_ENGINE_URL", engine);
