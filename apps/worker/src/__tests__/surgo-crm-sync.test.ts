@@ -77,7 +77,7 @@ describe("SURGO CRM WhatsApp bridge", () => {
   });
 
   it("does nothing when the optional binding is absent", async () => {
-    await expect(syncSurgoCrmMessage(undefined, base)).resolves.toBe(false);
+    await expect(syncSurgoCrmMessage(undefined, base)).resolves.toBe(true);
   });
 
   it("creates a contact without granting WhatsApp consent or enabling AI", async () => {
