@@ -28,6 +28,7 @@ import { publicMessage, publicStatus } from "./errors";
 import { readJson } from "./json";
 import * as Sentry from "@sentry/cloudflare";
 import { scrubSentryEvent } from "@workspace/db/sentry-scrub";
+import { isSurgoContactAiEligible } from "./surgo-crm-sync";
 
 export { WhatsAppSession } from "./session/whatsapp-session";
 export { Scheduler } from "./scheduler";
@@ -526,6 +527,16 @@ async function route(request: Request, env: Env): Promise<Response> {
       const config = await loadAgentConfig(env, workspaceId);
       if (!config.enabled) {
         return Response.json({ ok: false, error: "agent_disabled" }, { status: 409 });
+      }
+      if (config.businessName.trim().toLowerCase() === "surgo") {
+        if (!env.SURGO_CRM_DB || env.SURGO_CRM_SYNC_ENABLED !== "true") {
+          return Response.json({ ok: false, error: "surgo_crm_sync_disabled" }, { status: 409 });
+        }
+        const jidPhone = remoteJid?.match(/^(\\d+)@s\\.whatsapp\\.net$/)?.[1];
+        const customerPhone = String(phone ?? jidPhone ?? "").replace(/\\D/g, "");
+        if (!(await isSurgoContactAiEligible(env.SURGO_CRM_DB, customerPhone))) {
+          return Response.json({ ok: false, error: "surgo_contact_not_eligible" }, { status: 403 });
+        }
       }
       const reply = await handleAgentMessage(env, config, { message, conversationId, waSessionId, remoteJid, customerPhone: phone, isGroup });
       return Response.json({ ok: true, ...reply });
