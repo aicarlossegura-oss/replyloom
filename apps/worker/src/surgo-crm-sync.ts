@@ -102,7 +102,7 @@ export async function syncSurgoCrmMessage(
   // Keep conversation text in the dedicated message table only when the
   // contact has explicitly opted in and has not opted out. Never duplicate
   // message bodies in the generic AI event log.
-  const mayPersistMessage = existing?.whatsapp_opt_in === 1 && existing.do_not_contact !== 1 && !isOptOut;
+  const mayPersistMessage = existing?.active === 1 && existing.whatsapp_opt_in === 1 && existing.do_not_contact !== 1 && !isOptOut;
   if (mayPersistMessage && input.body) {
     const direction = input.fromMe ? "out" : "in";
     const messageId = `replyloom:${contactId}:${input.waMessageId}:${direction}`;
