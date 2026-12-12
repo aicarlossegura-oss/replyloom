@@ -65,6 +65,8 @@ export interface Env {
   DB: D1Database;
   /** Optional one-way bridge to SURGO's existing commercial CRM D1. */
   SURGO_CRM_DB?: D1Database;
+  /** Explicit opt-in switch for writing WhatsApp activity into SURGO CRM. */
+  SURGO_CRM_SYNC_ENABLED?: string;
   MEDIA: R2Bucket;
   BROADCAST_QUEUE: Queue<BroadcastQueueMessage>;
   AI: Ai;
