@@ -25,6 +25,8 @@ describe("SURGO human follow-up acceptance", () => {
     "No quiero que me contacten",
     "No me llamen",
     "No acepto",
+    "Claro que no",
+    "No tengo problema en hablar con un asesor",
     "Gracias",
   ])("rejects ambiguous or negative response: %s", (message) => {
     expect(isExplicitHumanAcceptance(message)).toBe(false);
