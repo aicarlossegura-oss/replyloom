@@ -118,7 +118,7 @@ export async function processLiveMessage(
   // It records activity only; consent/AI flags are never enabled here.
   // When SURGO CRM is bound, keep all automated replies off until its consent/opt-out
   // state is actively synchronized. This makes the default deployment fail closed.
-  let surgoDoNotContact = ctx.env.SURGO_CRM_SYNC_ENABLED === "true" ? !ctx.env.SURGO_CRM_DB : !!ctx.env.SURGO_CRM_DB;
+  let surgoDoNotContact = ctx.env.SURGO_CRM_SYNC_ENABLED !== "true" || !ctx.env.SURGO_CRM_DB;
   if (ctx.env.SURGO_CRM_DB && ctx.env.SURGO_CRM_SYNC_ENABLED === "true") {
     const bridgeWork = syncSurgoCrmMessage(ctx.env.SURGO_CRM_DB, {
       remoteJid: parsed.remoteJid,
