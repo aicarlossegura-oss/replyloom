@@ -1,4 +1,4 @@
-import { createDb, and, eq, sql, applySafeMediaHeaders, isAllowedUploadMime, normalizeMime, waSessions, conversations, messages, broadcastCampaigns, contacts, agentConfigs, agentWebhookTools } from "@workspace/db";
+import { createDb, and, eq, sql, applySafeMediaHeaders, isAllowedUploadMime, normalizeMime, waSessions, conversations, messages, broadcastCampaigns, contacts, agentConfigs, agentWebhookTools, docChunks } from "@workspace/db";
 import {
   startCampaign,
   handleBroadcastBatch
@@ -11,6 +11,7 @@ import { pruneWebhookDeliveries } from "./automation";
 import { handleAgentMessage } from "./ai-agent/agent";
 import { loadAgentConfig, invalidateConfigCache } from "./ai-agent/config";
 import { ingestDocument } from "./ai-agent/rag";
+import { SURGO_PERU_CATALOGUE } from "./ai-agent/prompts/surgo-catalogue";
 import { listWorkspaceWebhookTools } from "./ai-agent/tools";
 import { resolveCaller, assertCallerWorkspace, unauthorized, forbidden, assertSafeOutboundUrlWithDns, MAX_MEDIA_UPLOAD_BYTES, MAX_SEND_MEDIA_BYTES  } from "./security";
 import {
@@ -582,7 +583,31 @@ async function route(request: Request, env: Env): Promise<Response> {
           .values({ workspaceId, ...values })
           .onConflictDoUpdate({ target: agentConfigs.workspaceId, set: { ...values, updatedAt: new Date() } });
         await invalidateConfigCache(env, workspaceId);
-        return Response.json({ ok: true });
+
+        // Seed SURGO's campaign catalogue into the workspace-scoped RAG store
+        // the first time its business name is saved. The docId makes this
+        // idempotent: subsequent settings saves do not re-embed the catalogue.
+        const savedConfig = await loadAgentConfig(env, workspaceId);
+        let catalogueSeeded = false;
+        if (savedConfig.businessName.trim().toLowerCase() === "surgo") {
+          const existingCatalogue = await db
+            .select({ id: docChunks.id })
+            .from(docChunks)
+            .where(and(
+              eq(docChunks.workspaceId, workspaceId),
+              eq(docChunks.docId, "surgo-peru-catalogue-v1"),
+            ))
+            .get();
+          if (!existingCatalogue) {
+            await ingestDocument(env, savedConfig, {
+              source: "Catalogo comercial SURGO Perú",
+              docId: "surgo-peru-catalogue-v1",
+              text: SURGO_PERU_CATALOGUE,
+            });
+            catalogueSeeded = true;
+          }
+        }
+        return Response.json({ ok: true, catalogueSeeded });
       } catch (err: any) {
         captureError(err, { module: "agent-config" });
         return Response.json(

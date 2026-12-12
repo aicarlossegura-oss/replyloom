@@ -6,8 +6,9 @@ permissions:
   contents: read
 
 on:
+  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, surgo-adaptation]
   pull_request:
     branches: [main]
 

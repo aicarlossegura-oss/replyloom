@@ -13,6 +13,7 @@ import {
 } from "@workspace/ui/components/sidebar"
 import {
   InboxIcon,
+  BriefcaseBusinessIcon,
   UsersIcon,
   KanbanSquareIcon,
   SmartphoneIcon,
@@ -28,6 +29,7 @@ const data = {
     { title: "Inbox", url: "/inbox", icon: <InboxIcon /> },
     { title: "Contacts", url: "/contacts", icon: <UsersIcon /> },
     { title: "Pipeline", url: "/pipeline", icon: <KanbanSquareIcon /> },
+    { title: "SURGO · Operaciones", url: "/surgo", icon: <BriefcaseBusinessIcon /> },
     { title: "Broadcasts", url: "/broadcasts", icon: <MegaphoneIcon /> },
     { title: "Automation", url: "/automation", icon: <SparklesIcon /> },
     { title: "Integrations", url: "/integrations", icon: <SmartphoneIcon /> },
