@@ -422,7 +422,7 @@ const lookupSurgoOffersTool: ToolDefinition = {
 
     if (!rows.results.length) {
       return campaign
-        ? `No hay ofertas activas y vigentes registradas para la campaña \${campaign}. No cotices; solicita validación a un asesor.`
+        ? `No hay ofertas activas y vigentes registradas para la campaña ${campaign}. No cotices; solicita validación a un asesor.`
         : "No hay ofertas activas y vigentes registradas en el catálogo SURGO. No cotices; solicita validación a un asesor.";
     }
 
