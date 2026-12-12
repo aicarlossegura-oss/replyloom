@@ -343,7 +343,7 @@ function runCli() {
       if (dst.endsWith(".jsonc")) {
         src = set(src, "database_id", process.env.D1_DATABASE_ID);
         if (dst.startsWith("apps/worker/")) {
-          const surgoBinding = /("binding": "SURGO_CRM_DB"[^\\n]*"database_id": ")[^"]*"/;
+          const surgoBinding = /("binding": "SURGO_CRM_DB".*?"database_id": ")[^"]*"/;
           if (!surgoBinding.test(src)) throw new Error("SURGO_CRM_DB binding missing from worker template");
           src = src.replace(surgoBinding, (_match, prefix) => prefix + process.env.SURGO_CRM_D1_ID + String.fromCharCode(34));
         }
