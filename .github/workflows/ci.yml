@@ -5,6 +5,11 @@ name: CI
 permissions:
   contents: read
 
+# Keep only the newest validation run for each PR/branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
