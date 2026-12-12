@@ -17,7 +17,8 @@ import { Route as ApiMediaRouteImport } from './routes/api/media'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthCreateWorkspaceRouteImport } from './routes/_auth/create-workspace'
-import { Route as AppSettingsRouteImport } from './routes/_app/settings'\nimport { Route as AppSurgoRouteImport } from './routes/_app/surgo'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppSurgoRouteImport } from './routes/_app/surgo'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
 import { Route as AppPipelineRouteImport } from './routes/_app/pipeline'
 import { Route as AppIntegrationsRouteImport } from './routes/_app/integrations'
@@ -67,7 +68,12 @@ const AuthCreateWorkspaceRoute = AuthCreateWorkspaceRouteImport.update({
   path: '/create-workspace',
   getParentRoute: () => AuthRoute,
 } as any)
-const AppSurgoRoute = AppSurgoRouteImport.update({\n  id: '/surgo',\n  path: '/surgo',\n  getParentRoute: () => AppRoute,\n} as any)\nconst AppSettingsRoute = AppSettingsRouteImport.update({
+const AppSurgoRoute = AppSurgoRouteImport.update({
+  id: '/surgo',
+  path: '/surgo',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AppRoute,
@@ -135,7 +141,8 @@ export interface FileRoutesByFullPath {
   '/integrations': typeof AppIntegrationsRoute
   '/pipeline': typeof AppPipelineRoute
   '/search': typeof AppSearchRoute
-  '/settings': typeof AppSettingsRoute\n  '/surgo': typeof AppSurgoRoute\n  '/surgo': typeof AppSurgoRoute
+  '/settings': typeof AppSettingsRoute
+  '/surgo': typeof AppSurgoRoute
   '/create-workspace': typeof AuthCreateWorkspaceRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
@@ -197,7 +204,8 @@ export interface FileRouteTypes {
     | '/integrations'
     | '/pipeline'
     | '/search'
-    | '/settings'\n    | '/surgo'
+    | '/settings'
+    | '/surgo'
     | '/create-workspace'
     | '/login'
     | '/signup'
@@ -237,7 +245,8 @@ export interface FileRouteTypes {
     | '/_app/integrations'
     | '/_app/pipeline'
     | '/_app/search'
-    | '/_app/settings'\n    | '/_app/surgo'
+    | '/_app/settings'
+    | '/_app/surgo'
     | '/_auth/create-workspace'
     | '/_auth/login'
     | '/_auth/signup'
@@ -312,7 +321,14 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCreateWorkspaceRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_app/surgo': {\n      id: '/_app/surgo'\n      path: '/surgo'\n      fullPath: '/surgo'\n      preLoaderRoute: typeof AppSurgoRouteImport\n      parentRoute: typeof AppRoute\n    }\n    '/_app/settings': {
+    '/_app/surgo': {
+      id: '/_app/surgo'
+      path: '/surgo'
+      fullPath: '/surgo'
+      preLoaderRoute: typeof AppSurgoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
       id: '/_app/settings'
       path: '/settings'
       fullPath: '/settings'
@@ -402,7 +418,8 @@ interface AppRouteChildren {
   AppIntegrationsRoute: typeof AppIntegrationsRoute
   AppPipelineRoute: typeof AppPipelineRoute
   AppSearchRoute: typeof AppSearchRoute
-  AppSettingsRoute: typeof AppSettingsRoute\n  AppSurgoRoute: typeof AppSurgoRoute
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppSurgoRoute: typeof AppSurgoRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -415,7 +432,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppIntegrationsRoute: AppIntegrationsRoute,
   AppPipelineRoute: AppPipelineRoute,
   AppSearchRoute: AppSearchRoute,
-  AppSettingsRoute: AppSettingsRoute,\n  AppSurgoRoute: AppSurgoRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppSurgoRoute: AppSurgoRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
