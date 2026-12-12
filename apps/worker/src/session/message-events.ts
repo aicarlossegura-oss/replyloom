@@ -117,7 +117,7 @@ export async function processLiveMessage(
   // Optional one-way sync into SURGO's existing commercial CRM.
   // It records activity only; consent/AI flags are never enabled here.
   let surgoDoNotContact = false;
-  if (ctx.env.SURGO_CRM_DB) {
+  if (ctx.env.SURGO_CRM_DB && ctx.env.SURGO_CRM_SYNC_ENABLED === "true") {
     const bridgeWork = syncSurgoCrmMessage(ctx.env.SURGO_CRM_DB, {
       remoteJid: parsed.remoteJid,
       fromMe: parsed.fromMe,
