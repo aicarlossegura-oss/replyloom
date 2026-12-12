@@ -440,10 +440,10 @@ const recordSurgoSalesHandoffTool: ToolDefinition = {
     }
 
     const contact = await crm
-      .prepare("SELECT id, whatsapp_opt_in, ai_enabled, do_not_contact FROM crm_contacts WHERE phone = ? LIMIT 1")
+      .prepare("SELECT id, whatsapp_opt_in, ai_enabled, do_not_contact, active FROM crm_contacts WHERE phone = ? LIMIT 1")
       .bind(ctx.customerPhone)
-      .first<{ id: string; whatsapp_opt_in: number | null; ai_enabled: number | null; do_not_contact: number | null }>();
-    if (!contact || contact.whatsapp_opt_in !== 1 || contact.ai_enabled !== 1 || contact.do_not_contact === 1) {
+      .first<{ id: string; whatsapp_opt_in: number | null; ai_enabled: number | null; do_not_contact: number | null; active: number | null }>();
+    if (!contact || contact.whatsapp_opt_in !== 1 || contact.ai_enabled !== 1 || contact.do_not_contact === 1 || contact.active !== 1) {
       return "Handoff not created: the SURGO contact is missing, has not opted in, has AI disabled, or has opted out.";
     }
 
