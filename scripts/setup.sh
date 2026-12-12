@@ -95,13 +95,13 @@ if [ -z "${SURGO_DB_ID:-}" ]; then
   echo "    It must exist before setup; this script will never create or migrate it." >&2
   exit 1
 fi
-SURGO_DB_ID="$SURGO_DB_ID" node -e '
+SURGO_DB_ID="$SURGO_DB_ID" WORKER_CONFIG="$WORKER_CONFIG" node -e '
   const fs = require("fs");
   const path = process.env.WORKER_CONFIG;
   let src = fs.readFileSync(path, "utf8");
-  const pattern = /("binding": "SURGO_CRM_DB"[^\\n]*"database_id": ")[^"]*"/;
+  const pattern = /("binding": "SURGO_CRM_DB"[^\n]*"database_id": ")[^"]*"/;
   if (!pattern.test(src)) throw new Error("SURGO_CRM_DB binding not found in worker config");
-  src = src.replace(pattern, "$1" + process.env.SURGO_DB_ID + "\\"");
+  src = src.replace(pattern, "$1" + process.env.SURGO_DB_ID + String.fromCharCode(34));
   fs.writeFileSync(path, src);
 '
 echo "    linked existing SURGO CRM D1; no schema migrations will run against it"
