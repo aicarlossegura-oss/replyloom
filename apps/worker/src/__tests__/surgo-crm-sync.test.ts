@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { syncSurgoCrmMessage } from "../surgo-crm-sync";
 
 function fakeD1(existingId: string | null = null) {
