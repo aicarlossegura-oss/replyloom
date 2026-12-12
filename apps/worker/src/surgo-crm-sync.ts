@@ -82,10 +82,9 @@ export async function syncSurgoCrmMessage(
   const eventType = input.fromMe ? "whatsapp_message_out" : isOptOut ? "whatsapp_opt_out" : "whatsapp_message_in";
   // Store message metadata, not message text: avoid duplicating customer PII
   // into the generic AI event log. Deterministic ID makes history replays safe.
-  const eventId = `replyloom:${phone}:${input.waMessageId}:${eventType}`;
+  const eventId = `replyloom:${contactId}:${input.waMessageId}:${eventType}`;
   const details = JSON.stringify({
     wa_message_id: input.waMessageId,
-    phone,
     direction: input.fromMe ? "out" : "in",
     opted_out: isOptOut,
     occurred_at: now,
