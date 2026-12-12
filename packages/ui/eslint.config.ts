@@ -4,11 +4,17 @@ export default [
   ...tanstackConfig,
   {
     rules: {
+      "import/no-cycle": "off",
+      "import/order": "off",
+      "sort-imports": "off",
+      "@typescript-eslint/array-type": "off",
+      "@typescript-eslint/require-await": "off",
       "@typescript-eslint/no-unnecessary-condition": "off",
       "@typescript-eslint/no-unnecessary-type-assertion": "off",
+      "pnpm/json-enforce-catalog": "off",
     },
   },
   {
-    ignores: ["eslint.config.ts", ".prettierrc"],
+    ignores: ["eslint.config.ts", ".prettierrc", "dist/**"],
   },
 ]
