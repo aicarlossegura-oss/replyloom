@@ -13,7 +13,7 @@ function parseCsv(text: string) {
   let row: string[] = []
   let cell = ""
   let quoted = false
-  const input = text.replace(/^\\uFEFF/, "")
+  const input = text.replace(/^\uFEFF/, "")
   for (let i = 0; i < input.length; i++) {
     const ch = input[i]
     if (quoted) {
@@ -22,8 +22,8 @@ function parseCsv(text: string) {
       else cell += ch
     } else if (ch === '"' && cell.length === 0) quoted = true
     else if (ch === ",") { row.push(cell.trim()); cell = "" }
-    else if (ch === "\\n" || ch === "\\r") {
-      if (ch === "\\r" && input[i + 1] === "\\n") i++
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && input[i + 1] === "\n") i++
       row.push(cell.trim()); cell = ""
       if (row.some(value => value.length > 0)) records.push(row)
       row = []
@@ -49,6 +49,104 @@ function parseCsv(text: string) {
     monthlySpend: spend >= 0 && row[spend] ? Number(row[spend].replace("S/","").trim()) : undefined,
   })).filter(row => row.phone)
 }
+
+async function readXlsx(file: File) {
+  const bytes = await file.arrayBuffer()
+  const view = new DataView(bytes)
+  const decoder = new TextDecoder()
+  const findEnd = () => {
+    for (let i = bytes.byteLength - 22; i >= Math.max(0, bytes.byteLength - 65557); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) return i
+    }
+    throw new Error("El archivo no parece ser un Excel .xlsx válido.")
+  }
+  const end = findEnd()
+  const count = view.getUint16(end + 10, true)
+  const centralOffset = view.getUint32(end + 16, true)
+  const entries = new Map<string, { method: number; size: number; offset: number }>()
+  let cursor = centralOffset
+  for (let i = 0; i < count; i++) {
+    if (view.getUint32(cursor, true) !== 0x02014b50) throw new Error("Estructura XLSX dañada.")
+    const method = view.getUint16(cursor + 10, true)
+    const size = view.getUint32(cursor + 20, true)
+    const nameLength = view.getUint16(cursor + 28, true)
+    const extraLength = view.getUint16(cursor + 30, true)
+    const commentLength = view.getUint16(cursor + 32, true)
+    const localOffset = view.getUint32(cursor + 42, true)
+    const name = decoder.decode(new Uint8Array(bytes, cursor + 46, nameLength))
+    entries.set(name, { method, size, offset: localOffset })
+    cursor += 46 + nameLength + extraLength + commentLength
+  }
+  async function readEntry(name: string) {
+    const entry = entries.get(name)
+    if (!entry) return ""
+    const offset = entry.offset
+    const nameLength = view.getUint16(offset + 26, true)
+    const extraLength = view.getUint16(offset + 28, true)
+    const start = offset + 30 + nameLength + extraLength
+    const compressed = bytes.slice(start, start + entry.size)
+    if (entry.method === 0) return decoder.decode(compressed)
+    if (entry.method !== 8) throw new Error("El Excel usa un método de compresión no compatible.")
+    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))
+    return decoder.decode(await new Response(stream).arrayBuffer())
+  }
+  const sharedXml = await readEntry("xl/sharedStrings.xml")
+  const sharedDoc = sharedXml ? new DOMParser().parseFromString(sharedXml, "application/xml") : null
+  const shared = sharedDoc ? Array.from(sharedDoc.getElementsByTagName("si")).map(si =>
+    Array.from(si.getElementsByTagName("t")).map(t => t.textContent ?? "").join("")
+  ) : []
+  const workbookXml = await readEntry("xl/workbook.xml")
+  const relsXml = await readEntry("xl/_rels/workbook.xml.rels")
+  let sheetPath = "xl/worksheets/sheet1.xml"
+  if (workbookXml && relsXml) {
+    const wb = new DOMParser().parseFromString(workbookXml, "application/xml")
+    const rels = new DOMParser().parseFromString(relsXml, "application/xml")
+    const firstSheet = wb.getElementsByTagName("sheet")[0]
+    const relationId = firstSheet?.getAttribute("r:id")
+    const relation = Array.from(rels.getElementsByTagName("Relationship")).find(r => r.getAttribute("Id") === relationId)
+    const target = relation?.getAttribute("Target")
+    if (target) sheetPath = target.startsWith("/") ? target.slice(1) : target.startsWith("worksheets/") ? "xl/" + target : "xl/" + target.replace(/^\.\//, "")
+  }
+  const sheetXml = await readEntry(sheetPath)
+  if (!sheetXml) throw new Error("No se encontró la primera hoja del Excel.")
+  const doc = new DOMParser().parseFromString(sheetXml, "application/xml")
+  if (doc.getElementsByTagName("parsererror").length) throw new Error("No se pudo interpretar la hoja Excel.")
+  const rows = Array.from(doc.getElementsByTagName("row")).map(row => {
+    const cells: string[] = []
+    for (const cell of Array.from(row.getElementsByTagName("c"))) {
+      const ref = cell.getAttribute("r") ?? ""
+      const letters = ref.replace(/[0-9]/g, "")
+      let column = 0
+      for (const letter of letters) column = column * 26 + letter.charCodeAt(0) - 64
+      column--
+      const type = cell.getAttribute("t")
+      const value = cell.getElementsByTagName("v")[0]?.textContent ?? ""
+      const inline = Array.from(cell.getElementsByTagName("t")).map(t => t.textContent ?? "").join("")
+      cells[column] = type === "s" ? (shared[Number(value)] ?? "") : type === "inlineStr" ? inline : value
+    }
+    return cells.map(value => value ?? "")
+  })
+  const nonempty = rows.filter(row => row.some(value => value.trim()))
+  if (nonempty.length < 2) throw new Error("La primera hoja del Excel no contiene registros.")
+  return parseGrid(nonempty)
+}
+function parseGrid(records: string[][]) {
+  const headers = records.shift()!.map(x => x.trim().toUpperCase())
+  const at = (...names: string[]) => headers.findIndex(h => names.includes(h))
+  const phone = at("TELEFONO","TELÉFONO","PHONE","NUMERO","NÚMERO")
+  const name = at("NOMBRE","NAME","CLIENTE")
+  const operator = at("OPERADOR_PROSPECTO")
+  const district = at("DISTRITO")
+  const address = at("DIRECCION","DIRECCIÓN","DOMICILIO")
+  const spend = at("GASTO_MENSUAL","PAGO_MENSUAL")
+  if (phone < 0 || operator < 0) throw new Error("El archivo debe incluir TELEFONO y OPERADOR_PROSPECTO.")
+  return records.map(row => ({
+    phone: row[phone] ?? "", name: name >= 0 ? row[name] : undefined,
+    sourceOperator: (row[operator] ?? "").trim().toUpperCase() as "CLARO"|"WIN"|"MIFIBRA",
+    district: district >= 0 ? row[district] : undefined, address: address >= 0 ? row[address] : undefined,
+    monthlySpend: spend >= 0 && row[spend] ? Number(row[spend].replace("S/","").trim()) : undefined,
+  })).filter(row => row.phone)
+}
 function SurgoWorkspace() {
   const qc = useQueryClient()
   const [tab,setTab] = useState<"leads"|"evaluations">("leads")
@@ -63,14 +161,14 @@ function SurgoWorkspace() {
   async function importFile(file?:File) {
     if(!file)return
     try {
-      const rows=parseCsv(await file.text())
+      const rows=file.name.toLowerCase().endsWith(".xlsx") ? await readXlsx(file) : parseCsv(await file.text())
       if(rows.some(r=>!["CLARO","WIN","MIFIBRA"].includes(r.sourceOperator))) throw new Error("OPERADOR_PROSPECTO solo admite CLARO, WIN o MIFIBRA.")
       await importMutation.mutateAsync(rows)
     } catch(e) { toast.error(e instanceof Error?e.message:"No se pudo leer el archivo.") }
   }
   return <main className="flex flex-1 flex-col gap-5">
-    <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.18em] text-cyan-700"><span className="h-2 w-2 rounded-full bg-cyan-500"/> SURGO · Perú</div><h1 className="mt-1 text-2xl font-semibold tracking-tight">Centro de operaciones comerciales</h1><p className="mt-1 text-sm text-muted-foreground">Leads persistentes, campañas y evaluaciones independientes por operador.</p></div><label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90"><Upload className="h-4 w-4"/>{importMutation.isPending?"Importando…":"Importar CSV"}<input className="hidden" type="file" accept=".csv,.txt" disabled={importMutation.isPending} onChange={e=>importFile(e.target.files?.[0])}/></label></div>
-    <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"><strong>Importación real en base de datos.</strong> Excel .xlsx todavía no está habilitado; exporta como CSV. Se requiere TELEFONO y OPERADOR_PROSPECTO. La importación no envía WhatsApp automáticamente.</div>
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.18em] text-cyan-700"><span className="h-2 w-2 rounded-full bg-cyan-500"/> SURGO · Perú</div><h1 className="mt-1 text-2xl font-semibold tracking-tight">Centro de operaciones comerciales</h1><p className="mt-1 text-sm text-muted-foreground">Leads persistentes, campañas y evaluaciones independientes por operador.</p></div><label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90"><Upload className="h-4 w-4"/>{importMutation.isPending?"Importando…":"Importar Excel"}<input className="hidden" type="file" accept=".xlsx,.csv" disabled={importMutation.isPending} onChange={e=>importFile(e.target.files?.[0])}/></label></div>
+    <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"><strong>Importación real en base de datos.</strong> Se recomienda Excel .xlsx. También se admite CSV. Encabezados obligatorios: TELEFONO y OPERADOR_PROSPECTO. Se requiere TELEFONO y OPERADOR_PROSPECTO. La importación no envía WhatsApp automáticamente.</div>
     <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <Metric label="Leads guardados" value={String(leads.length)} detail="Registros persistentes del espacio" icon={<FileSpreadsheet/>}/>
       <Metric label="Evaluaciones pendientes" value={String(pending)} detail="Por operador, independientes" icon={<Clock3/>}/>
