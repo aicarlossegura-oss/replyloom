@@ -35,6 +35,14 @@ if ! wrangler whoami >/dev/null 2>&1; then
   exit 1
 fi
 
+# R2 is required by both Workers. Check it before creating any other resources
+# so an account with R2 disabled is not left with a half-created deployment.
+if ! wrangler r2 bucket list >/dev/null 2>&1; then
+  echo "R2 is not available to this Cloudflare account yet." >&2
+  echo "Enable R2 in the Cloudflare dashboard, then re-run 'pnpm setup'." >&2
+  exit 1
+fi
+
 # ── D1 database (shared by both Workers) ────────────────────────────────
 echo "==> D1 database ($DB_NAME)..."
 CURRENT_DB_ID=$(grep -A2 '"d1_databases"' "$WORKER_CONFIG" | grep -o '"database_id": *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
