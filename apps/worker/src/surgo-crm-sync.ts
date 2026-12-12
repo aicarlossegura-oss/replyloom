@@ -31,9 +31,9 @@ export async function syncSurgoCrmMessage(
   const now = new Date(input.timestampMs).toISOString();
   const isOptOut = !input.fromMe && matchesStopKeyword(input.body);
   const existing = await database
-    .prepare("SELECT id, do_not_contact, whatsapp_opt_in, ai_enabled FROM crm_contacts WHERE phone = ? LIMIT 1")
+    .prepare("SELECT id, do_not_contact, whatsapp_opt_in, ai_enabled, active FROM crm_contacts WHERE phone = ? LIMIT 1")
     .bind(phone)
-    .first<{ id: string; do_not_contact: number | null; whatsapp_opt_in: number | null; ai_enabled: number | null }>();
+    .first<{ id: string; do_not_contact: number | null; whatsapp_opt_in: number | null; ai_enabled: number | null; active: number | null }>();
 
   const contactId = existing?.id ?? crypto.randomUUID();
   if (existing) {
@@ -124,6 +124,7 @@ export async function syncSurgoCrmMessage(
     !existing ||
     existing.do_not_contact === 1 ||
     existing.whatsapp_opt_in !== 1 ||
-    existing.ai_enabled !== 1
+    existing.ai_enabled !== 1 ||
+    existing.active !== 1
   );
 }
