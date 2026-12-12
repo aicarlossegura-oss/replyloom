@@ -324,6 +324,18 @@ function runCli() {
       console.error(`Placeholders left in: ${bad.join(", ")}\nRun \`pnpm setup\` and set your URLs (see DEPLOY.md).`);
       process.exit(1);
     }
+
+    const workerConfig = readFileSync(join(root, "apps/worker/wrangler.jsonc"), "utf8");
+    const primaryD1 = workerConfig.match(/"binding": "DB"[^}]*"database_id": "([^"]+)"/)?.[1];
+    const surgoD1 = workerConfig.match(/"binding": "SURGO_CRM_DB"[^}]*"database_id": "([^"]+)"/)?.[1];
+    if (!primaryD1 || !surgoD1) {
+      console.error("Worker config must define both DB and SURGO_CRM_DB D1 bindings.");
+      process.exit(1);
+    }
+    if (primaryD1 === surgoD1) {
+      console.error("DB and SURGO_CRM_DB must use different D1 databases. Never point Replyloom migrations at surgo-crm-db.");
+      process.exit(1);
+    }
     process.exit(0);
   }
 
