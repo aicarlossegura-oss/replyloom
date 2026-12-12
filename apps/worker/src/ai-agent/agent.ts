@@ -100,7 +100,7 @@ export async function handleAgentMessage(
     env.SURGO_CRM_SYNC_ENABLED === "true";
   const toolSchemas: ToolSchema[] = [
     ...registry.toToolSchemas().filter(
-      (tool) => tool.name !== "record_surgo_sales_handoff" || canCreateSurgoHandoff,
+      (tool) => !["lookup_surgo_offers", "record_surgo_sales_handoff"].includes(tool.name) || canCreateSurgoHandoff,
     ),
     ...workspaceTools.map(workspaceToolToSchema),
   ];
