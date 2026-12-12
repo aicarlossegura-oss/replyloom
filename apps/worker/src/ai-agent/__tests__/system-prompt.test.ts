@@ -17,8 +17,8 @@ const baseConfig: AgentConfig = {
 describe("buildSystemPrompt", () => {
   it("includes greeting instructions when no context is provided", () => {
     const prompt = buildSystemPrompt(baseConfig, [], false);
-    expect(prompt).toContain("greeting");
-    expect(prompt).toContain("warmly");
+    expect(prompt).toContain("greetings");
+    expect(prompt).toContain("Respond naturally");
     expect(prompt).toContain("Acme Co");
   });
 
@@ -27,7 +27,7 @@ describe("buildSystemPrompt", () => {
     const prompt = buildSystemPrompt(baseConfig, context, true);
     expect(prompt).toContain("CONTEXT");
     expect(prompt).toContain("We ship worldwide");
-    expect(prompt).toContain("never guess");
+    expect(prompt).toContain("Never guess or invent details");
   });
 
   it("includes custom system prompt when provided", () => {
