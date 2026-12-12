@@ -151,36 +151,50 @@ done
 
 # ── KV namespace (AI agent reply cache) ──────────────────────────────────
 echo "==> KV namespace ($KV_BINDING)..."
-CURRENT_KV_ID=$(grep -A2 '"kv_namespaces"' "$WORKER_CONFIG" | grep -o '"id": *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
+CURRENT_KV_ID=$(grep -A2 '"kv_namespaces"' "$WORKER_CONFIG" | grep -o '"id": *"[^"]*"' | head -1 | sed 's/.*"\\([^"]*\\)"$/\\1/')
 if [ "$CURRENT_KV_ID" = "REPLACE_WITH_KV_NAMESPACE_ID" ] || [ -z "$CURRENT_KV_ID" ]; then
-  if ! wrangler kv namespace list --json 2>/dev/null | grep -q "\"title\": *\"$KV_BINDING\""; then
-    wrangler kv namespace create "$KV_BINDING" >/dev/null
-    echo "    created namespace"
-  else
-    echo "    found existing namespace"
-  fi
-  KV_ID=$(wrangler kv namespace list --json 2>/dev/null | node -e "
+  # List first and reuse by title. This also handles a previous run that
+  # created the namespace but stopped before writing its ID to wrangler.jsonc.
+  KV_LIST=$(wrangler kv namespace list --json)
+  KV_ID=$(printf '%s' "$KV_LIST" | node -e "
     let s = '';
     process.stdin.on('data', (d) => { s += d; });
     process.stdin.on('end', () => {
-      try {
+      const list = JSON.parse(s);
+      const ns = list.find((n) => n.title === '$KV_BINDING');
+      if (ns) console.log(ns.id);
+    });
+  ")
+  if [ -z "${KV_ID:-}" ]; then
+    echo "    namespace not found; creating $KV_BINDING..."
+    wrangler kv namespace create "$KV_BINDING" >/dev/null
+    KV_LIST=$(wrangler kv namespace list --json)
+    KV_ID=$(printf '%s' "$KV_LIST" | node -e "
+      let s = '';
+      process.stdin.on('data', (d) => { s += d; });
+      process.stdin.on('end', () => {
         const list = JSON.parse(s);
         const ns = list.find((n) => n.title === '$KV_BINDING');
         if (ns) console.log(ns.id);
-      } catch {}
-    });
-  ")
-  if [ -n "${KV_ID:-}" ]; then
-    node -e "
-      const fs = require('fs');
-      let src = fs.readFileSync('$WORKER_CONFIG', 'utf8');
-      src = src.replace(/(\"kv_namespaces\"[\s\S]*?\"id\": *)\"[^\"]*\"/, '\$1\"$KV_ID\"');
-      fs.writeFileSync('$WORKER_CONFIG', src);
-    "
-    echo "    wrote id into $WORKER_CONFIG"
+      });
+    ")
   else
-    echo "    WARNING: could not resolve KV namespace id — set it manually in $WORKER_CONFIG" >&2
+    echo "    reusing existing namespace"
   fi
+  if [ -z "${KV_ID:-}" ]; then
+    echo "    ERROR: Cloudflare did not return the KV namespace ID." >&2
+    exit 1
+  fi
+  WORKER_CONFIG="$WORKER_CONFIG" KV_ID="$KV_ID" node -e '
+    const fs = require("fs");
+    const path = process.env.WORKER_CONFIG;
+    let src = fs.readFileSync(path, "utf8");
+    const pattern = /("kv_namespaces"[\\s\\S]*?"id": *)"[^"]*"/;
+    if (!pattern.test(src)) throw new Error("REPLY_CACHE KV binding not found in worker config");
+    src = src.replace(pattern, "$1" + JSON.stringify(process.env.KV_ID));
+    fs.writeFileSync(path, src);
+  '
+  echo "    saved KV namespace id in $WORKER_CONFIG"
 else
   echo "    already configured, id=$CURRENT_KV_ID"
 fi
