@@ -77,6 +77,35 @@ else
   echo "    already configured, id=$DB_ID"
 fi
 
+# ── Existing SURGO CRM D1 (never create or migrate this database) ─────────
+echo "==> Linking existing SURGO CRM database (read/write bridge only)..."
+SURGO_DB_ID=$(wrangler d1 list --json 2>/dev/null | node -e "
+  let s = '';
+  process.stdin.on('data', (d) => { s += d; });
+  process.stdin.on('end', () => {
+    try {
+      const list = JSON.parse(s);
+      const db = list.find((d) => d.name === 'surgo-crm-db');
+      if (db) console.log(db.uuid);
+    } catch {}
+  });
+")
+if [ -z "${SURGO_DB_ID:-}" ]; then
+  echo "    ERROR: existing D1 database 'surgo-crm-db' was not found." >&2
+  echo "    It must exist before setup; this script will never create or migrate it." >&2
+  exit 1
+fi
+node -e "
+  const fs = require('fs');
+  const path = '$WORKER_CONFIG';
+  let src = fs.readFileSync(path, 'utf8');
+  const pattern = /(\"binding\":\\s*\"SURGO_CRM_DB\"[\\s\\S]*?\"database_id\":\\s*\")[^\"]*(\")/;
+  if (!pattern.test(src)) throw new Error('SURGO_CRM_DB binding not found in worker config');
+  src = src.replace(pattern, \`\\$1$SURGO_DB_ID\\$2\`);
+  fs.writeFileSync(path, src);
+"
+echo "    linked existing SURGO CRM D1; no schema migrations will run against it"
+
 # ── R2 bucket (media) ────────────────────────────────────────────────────
 echo "==> R2 bucket ($MEDIA_BUCKET)..."
 if wrangler r2 bucket list 2>/dev/null | grep -q "$MEDIA_BUCKET"; then
