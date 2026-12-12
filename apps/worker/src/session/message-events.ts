@@ -135,7 +135,10 @@ export async function processLiveMessage(
       try {
         surgoDoNotContact = await bridgeWork;
       } catch (err: any) {
-        ctx.log("error", `SURGO CRM sync failed: ${err?.message || err}`);
+        // Fail closed: if consent/opt-out state cannot be checked, do not send
+        // an automated response that could violate a customer's opt-out.
+        surgoDoNotContact = true;
+        ctx.log("error", `SURGO CRM sync failed; automatic reply suppressed: ${err?.message || err}`);
       }
     }
   }
