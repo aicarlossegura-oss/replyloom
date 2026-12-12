@@ -519,7 +519,7 @@ const recordSurgoSalesHandoffTool: ToolDefinition = {
       return "Handoff not created: the SURGO contact is missing, has not opted in, has AI disabled, or has opted out.";
     }
 
-    const offerId = args.offer_id ? String(args.offer_id).trim().slice(0, 128) : null;
+    let offerId = args.offer_id ? String(args.offer_id).trim().slice(0, 128) : null;
     if (offerId) {
       const product = await crm
         .prepare("SELECT id, name FROM crm_products WHERE id = ? AND active = 1 AND (valid_until IS NULL OR date(valid_until) >= date('now')) LIMIT 1")
@@ -528,6 +528,15 @@ const recordSurgoSalesHandoffTool: ToolDefinition = {
       if (!product || normalizeAcceptanceText(product.name) !== normalizeAcceptanceText(offerName)) {
         return "Handoff not created: the supplied offer ID does not match an active SURGO CRM product.";
       }
+    } else if (offerName !== "Consulta comercial") {
+      const product = await crm
+        .prepare("SELECT id, name FROM crm_products WHERE name = ? AND active = 1 AND (valid_until IS NULL OR date(valid_until) >= date('now')) LIMIT 1")
+        .bind(offerName)
+        .first<{ id: string; name: string }>();
+      if (!product) {
+        return "Handoff not created: the named offer is not registered as an active, current SURGO CRM product.";
+      }
+      offerId = product.id;
     }
 
     const now = new Date().toISOString();
