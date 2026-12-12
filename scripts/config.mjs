@@ -346,6 +346,10 @@ function runCli() {
       console.error(`Missing env: ${missing.join(", ")}`);
       process.exit(1);
     }
+    if (process.env.D1_DATABASE_ID === process.env.SURGO_CRM_D1_ID) {
+      console.error("D1_DATABASE_ID and SURGO_CRM_D1_ID must be different databases.");
+      process.exit(1);
+    }
     const strip = (u) => u.replace(/\/+$/, "");
     const app = strip(process.env.APP_URL);
     const engine = strip(process.env.ENGINE_URL);
