@@ -3,7 +3,7 @@ import { matchesStopKeyword } from "@workspace/db";
 /**
  * Optional bridge from Replyloom's WhatsApp inbox to SURGO's existing CRM D1.
  *
- * This bridge is deliberately one-way: it records contact activity only.
+ * This bridge is deliberately one-way: it syncs contact activity and consented message history.
  * It never enables consent, AI, campaigns, or outbound sends. Message text is
  * inspected for opt-outs and stored only in crm_messages for opted-in contacts.
  */
