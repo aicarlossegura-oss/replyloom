@@ -6,6 +6,9 @@ export interface AgentEnv {
   DB: D1Database;
   AGENT_VECTORIZE: VectorizeIndex; // wa-docs: grounding vectors for the agent
   REPLY_CACHE: KVNamespace; // cheap answer + short-lived config cache
+  /** Existing SURGO commercial CRM; never used as Replyloom primary DB. */
+  SURGO_CRM_DB?: D1Database;
+  SURGO_CRM_SYNC_ENABLED?: string;
   /**
    * AI Gateway id to route model calls through (defaults to the account's
    * auto-provisioned "default" gateway when unset).
