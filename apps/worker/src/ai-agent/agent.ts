@@ -94,8 +94,14 @@ export async function handleAgentMessage(
   }
 
   // ── Tool list (built-ins + workspace webhooks) built once per message ──
+  const canCreateSurgoHandoff =
+    config.businessName.trim().toLowerCase() === "surgo" &&
+    !!env.SURGO_CRM_DB &&
+    env.SURGO_CRM_SYNC_ENABLED === "true";
   const toolSchemas: ToolSchema[] = [
-    ...registry.toToolSchemas(),
+    ...registry.toToolSchemas().filter(
+      (tool) => tool.name !== "record_surgo_sales_handoff" || canCreateSurgoHandoff,
+    ),
     ...workspaceTools.map(workspaceToolToSchema),
   ];
 
