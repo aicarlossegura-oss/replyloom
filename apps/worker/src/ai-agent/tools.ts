@@ -597,6 +597,8 @@ const escalateToHumanTool: ToolDefinition = {
       }
     }
 
-    return "He marcado la conversación para revisión de un asesor. No se ha confirmado ni registrado una contratación.";
+    return ctx.config.businessName.trim().toLowerCase() === "surgo"
+      ? "He marcado la conversación para revisión de un asesor. No se ha confirmado ni registrado una contratación."
+      : "Escalated to a human agent — they will follow up.";
   },
 };
