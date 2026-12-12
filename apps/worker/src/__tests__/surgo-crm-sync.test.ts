@@ -55,18 +55,18 @@ describe("SURGO CRM WhatsApp bridge", () => {
   });
 
   it("does nothing when the optional binding is absent", async () => {
-    await expect(syncSurgoCrmMessage(undefined, base)).resolves.toBeUndefined();
+    await expect(syncSurgoCrmMessage(undefined, base)).resolves.toBe(false);
   });
 
   it("creates a contact without granting WhatsApp consent or enabling AI", async () => {
     const { database, calls } = fakeD1();
-    await syncSurgoCrmMessage(database, base);
+    const suppress = await syncSurgoCrmMessage(database, base);
 
     const insert = calls.find((call) => call.sql.includes("INSERT INTO crm_contacts"));
     expect(insert).toBeDefined();
     expect(insert?.values).toContain("51987654321");
     expect(insert?.sql).not.toMatch(/whatsapp_opt_in|ai_enabled/i);
-    expect(await syncSurgoCrmMessage(database, { ...base, waMessageId: "wamid-124" })).toBe(true);
+    expect(suppress).toBe(true);
 
     const event = calls.find((call) => call.sql.includes("INSERT OR IGNORE INTO crm_ai_events"));
     expect(event).toBeDefined();
