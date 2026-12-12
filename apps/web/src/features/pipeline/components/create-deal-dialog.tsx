@@ -34,7 +34,7 @@ import { searchContacts } from "@/features/contacts/hooks/use-contacts"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { createDealSchema  } from "@/lib/schemas"
 import type {DealInput} from "@/lib/schemas";
-import type { Etapa } from "./pipeline-column"
+import type { Stage } from "./pipeline-column"
 import type { Deal } from "./deal-card"
 
 export type { DealInput } from "@/lib/schemas"
