@@ -14,6 +14,7 @@ import { findAutoReply, dispatchWebhookEvent } from "../automation";
 import { maybeAiAutoReply } from "../ai-autoreply";
 import { indexMessageForSearch } from "../search";
 import { TtlCache } from "../ttl-cache";
+import { syncSurgoCrmMessage } from "../surgo-crm-sync";
 
 // Group subject for the search index metadata -- was one D1 read per group message.
 const groupNameCache = new TtlCache<string | null>(5 * 60_000);
@@ -111,6 +112,21 @@ export async function processLiveMessage(
   } catch (err: any) {
     ctx.log("error", `D1 sync failed for message ${parsed.waMessageId}: ${err?.message || err}`);
     return;
+  }
+
+  // Optional one-way sync into SURGO's existing commercial CRM.
+  // It records activity only; consent/AI flags are never enabled here.
+  if (ctx.env.SURGO_CRM_DB) {
+    const bridgeWork = syncSurgoCrmMessage(ctx.env.SURGO_CRM_DB, {
+      remoteJid: parsed.remoteJid,
+      fromMe: parsed.fromMe,
+      body: parsed.body,
+      waMessageId: parsed.waMessageId,
+      timestampMs: parsed.timestampMs,
+      pushName: parsed.pushName,
+    }).catch((err: any) => ctx.log("error", `SURGO CRM sync failed: ${err?.message || err}`));
+    if (ctx.waitUntil) ctx.waitUntil(bridgeWork);
+    else await bridgeWork;
   }
 
   // Broadcast to WebSocket subscribers so the CRM inbox updates in real-time.
