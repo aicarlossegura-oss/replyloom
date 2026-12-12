@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start"
 import { env } from "cloudflare:workers"
-import { createDb, and, eq, desc, surgoLeads, surgoEvaluations } from "@workspace/db"
+import { createDb, and, eq, desc, isNull, surgoLeads, surgoEvaluations } from "@workspace/db"
 import { getCurrentUser, requireCurrentWorkspaceId, requireCurrentPermission } from "@/lib/auth"
 import { withSafeErrors } from "@/lib/errors"
 
@@ -31,19 +31,38 @@ export const importSurgoLeads = createServerFn({ method: "POST" }).validator((da
   for (const row of data.rows) {
     const phone = row.phone.replace(/\D/g, "")
     const existing = await database.select({ id: surgoLeads.id }).from(surgoLeads).where(and(eq(surgoLeads.workspaceId, workspaceId), eq(surgoLeads.phone, phone))).get()
-    if (existing) { duplicates++; continue }
-    const leadId = crypto.randomUUID()
-    await database.insert(surgoLeads).values({
-      id: leadId, workspaceId, phone, name: row.name?.trim() || null,
-      sourceOperator: row.sourceOperator, district: row.district || null,
-      address: row.address || null, monthlySpend: row.monthlySpend ?? null,
-      sourceFile: data.sourceFile || null, status: "new_lead",
-    }).run()
-    await database.insert(surgoEvaluations).values({
-      id: crypto.randomUUID(), workspaceId, leadId, operator: row.sourceOperator,
-      address: row.address || null,
-    }).run()
-    created++
+    let leadId = existing?.id
+    if (existing) {
+      duplicates++
+    } else {
+      leadId = crypto.randomUUID()
+      await database.insert(surgoLeads).values({
+        id: leadId, workspaceId, phone, name: row.name?.trim() || null,
+        sourceOperator: row.sourceOperator, district: row.district || null,
+        address: row.address || null, monthlySpend: row.monthlySpend ?? null,
+        sourceFile: data.sourceFile || null, status: "new_lead",
+      }).run()
+      created++
+    }
+    // A lead may have several properties. Keep one evaluation per operator
+    // and address; repeated imports do not create duplicate checks.
+    const addressCondition = row.address
+      ? eq(surgoEvaluations.address, row.address)
+      : isNull(surgoEvaluations.address)
+    const priorEvaluation = await database.select({ id: surgoEvaluations.id })
+      .from(surgoEvaluations)
+      .where(and(
+        eq(surgoEvaluations.workspaceId, workspaceId),
+        eq(surgoEvaluations.leadId, leadId),
+        eq(surgoEvaluations.operator, row.sourceOperator),
+        addressCondition,
+      )).get()
+    if (!priorEvaluation) {
+      await database.insert(surgoEvaluations).values({
+        id: crypto.randomUUID(), workspaceId, leadId, operator: row.sourceOperator,
+        address: row.address || null,
+      }).run()
+    }
   }
   return { created, duplicates, total: data.rows.length }
 }))
