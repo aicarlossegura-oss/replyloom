@@ -152,7 +152,7 @@ function SurgoWorkspace() {
   const [tab,setTab] = useState<"leads"|"evaluations">("leads")
   const [query,setQuery] = useState("")
   const workspace = useQuery({ queryKey:["surgo-workspace"], queryFn:()=>getSurgoWorkspace(), staleTime:5000 })
-  const importMutation = useMutation({ mutationFn:(rows: ReturnType<typeof parseCsv>)=>importSurgoLeads({data:{rows}}), onSuccess:r=>{toast.success("Importación guardada", {description:r.created+" nuevos · "+r.duplicates+" duplicados omitidos"});qc.invalidateQueries({queryKey:["surgo-workspace"]})}, onError:e=>toast.error(e.message) })
+  const importMutation = useMutation({ mutationFn:(input:{rows:ReturnType<typeof parseCsv>;sourceFile:string})=>importSurgoLeads({data:input}), onSuccess:r=>{toast.success("Importación guardada", {description:r.created+" nuevos · "+r.duplicates+" duplicados omitidos"});qc.invalidateQueries({queryKey:["surgo-workspace"]})}, onError:e=>toast.error(e.message) })
   const evalMutation = useMutation({ mutationFn:(data:{evaluationId:string;commercialResult:string})=>updateSurgoEvaluation({data}), onSuccess:()=>{toast.success("Evaluación actualizada");qc.invalidateQueries({queryKey:["surgo-workspace"]})}, onError:e=>toast.error(e.message) })
   const leads = workspace.data?.leads ?? []
   const evaluations = workspace.data?.evaluations ?? []
@@ -163,7 +163,7 @@ function SurgoWorkspace() {
     try {
       const rows=file.name.toLowerCase().endsWith(".xlsx") ? await readXlsx(file) : parseCsv(await file.text())
       if(rows.some(r=>!["CLARO","WIN","MIFIBRA"].includes(r.sourceOperator))) throw new Error("OPERADOR_PROSPECTO solo admite CLARO, WIN o MIFIBRA.")
-      await importMutation.mutateAsync(rows)
+      await importMutation.mutateAsync({rows,sourceFile:file.name})
     } catch(e) { toast.error(e instanceof Error?e.message:"No se pudo leer el archivo.") }
   }
   return <main className="flex flex-1 flex-col gap-5">
