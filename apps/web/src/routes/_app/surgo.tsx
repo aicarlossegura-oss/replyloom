@@ -7,8 +7,33 @@ import { getSurgoWorkspace, importSurgoLeads, updateSurgoEvaluation } from "@/fe
 
 export const Route = createFileRoute("/_app/surgo")({ staticData: { title: "SURGO · Centro comercial" }, component: SurgoWorkspace })
 function parseCsv(text: string) {
-  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean)
-  const headers = (lines.shift() ?? "").split(",").map(x => x.trim().replace(/^"|"$/g, "").toUpperCase())
+  // RFC-4180 compatible enough for spreadsheet exports: quoted fields,
+  // escaped quotes, commas and line breaks inside quoted cells.
+  const records: string[][] = []
+  let row: string[] = []
+  let cell = ""
+  let quoted = false
+  const input = text.replace(/^\\uFEFF/, "")
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i]
+    if (quoted) {
+      if (ch === '"' && input[i + 1] === '"') { cell += '"'; i++ }
+      else if (ch === '"') quoted = false
+      else cell += ch
+    } else if (ch === '"' && cell.length === 0) quoted = true
+    else if (ch === ",") { row.push(cell.trim()); cell = "" }
+    else if (ch === "\\n" || ch === "\\r") {
+      if (ch === "\\r" && input[i + 1] === "\\n") i++
+      row.push(cell.trim()); cell = ""
+      if (row.some(value => value.length > 0)) records.push(row)
+      row = []
+    } else cell += ch
+  }
+  if (quoted) throw new Error("El CSV contiene un campo entre comillas sin cerrar.")
+  row.push(cell.trim())
+  if (row.some(value => value.length > 0)) records.push(row)
+  if (records.length < 2) throw new Error("El archivo no contiene filas para importar.")
+  const headers = records.shift()!.map(x => x.trim().toUpperCase().replace(/^"|"$/g, ""))
   const at = (...names: string[]) => headers.findIndex(h => names.includes(h))
   const phone = at("TELEFONO","TELÉFONO","PHONE","NUMERO","NÚMERO")
   const name = at("NOMBRE","NAME","CLIENTE")
@@ -17,9 +42,9 @@ function parseCsv(text: string) {
   const address = at("DIRECCION","DIRECCIÓN","DOMICILIO")
   const spend = at("GASTO_MENSUAL","PAGO_MENSUAL")
   if (phone < 0 || operator < 0) throw new Error("El CSV debe incluir TELEFONO y OPERADOR_PROSPECTO.")
-  return lines.map(line => line.split(",").map(x => x.trim().replace(/^"|"$/g, ""))).map(row => ({
+  return records.map(row => ({
     phone: row[phone] ?? "", name: name >= 0 ? row[name] : undefined,
-    sourceOperator: (row[operator] ?? "").toUpperCase() as "CLARO"|"WIN"|"MIFIBRA",
+    sourceOperator: (row[operator] ?? "").trim().toUpperCase() as "CLARO"|"WIN"|"MIFIBRA",
     district: district >= 0 ? row[district] : undefined, address: address >= 0 ? row[address] : undefined,
     monthlySpend: spend >= 0 && row[spend] ? Number(row[spend].replace("S/","").trim()) : undefined,
   })).filter(row => row.phone)
