@@ -96,7 +96,7 @@ describe("SURGO CRM WhatsApp bridge", () => {
     expect(suppress).toBe(true);
     const insert = calls.find((call) => call.sql.includes("INSERT INTO crm_contacts"));
     expect(insert?.sql).toContain("do_not_contact");
-    expect(insert?.values.at(-1)).toBe(1);
+    expect(insert?.values[insert.values.length - 1]).toBe(1);
     const event = calls.find((call) => call.sql.includes("INSERT OR IGNORE INTO crm_ai_events"));
     expect(event?.values[2]).toBe("whatsapp_opt_out");
   });
