@@ -64,6 +64,7 @@ export function buildDefaultRegistry(): ToolRegistry {
   registry.register(recentConversationTool);
   registry.register(lookupDealsTool);
   registry.register(escalateToHumanTool);
+  registry.register(lookupSurgoOffersTool);
   registry.register(recordSurgoSalesHandoffTool);
   return registry;
 }
@@ -367,6 +368,74 @@ const lookupDealsTool: ToolDefinition = {
     return dealRows
       .map((d) => `${d.title} — stage: ${stageName.get(d.stageId) ?? "unknown"}, value: ${d.currency} ${(d.valueCents / 100).toFixed(2)}`)
       .join("\n");
+  },
+};
+
+const lookupSurgoOffersTool: ToolDefinition = {
+  name: "lookup_surgo_offers",
+  description:
+    "Look up currently active SURGO telecom offers in the structured commercial catalogue. Always call this before quoting a price or recommending a specific plan. Keep campaign results separate.",
+  parameters: {
+    type: "object",
+    properties: {
+      campaign: { type: "string", description: "Exact campaign name, e.g. Claro Hogar, Claro Postpago, MiFibra or WIN" },
+    },
+    required: [],
+  },
+  handler: async (args, ctx) => {
+    const crm = ctx.env.SURGO_CRM_DB;
+    if (
+      ctx.config.businessName.trim().toLowerCase() !== "surgo" ||
+      !crm ||
+      ctx.env.SURGO_CRM_SYNC_ENABLED !== "true"
+    ) {
+      return "SURGO structured offer catalogue is not enabled.";
+    }
+
+    const campaign = String(args.campaign ?? "").trim().slice(0, 80);
+    const rows = await crm
+      .prepare(\`SELECT id, operator, name, monthly_price, details, campaign, currency,
+                      installation, permanence, eligibility, valid_until
+               FROM crm_products
+               WHERE active = 1
+                 AND (valid_until IS NULL OR date(valid_until) >= date('now'))
+                 AND (? = '' OR campaign = ?)
+               ORDER BY campaign, name
+               LIMIT 20\`)
+      .bind(campaign, campaign)
+      .all<{
+        id: string;
+        operator: string;
+        name: string;
+        monthly_price: number | null;
+        details: string | null;
+        campaign: string | null;
+        currency: string | null;
+        installation: string | null;
+        permanence: string | null;
+        eligibility: string | null;
+        valid_until: string | null;
+      }>();
+
+    if (!rows.results.length) {
+      return campaign
+        ? \`No hay ofertas activas y vigentes registradas para la campaña \${campaign}. No cotices; solicita validación a un asesor.\`
+        : "No hay ofertas activas y vigentes registradas en el catálogo SURGO. No cotices; solicita validación a un asesor.";
+    }
+
+    return JSON.stringify(rows.results.map((offer) => ({
+      id: offer.id,
+      operator: offer.operator,
+      name: offer.name,
+      campaign: offer.campaign,
+      monthly_price: offer.monthly_price,
+      currency: offer.currency ?? "moneda no especificada",
+      details: offer.details ?? "sin detalle registrado",
+      installation: offer.installation ?? "pendiente de confirmar",
+      permanence: offer.permanence ?? "pendiente de confirmar",
+      eligibility: offer.eligibility ?? "pendiente de confirmar",
+      valid_until: offer.valid_until ?? "vigencia no configurada; confirmar antes de cotizar",
+    })));
   },
 };
 
