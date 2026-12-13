@@ -20,10 +20,10 @@ export type AutomationView =
 
 const AGENT_ITEMS: { tab: AgentSubView; title: string; icon: React.ReactNode }[] =
   [
-    { tab: "setup", title: "Setup", icon: <SlidersHorizontalIcon /> },
-    { tab: "knowledge", title: "Knowledge", icon: <BookOpenIcon /> },
-    { tab: "tools", title: "Tools", icon: <PlugIcon /> },
-    { tab: "escalations", title: "Escalations", icon: <UserRoundCheckIcon /> },
+    { tab: "setup", title: "Configuración", icon: <SlidersHorizontalIcon /> },
+    { tab: "knowledge", title: "Conocimiento", icon: <BookOpenIcon /> },
+    { tab: "tools", title: "Herramientas", icon: <PlugIcon /> },
+    { tab: "escalations", title: "Derivaciones", icon: <UserRoundCheckIcon /> },
   ]
 
 function NavItem({
@@ -74,34 +74,34 @@ export function AutomationNav({
     <nav className="flex w-full shrink-0 flex-col gap-3 rounded-2xl border border-border bg-background p-2 lg:sticky lg:top-0 lg:w-52 lg:gap-5">
       <div className="flex flex-col gap-1">
         <p className="px-2 pt-1 text-xs font-medium text-muted-foreground">
-          Library
+          Biblioteca
         </p>
         <NavItem
           active={view.kind === "gallery"}
           icon={<ImagesIcon />}
           onClick={() => onSelect({ kind: "gallery" })}
         >
-          Gallery
+          Galería multimedia
         </NavItem>
         <NavItem
           active={view.kind === "templates"}
           icon={<FileTextIcon />}
           onClick={() => onSelect({ kind: "templates" })}
         >
-          Templates
+          Plantillas
         </NavItem>
       </div>
 
       <div className="flex flex-col gap-1">
         <p className="px-2 pt-1 text-xs font-medium text-muted-foreground">
-          Automation
+          Automatización
         </p>
         <NavItem
           active={view.kind === "auto-reply"}
           icon={<ReplyIcon />}
           onClick={() => onSelect({ kind: "auto-reply" })}
         >
-          Auto-Reply
+          Respuestas automáticas
         </NavItem>
 
         <NavItem
@@ -109,7 +109,7 @@ export function AutomationNav({
           icon={<SparklesIcon />}
           onClick={() => onSelect({ kind: "agent", tab: agentTab })}
         >
-          AI Agent
+          Agente de IA
         </NavItem>
 
         <div className="ms-4 flex flex-col gap-0.5 border-s border-border ps-2 pb-1">
