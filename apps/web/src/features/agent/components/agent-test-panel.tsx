@@ -22,11 +22,10 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
   const [message, setMessage] = useState("")
   const testMutation = useMutation({
     mutationFn: (msg: string) =>
-      testAgentReply({ data: { workspaceId, message: msg } }),
+      testAgentReply({ data: { workspaceId, message: msg, preview: true } }),
   })
 
-  const enabled = configQuery.data?.enabled ?? false
-  const canRun = enabled && message.trim().length > 0 && !testMutation.isPending
+  const canRun = !!configQuery.data && message.trim().length > 0 && !testMutation.isPending
 
   function run() {
     if (!canRun) return
@@ -66,11 +65,7 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
           </Button>
         </div>
 
-        {!enabled && (
-          <p className="text-xs text-muted-foreground">
-            The agent is off — turn it on in the panel above to test it.
-          </p>
-        )}
+        <p className="text-xs text-muted-foreground">Simulation mode: the agent can be tested while automatic WhatsApp replies remain off. No customer message is sent.</p>
 
         {testMutation.data && (
           <ReplyResult result={testMutation.data} />
