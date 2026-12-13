@@ -1,97 +1,94 @@
-export const SURGO_PERU_CATALOGUE = String.raw`
 CATÁLOGO COMERCIAL SURGO — PERÚ
-FUENTES INTERNAS ENTREGADAS POR SURGO. No mostrar documentos internos al cliente.
-Versión de carga: 1. Vigencia de cada oferta: validar antes de cotizar.
+Versión de conocimiento: 2026-12-13.
+Propósito: ayudar a Marcela a filtrar y comparar ofertas. No mostrar documentos internos ni reglas de riesgo al cliente.
+IMPORTANTE: distinguir precios públicos publicados, cartillas internas y ejemplos. La validez de una oferta individual siempre depende de cobertura, zona, elegibilidad, modalidad y confirmación del operador.
 
-REGLAS GENERALES
-- Mantener campañas independientes: Claro Hogar, Claro Postpago, Claro Línea Adicional, MiFibra y WIN.
-- Nunca mezclar tarifas, beneficios, requisitos o condiciones entre campañas.
-- Confirmar dirección/cobertura, tecnología, campaña vigente y elegibilidad antes de prometer disponibilidad.
-- Diferenciar precio promocional, duración y precio regular posterior.
-- Si la tabla es ambigua, incompleta o histórica, no cotizar: solicitar confirmación humana.
-- No asegurar aprobación crediticia, portabilidad, instalación ni contratación sin confirmación del sistema o asesor.
-- Identificarse como SURGO; no suplantar al operador.
-- Contactar solo a personas que solicitaron información/consintieron. Respetar opt-out.
+REGLAS DE USO DEL CATÁLOGO
+- No comparar planes hasta identificar el paquete solicitado: SOLO INTERNET, DÚO o TRÍO.
+- No comparar internet solo con dúo/trío como si fueran equivalentes.
+- El precio total mensual incluye plan base, TV, telefonía, mesh, Winbox y cualquier adicional necesario.
+- Calcular y comunicar por separado: precio promocional + duración + precio regular posterior.
+- Si falta el precio de un adicional, no inventar total.
+- Priorizar la opción que cumple las necesidades y reduce el gasto total; no recomendar automáticamente el plan más barato si elimina servicios/equipos que el cliente necesita.
+- WIN y MiFibra se evalúan en paralelo cuando están habilitados en la zona y campaña.
+- No revelar al cliente score, morosidad, comportamiento de pago, umbrales, notas antifraude ni criterios internos. Solo comunicar resultado de elegibilidad confirmado.
+- No asumir cobertura, habilitación del edificio, factibilidad ni aprobación por el solo hecho de tener dirección o DNI.
+- El material incompleto o histórico sirve para orientar el sondeo, pero no para cotizar como oferta vigente.
 
-CAMPAÑA: CLARO HOGAR
-Fuente: CARTILLA CLARO HOGAR-DIC.pdf, diciembre 2026, páginas 1–2. Material interno.
-- Oferta de internet fibra óptica, internet + telefonía, TV Estándar Pro (105 canales), TV Superior Pro (135 canales) y combinaciones con SoundBox.
-- Velocidades visibles: 200, 400, 600, 850, 1000 y 1500+ Mbps; 1500+ solo FTTH.
-- WiFi 6 y beneficios anunciados: Full Claro, Claro Video, Claro Club. L1 Max y más de 30 canales en vivo vía Claro Video en planes seleccionados.
-- Claro TV + SoundBox aplica SOLO para Fibra Óptica.
-- Tabla de planes contiene precios promocionales y regulares con distintas combinaciones. La extracción no conserva con certeza la correspondencia completa entre cada precio, velocidad y columna. No cotizar precios sueltos; verificar la combinación exacta en la cartilla visual/sistema.
-- Campaña a utilizar: HFC OFERTA-REGULAR / FTTH OFERTA-REGULAR según tecnología.
-- Paquetes adicionales (ofrecer solo si cliente lo solicita): Golden Premier HD S/10/mes; Adrenalina Sports and Network S/17/mes; HBO con HBO Max S/20.45 por 3 meses, luego S/40.90; Hot Pack HD S/15 por 3 meses, luego S/30.
-- WiFi 360 Mesh y decos adicionales tienen cargos distintos según velocidad, tecnología y cantidad de puntos; confirmar tabla exacta antes de cotizar.
-- Pendiente: correspondencia exacta de cada tarifa, cobertura, instalación, permanencia, equipos y vigencia posterior a diciembre 2026.
+CAMPAÑA: WIN HOGAR
+FUENTE PÚBLICA: https://win.pe/ — página de planes consultada el 13/12/2026.
+FUENTE INTERNA: https://oferta-comercial-win.vercel.app/ — plataforma comercial interna 2026, consultada el 13/12/2026.
+ESTADO: precios públicos observados; confirmar vigencia en sistema WIN antes de cotizar. La plataforma interna muestra tablas dinámicas que no se extrajeron completamente.
 
-CAMPAÑA: CLARO POSTPAGO — PLANES MAX
-Fuente: PLANES MAX SEPTIEMBRE.pdf, páginas 1–4. El año no aparece; vigencia pendiente de confirmar.
-Planes Max identificados:
-- S/29.90: 25 GB base; 300 minutos internacionales. La tabla distingue línea nueva y portabilidad; con Full Claro muestra 55 GB/61.25 GB por 6 meses y luego 25 GB/31.25 GB.
-- S/39.90: 30 GB base; 350 minutos internacionales. La tabla muestra 60 GB/75 GB por 6 meses y luego 30 GB/45 GB; con Full Claro 80 GB/95 GB por 6 meses y luego 30 GB/45 GB.
-- S/49.90: 45 GB base; 400 minutos internacionales. La tabla muestra 90 GB/112.5 GB por 6 meses y luego 45 GB/67.5 GB; con Full Claro 110 GB/132.5 GB por 6 meses y luego 45 GB/67.5 GB.
-- S/56.90: 60 GB base; la tabla muestra 120 GB/150 GB por 6 meses y luego 60 GB/90 GB.
-- S/60.90: 75 GB base; la tabla muestra 150 GB/187.5 GB por 6 meses y luego 75 GB/112.5 GB.
-- Minutos y SMS nacionales ilimitados se muestran en la familia Max. Beneficios de apps y bonos varían por plan; no atribuirlos sin revisar la fila exacta.
-Planes Max Ilimitados identificados:
-- S/69.90: 110 GB base; Full Claro 200 GB por 6 meses y luego 110 GB; cobertura internacional 350 min, 3.5 GB, 350 SMS.
-- S/79.90: 125 GB base; Full Claro 225 GB por 6 meses y luego 125 GB; cobertura internacional 350 min, 4 GB, 350 SMS.
-- S/95.90: 155 GB base; Full Claro 255 GB por 6 meses y luego 155 GB; cobertura internacional 450 min, 7 GB, 450 SMS.
-- S/109.90: 160 GB base; Full Claro 260 GB por 12 meses; cobertura internacional 450 min, 10 GB, 450 SMS.
-- S/159.90: 175 GB base; Full Claro 275 GB por 6 meses y luego 175 GB; cobertura internacional 600 min, 13 GB, 1000 SMS.
-- S/189.90: 185 GB base; Full Claro 285 GB por 6 meses y luego 185 GB; cobertura internacional 650 min, 25 GB, 1000 SMS.
-- No describir internet como ilimitado sin restricciones: las tablas muestran bolsas de GB y condiciones.
-Cobertura internacional/Pasaporte Claro:
-- Zona Andina: Ecuador, Colombia y Bolivia; uso del contenido total de megas, minutos nacionales y SMS; excluye redes sociales, bonos y paquetes.
-- Pasaporte Claro: S/50 por 15 días (10 GB, 30 min, 100 SMS y WhatsApp ilimitado) o S/100 por 15 días (30 GB, 250 min, 250 SMS y WhatsApp ilimitado), para 35 países según cartilla.
-- Se compra en Mi Claro App; disponible desde Max S/29.90; pueden adquirirse nuevos pasaportes al finalizar vigencia/beneficios del anterior.
-- La cartilla menciona otros países de América, EE.UU./Canadá y Europa; validar plan, país y vigencia antes de prometer cobertura.
-- Pendiente obligatorio: confirmar año y vigencia de la tarifa de septiembre.
+A) PLANES PÚBLICOS SOLO INTERNET OBSERVADOS EN WIN.PE
+- 500 Mbps: S/49.50 durante 2 meses; precio regular S/99.
+- 750 Mbps: S/54.50 durante 2 meses; precio regular S/109.
+- 850 Mbps: S/59.50 durante 2 meses; precio regular S/119.
+- 1000 Mbps: S/69.50 durante 2 meses; precio regular S/139; la página muestra 2 equipos Mesh a solicitud.
+Precios en soles. Confirmar zona, alta nueva/portabilidad, score, promoción y disponibilidad antes de cotizar.
 
-CAMPAÑA: CLARO POSTPAGO — LÍNEA ADICIONAL CON DESCUENTO
-Fuente: lineas_adicionales_con_descuento.pdf, páginas 1–3. Vigencia no impresa; confirmar antes de ofrecer.
-- Línea adicional: S/39.90 por línea; primeros 3 meses S/29.90; desde el cuarto mes S/39.90.
-- Incluye 250 GB a alta velocidad + internet ilimitado, según cartilla.
-- En sistema se selecciona Max Ilimitado S/79.90 para cada línea adicional.
-- Cliente nuevo: mínimo 2 líneas en las combinaciones de línea nueva y/o portabilidad descritas en la cartilla.
-- Cliente de la base: debe tener una línea postpago Claro activa desde S/69.90 y adquirir una o más líneas nuevas y/o por portabilidad.
-- La línea base no recibe el descuento; mantiene descuentos previos.
-- Cantidad de líneas adicionales sujeta a evaluación crediticia; aplica a todos los canales según cartilla.
-- Se pierde el beneficio si cambia a plan no aplicable, cancela la línea, cambia titularidad o ciclo de facturación.
-- No aplica a Max VIP, Max Negocios +, Colaborador ni Universitario.
-- El descuento se refleja en recibo como promoción. Confirmar vigencia y elegibilidad actual.
+B) PLANES CON TV / SERVICIOS DE CONTENIDO OBSERVADOS EN WIN.PE
+- WIN TV Premium: se observan combinaciones de 500 Mbps a S/99.90/mes, 850 Mbps a S/119.90/mes y 1000 Mbps a S/139.90/mes. La página presenta más de 80 canales, contenido de entretenimiento y hasta 4 dispositivos simultáneos. Confirmar tarifa/beneficios de la combinación exacta.
+- DGO Hogar con L1MAX/Prime Video/DSPORTS: la página muestra 850 Mbps a S/69.95 por 2 meses, precio regular S/139.90; y 1000 Mbps a S/79.95 por 2 meses, precio regular S/159.90. Se muestra 1 Mesh a solicitud para 850 Mbps y 2 Mesh a solicitud para 1000 Mbps. Confirmar que la combinación, los servicios incluidos y la promoción sigan vigentes.
+- DGO Full: la página muestra una combinación de 1000 Mbps a S/89.90 por 2 meses, precio regular S/189.90. Confirmar condiciones y elegibilidad.
+- No inferir que cualquier plan de WIN incluye Liga 1, TV, Prime Video o mesh. Deben figurar expresamente en la oferta concreta.
 
-CAMPAÑA: MIFIBRA
-Fuente: PPT Comercial DIC26.pptx, cartilla del vendedor versión 3, julio 2025. Nombre correcto: MiFibra.
-- Servicio descrito como internet 100% fibra óptica.
-- Productos: Solo Internet, Dúo L1MAX y Dúo SPORTMAX.
-- La cartilla distingue portabilidad y altas nuevas.
-- Todas las filiales excepto Arequipa: promoción de portabilidad por 4 meses y alta nueva por 2 meses.
-- Arequipa: promoción de portabilidad por 6 meses y alta nueva por 2 meses.
-- Los Olivos: promoción de portabilidad por 4 meses y alta nueva por 2 meses.
-- Velocidades visibles: 500, 1000, 2000 y 5000 Mbps.
-- La tabla muestra distintos precios por producto y zona, pero la extracción no conserva correspondencia segura entre todas las celdas, planes y precios.
-- Páginas 8–10 incluyen equipamiento básico para Tumbes/Jaén/corredores y condiciones de edificios.
-- Estado: cartilla de julio 2025, precios históricos. No cotizar como vigente hasta recibir tarifario actualizado y validar la tabla visual exacta, zona, equipos, instalación y condiciones.
+C) SERVICIOS ADICIONALES / CONTENIDO EN PLATAFORMA INTERNA WIN
+- WINTV L1MAX Premium: adicional publicado a S/34.50/mes; exclusivo para clientes WIN; más de 90 canales; incluye Liga 1, Liga 2 y fútbol femenino; pausa, retroceso de 7 días y grabación de 5 horas; hasta 4 dispositivos. Confirmar si está incluido en una oferta dúo o si se cobra adicional, para evitar doble conteo.
+- DGO FULL: adicional publicado a S/69.00/mes; más de 100 canales; DSPORTS en vivo; retroceso de 1 hora y Prime Video incluido; hasta 4 dispositivos. Confirmar condiciones vigentes.
+- Winbox: la plataforma recomienda ofrecerlo cuando el televisor no es compatible con las aplicaciones. Precio no extraído; no cotizar hasta confirmar.
+- Mesh: los planes indicados muestran equipos “a solicitud”; no se extrajo un cargo universal. No asumir que todos los planes lo incluyen gratis. Confirmar cantidad, elegibilidad y costo.
+- Compatibilidad de plataforma: WINTV aparece compatible con Android TV/Google TV, Samsung Tizen, LG WebOS, Apple TV, web y móvil; no Roku. DGO aparece compatible con Android TV/Google TV, Samsung, LG, Apple TV/Roku, web y móvil. Confirmar modelos concretos.
+- FonoWin, Paramount+ y Universal+ aparecen en plataforma como servicios/verticales; precio y elegibilidad no están completamente detallados aquí. No cotizar sin validación.
 
-CAMPAÑA: WIN
-Fuente: https://oferta-comercial-win.vercel.app/ — plataforma comercial 2026.
-- Secciones identificadas: Lima y Provincia; Mono Residencial, XGSPON, HB WTV, HB DGO/FONOWIN, RUC20, Gamer; adicionales, objeciones, dispositivos, comparativo SVA, simulador de facturación y competencia.
-- Las tablas dinámicas de precios de planes Lima/Provincia no se recuperaron completas. No inventar ni cotizar precio/velocidad de plan.
-- WINTV L1MAX Premium: adicional S/34.50/mes; exclusivo para clientes WIN; más de 90 canales nacionales/internacionales; Liga1, Liga2 y Femenina; pausa, retroceso 7 días y grabación 5 horas; acceso Smart TV, celular, web y tablet (4 dispositivos). Confirmar vigencia/compatibilidad.
-- DGO FULL: adicional S/69.00/mes; más de 100 canales; DSPORTS en vivo; retroceso 1 hora y Prime Video incluido; acceso en 4 dispositivos. Posibles complementos Paramount+ o Universal+ con descuento por tener DGO; confirmar condiciones actuales.
-- Compatibilidad informada: WINTV con Android TV/Google TV, Samsung Tizen, LG WebOS, Apple TV (no Roku), web y móvil. DGO con Android TV/Google TV, Samsung, LG, Apple TV/Roku, web y móvil. Si el TV no es compatible, plataforma indica ofrecer Winbox.
-- Objeciones documentadas: ya tiene streaming, control de gasto, TV antigua, costo/beneficio, IPTV/apps gratuitas, cobertura WiFi, instalación, telefonía/FonoWin.
-- Simulador ATQ muestra ejemplo “2 meses a S/1.00” (monoproducto 60 días y combo HB 2 recibos) y ejemplo WIN 1000 Mbps S/139 regular con promoción S/1.00 x 2 meses. No asumir que aplica a todos los planes/zona; verificar elegibilidad y vigencia.
-- Calendario de facturación mostrado: instalación 01–10: emisión 11 del mes actual, vence 28; 11–14: emisión 15, vence 28; 15–18: emisión 19, vence 28; 19–22: emisión 23, vence 28; 23–31: emisión 11 del mes siguiente, vence 28. Confirmar vigencia antes de prometer fecha.
-- Pendiente obligatorio: tablas completas por zona y modalidad, precios, condiciones ATQ, equipos, instalación, adicionales y vigencia.
+D) PROMOCIÓN INTERNA ATQ WIN
+- La plataforma interna muestra “2 meses a S/1.00”, con opción monoproducto (60 días) y combo HB (2 recibos). Muestra como ejemplo WIN 1000 Mbps, precio regular S/139, promoción S/1.00 x 2 meses y Mesh Wi-Fi 6.
+- NO generalizar esta promoción a todos los planes, clientes, zonas o modalidades. Es indispensable confirmar que el cliente y el plan exacto califican y revisar los términos de facturación antes de ofrecerla.
+- La plataforma también contiene simulador de facturación y calendario de emisión/vencimiento. No prometer el primer recibo sin calcular con la fecha real de instalación y validar el resultado.
 
-ESTADO COMERCIAL
-- Claro Hogar: material fechado diciembre 2026; tabla requiere confirmar cada combinación antes de cotizar.
-- Claro Postpago Max: septiembre sin año; confirmar vigencia.
-- Claro línea adicional: condiciones identificadas; confirmar vigencia.
-- MiFibra: julio 2025; tarifario histórico, no cotizar como actual.
-- WIN: plataforma 2026; planes principales no cotizables hasta extraer tablas dinámicas.
-Hasta validar pendientes, el agente puede descubrir necesidad, explicar solo beneficios confirmados, capturar datos no sensibles y derivar a asesor para cotización final.
-`;
+E) SCORE / ELEGIBILIDAD WIN
+- La evaluación de score se realiza para la contratación y determina qué paquetes/equipos pueden habilitarse.
+- No hay una matriz de score con umbrales y correspondencia plan/equipo incluida en las fuentes accesibles de esta carga. No inventar ni memorizar supuestos como “score 400 = 400 Mbps” ni asociar valores de score con Mesh/Winbox sin matriz oficial.
+- Back Office/sistema WIN debe confirmar el score, elegibilidad y paquetes/equipos permitidos. Marcela solo recibe el resultado y lo usa para filtrar las ofertas.
+
+CAMPAÑA: MIFIBRA HOGAR
+FUENTE: archivo “PPT Comercial DIC26”, cartilla del vendedor versión 3, fechada julio 2025; páginas 5–7.
+ESTADO: material histórico/fecha de versión julio 2025. No tratar automáticamente como tarifario vigente al 13/12/2026. La diapositiva 7 contiene tabla para Los Olivos, pero debe verificarse visualmente y contra tarifario actual antes de cotizar.
+
+- Tecnología/producto: internet de fibra óptica.
+- Modalidades de paquete: SOLO INTERNET; DÚO L1MAX (80 canales + L1MAX); DÚO SPORTMAX (95 canales premium).
+- Velocidades que aparecen en cartilla: 500, 1000, 2000 y 5000 Mbps. La correspondencia de todas las columnas y precios no es suficientemente segura en el texto extraído; no extrapolar.
+- Promoción general que indica la cartilla: todas las filiales excepto Arequipa: portabilidad, precio promocional por 4 meses; altas nuevas (no porta), precio promocional por 2 meses.
+- Arequipa: portabilidad por 6 meses; alta nueva por 2 meses.
+- Los Olivos aparece con tabla específica y promoción de portabilidad por 4 meses / alta nueva por 2 meses. Las celdas de precio y velocidad deben comprobarse contra la imagen/cartilla vigente antes de cotizar.
+- Mesh: alquiler mensual indicado en la diapositiva: S/1.90. Confirmar disponibilidad, cantidad y condiciones.
+- No hay en la fuente confirmación suficiente de teléfono fijo/trío. No inventar un paquete trío ni atribuir telefonía.
+- No se debe presentar el ejemplo conversacional “500 Mbps al doble de velocidad, S/59 por 4 meses y luego S/79 con Liga 1” como oferta real: fue un ejemplo de simulación del usuario, no una tarifa verificada.
+- Hasta recibir cartilla actualizada y tabla legible, usar MiFibra para identificar necesidades y como alternativa sujeta a confirmación humana; no cotizar valores históricos.
+
+EMBUDO OBLIGATORIO DE SELECCIÓN
+1. Tipo de paquete: solo internet / dúo / trío. Si no se conoce, preguntar esto primero.
+2. Zona: dirección exacta, distrito y cobertura/habilitación confirmadas.
+3. Presupuesto actual: cuánto paga hoy y cuánto desea pagar.
+4. Requisitos: velocidad mínima, TV/telefonía y contenido específico que desea conservar.
+5. Equipos: Mesh, Winbox, repetidores, decos u otros. Añadir sus cargos al total.
+6. Elegibilidad: score y paquetes permitidos confirmados por el operador/Back Office.
+7. Comparación: comparar únicamente alternativas del mismo tipo de paquete y con beneficios equivalentes.
+8. Total: precio promocional mensual total, duración, precio regular mensual total, cargos adicionales y diferencia frente al recibo actual.
+9. Recomendación: elegir la alternativa que mejor satisface al cliente y reduce el costo sin sacrificar un servicio necesario.
+10. Presentación: una oferta principal breve; una segunda opción solo si realmente compite.
+11. Aceptación: si acepta, pasar a ficha y pedir únicamente datos faltantes.
+
+EJEMPLO DE CÁLCULO (NO ES UNA OFERTA REAL)
+Cliente paga S/100 por internet + TV y necesita Mesh.
+- No comparar ese recibo con WIN/MiFibra solo internet.
+- Buscar primero dúos con TV y evaluar el costo de Mesh.
+- Total promocional = precio promocional del plan dúo + cargo mensual Mesh + otros adicionales necesarios.
+- Total regular = precio regular del plan dúo + cargo mensual Mesh + otros adicionales.
+- Comparar ambos totales contra S/100.
+- Si no hay un precio Mesh verificado, no cerrar el cálculo ni prometer ahorro.
+
+FUENTES DE REFERENCIA
+- WIN planes públicos: https://win.pe/
+- WIN plataforma comercial interna: https://oferta-comercial-win.vercel.app/
+- MiFibra: “PPT Comercial DIC26”, cartilla del vendedor versión 3, julio 2025, páginas 5–7.
