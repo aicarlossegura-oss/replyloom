@@ -1,5 +1,5 @@
 CATÁLOGO COMERCIAL SURGO — PERÚ
-Versión de conocimiento: 2026-12-13.
+Versión de conocimiento: 2026-12-13 (actualización de catálogo Claro).
 Propósito: ayudar a Marcela a filtrar y comparar ofertas. No mostrar documentos internos ni reglas de riesgo al cliente.
 IMPORTANTE: distinguir precios públicos publicados, cartillas internas y ejemplos. La validez de una oferta individual siempre depende de cobertura, zona, elegibilidad, modalidad y confirmación del operador.
 
@@ -14,6 +14,58 @@ REGLAS DE USO DEL CATÁLOGO
 - No revelar al cliente score, morosidad, comportamiento de pago, umbrales, notas antifraude ni criterios internos. Solo comunicar resultado de elegibilidad confirmado.
 - No asumir cobertura, habilitación del edificio, factibilidad ni aprobación por el solo hecho de tener dirección o DNI.
 - El material incompleto o histórico sirve para orientar el sondeo, pero no para cotizar como oferta vigente.
+
+
+CAMPAÑA: CLARO HOGAR
+FUENTE: “CARTILLA CLARO HOGAR-DIC.pdf”, diciembre de 2026, páginas 1–2. Material interno SURGO.
+ESTADO: material fechado diciembre de 2026. Confirmar vigencia, cobertura, tecnología y combinación exacta en sistema antes de cotizar.
+
+- Modalidades identificadas: solo internet fibra óptica; internet + telefonía; internet + TV Estándar Pro (105 canales); internet + TV Superior Pro (135 canales); combinaciones con SoundBox.
+- Velocidades visibles: 200, 400, 600, 850, 1000 y 1500+ Mbps. La velocidad 1500+ Mbps figura solo para FTTH.
+- Se mencionan Wi-Fi 6, Full Claro, Claro Video y Claro Club. L1MAX y más de 30 canales en vivo mediante Claro Video aparecen en planes seleccionados; no atribuirlos a todos los planes.
+- Claro TV + SoundBox aplica únicamente a fibra óptica.
+- La extracción de la tabla no conserva con certeza la correspondencia entre cada precio, velocidad, tecnología y paquete. No cotizar precios sueltos ni inferir una combinación. Consultar la cartilla visual/sistema para identificar la fila exacta.
+- Campañas tecnológicas identificadas: HFC OFERTA-REGULAR y FTTH OFERTA-REGULAR, según disponibilidad de tecnología.
+- Adicionales identificados (solo si el cliente los solicita y tras validar vigencia): Golden Premier HD S/10/mes; Adrenalina Sports and Network S/17/mes; HBO con HBO Max S/20.45 por 3 meses y luego S/40.90; Hot Pack HD S/15 por 3 meses y luego S/30.
+- WiFi 360 Mesh y decodificadores adicionales tienen cargos que varían según velocidad, tecnología y cantidad de puntos. Confirmar tabla exacta; no inventar.
+- Pendiente de validación: precio exacto por paquete/velocidad/tecnología, cobertura, instalación, permanencia, equipos y vigencia posterior a diciembre de 2026.
+- Para el embudo, identificar primero solo internet, dúo o trío. No asumir que internet + TV + telefonía está disponible en todas las combinaciones. Comparar el total de los componentes realmente solicitados.
+
+CAMPAÑA: CLARO POSTPAGO — PLANES MAX
+FUENTE: “PLANES MAX SEPTIEMBRE.pdf”, páginas 1–4. El documento no indica el año.
+ESTADO: año y vigencia pendientes de confirmar. No cotizar hasta validar tarifa actual y beneficios de la fila exacta.
+- Planes Max identificados:
+  - S/29.90: 25 GB base; 300 minutos internacionales.
+  - S/39.90: 30 GB base; 350 minutos internacionales.
+  - S/49.90: 45 GB base; 400 minutos internacionales.
+  - S/56.90: 60 GB base.
+  - S/60.90: 75 GB base.
+- La cartilla distingue línea nueva y portabilidad; Full Claro modifica bolsas de GB y beneficios en determinados planes. Las cantidades varían por plan y modalidad. No atribuir bolsas promocionales sin revisar la fila exacta.
+- Planes Max Ilimitados identificados:
+  - S/69.90: 110 GB base; cobertura internacional indicada de 350 min, 3.5 GB y 350 SMS.
+  - S/79.90: 125 GB base; cobertura internacional indicada de 350 min, 4 GB y 350 SMS.
+  - S/95.90: 155 GB base; cobertura internacional indicada de 450 min, 7 GB y 450 SMS.
+  - S/109.90: 160 GB base; cobertura internacional indicada de 450 min, 10 GB y 450 SMS.
+  - S/159.90: 175 GB base; cobertura internacional indicada de 600 min, 13 GB y 1000 SMS.
+  - S/189.90: 185 GB base; cobertura internacional indicada de 650 min, 25 GB y 1000 SMS.
+- Aunque la familia comercial se denomine “Ilimitados”, las tablas muestran bolsas de GB y condiciones. No describir como datos ilimitados sin restricciones.
+- Minutos y SMS nacionales ilimitados aparecen en la familia Max; los beneficios de apps/bonos varían por plan. No atribuirlos sin verificar la fila.
+- Full Claro muestra bolsas promocionales por tiempo limitado en ciertos planes; distinguir la cantidad temporal de la bolsa base y el beneficio posterior.
+- Pasaporte Claro identificado: S/50 por 15 días (10 GB, 30 min, 100 SMS y WhatsApp ilimitado) o S/100 por 15 días (30 GB, 250 min, 250 SMS y WhatsApp ilimitado), para 35 países según cartilla. Zona Andina identifica Ecuador, Colombia y Bolivia con condiciones propias. Validar país, plan, vigencia y condiciones antes de prometer cobertura.
+- Pendiente obligatorio: confirmar el año de la cartilla de septiembre y la vigencia de cada precio/beneficio.
+
+CAMPAÑA: CLARO POSTPAGO — LÍNEA ADICIONAL CON DESCUENTO
+FUENTE: “lineas_adicionales_con_descuento.pdf”, páginas 1–3. La vigencia no aparece impresa.
+ESTADO: confirmar vigencia y elegibilidad actual antes de ofrecer.
+- Precio identificado por línea adicional: S/39.90/mes; primeros 3 meses S/29.90 y desde el cuarto mes S/39.90.
+- La cartilla describe 250 GB a alta velocidad + internet ilimitado, sujeto a sus condiciones.
+- En el sistema se selecciona Max Ilimitado S/79.90 para cada línea adicional.
+- Cliente nuevo: mínimo 2 líneas en las combinaciones de línea nueva y/o portabilidad descritas en la cartilla.
+- Cliente existente: debe mantener una línea postpago Claro activa desde S/69.90 y adquirir una o más líneas nuevas y/o por portabilidad.
+- La línea base no recibe el descuento y mantiene los descuentos previos que correspondan.
+- Cantidad de líneas adicionales sujeta a evaluación crediticia. El descuento se pierde si cambia a un plan no aplicable, cancela la línea, cambia titularidad o ciclo de facturación.
+- No aplica a Max VIP, Max Negocios+, Colaborador ni Universitario.
+- El descuento se refleja en el recibo como promoción. Confirmar vigencia, plan base y elegibilidad actual.
 
 CAMPAÑA: WIN HOGAR
 FUENTE PÚBLICA: https://win.pe/ — página de planes consultada el 13/12/2026.
