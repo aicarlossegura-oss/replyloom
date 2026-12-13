@@ -109,7 +109,7 @@ E) SCORE / ELEGIBILIDAD WIN
 
 CAMPAÑA: MIFIBRA HOGAR
 FUENTE: archivo “PPT Comercial DIC26”, cartilla del vendedor versión 3, fechada julio 2025; páginas 5–7.
-ESTADO: material histórico/fecha de versión julio 2025. No tratar automáticamente como tarifario vigente al 13/12/2026. La diapositiva 7 contiene tabla para Los Olivos, pero debe verificarse visualmente y contra tarifario actual antes de cotizar.
+ESTADO: vigencia pendiente de confirmar; material histórico/fecha de versión julio 2025. No tratar automáticamente como tarifario vigente al 13/12/2026. La diapositiva 7 contiene tabla para Los Olivos, pero debe verificarse visualmente y contra tarifario actual antes de cotizar.
 
 - Tecnología/producto: internet de fibra óptica.
 - Modalidades de paquete: SOLO INTERNET; DÚO L1MAX (80 canales + L1MAX); DÚO SPORTMAX (95 canales premium).
