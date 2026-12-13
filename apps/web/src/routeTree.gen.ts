@@ -17,6 +17,7 @@ import { Route as ApiMediaRouteImport } from './routes/api/media'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthCreateWorkspaceRouteImport } from './routes/_auth/create-workspace'
+import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppSurgoRouteImport } from './routes/_app/surgo'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
@@ -71,6 +72,11 @@ const AuthCreateWorkspaceRoute = AuthCreateWorkspaceRouteImport.update({
 const AppSurgoRoute = AppSurgoRouteImport.update({
   id: '/surgo',
   path: '/surgo',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -137,6 +143,8 @@ export interface FileRoutesByFullPath {
   '/broadcasts': typeof AppBroadcastsRoute
   '/contact-lists': typeof AppContactListsRoute
   '/contacts': typeof AppContactsRoute
+  '/dashboard': typeof AppDashboardRoute
+  '/dashboard': typeof AppDashboardRoute
   '/inbox': typeof AppInboxRoute
   '/integrations': typeof AppIntegrationsRoute
   '/pipeline': typeof AppPipelineRoute
@@ -179,6 +187,7 @@ export interface FileRoutesById {
   '/_app/broadcasts': typeof AppBroadcastsRoute
   '/_app/contact-lists': typeof AppContactListsRoute
   '/_app/contacts': typeof AppContactsRoute
+  '/_app/dashboard': typeof AppDashboardRoute
   '/_app/inbox': typeof AppInboxRoute
   '/_app/integrations': typeof AppIntegrationsRoute
   '/_app/pipeline': typeof AppPipelineRoute
@@ -200,6 +209,8 @@ export interface FileRouteTypes {
     | '/broadcasts'
     | '/contact-lists'
     | '/contacts'
+    | '/dashboard'
+    | '/dashboard'
     | '/inbox'
     | '/integrations'
     | '/pipeline'
@@ -241,6 +252,7 @@ export interface FileRouteTypes {
     | '/_app/broadcasts'
     | '/_app/contact-lists'
     | '/_app/contacts'
+    | '/_app/dashboard'
     | '/_app/inbox'
     | '/_app/integrations'
     | '/_app/pipeline'
@@ -326,6 +338,13 @@ declare module '@tanstack/react-router' {
       path: '/surgo'
       fullPath: '/surgo'
       preLoaderRoute: typeof AppSurgoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/dashboard': {
+      id: '/_app/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -414,6 +433,7 @@ interface AppRouteChildren {
   AppBroadcastsRoute: typeof AppBroadcastsRoute
   AppContactListsRoute: typeof AppContactListsRoute
   AppContactsRoute: typeof AppContactsRoute
+  AppDashboardRoute: typeof AppDashboardRoute
   AppInboxRoute: typeof AppInboxRoute
   AppIntegrationsRoute: typeof AppIntegrationsRoute
   AppPipelineRoute: typeof AppPipelineRoute
@@ -428,6 +448,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBroadcastsRoute: AppBroadcastsRoute,
   AppContactListsRoute: AppContactListsRoute,
   AppContactsRoute: AppContactsRoute,
+  AppDashboardRoute: AppDashboardRoute,
   AppInboxRoute: AppInboxRoute,
   AppIntegrationsRoute: AppIntegrationsRoute,
   AppPipelineRoute: AppPipelineRoute,
