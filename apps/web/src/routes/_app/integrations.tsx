@@ -25,7 +25,7 @@ import { CardGridSkeleton } from "@/components/skeletons"
 import { toast } from "sonner"
 
 export const Route = createFileRoute("/_app/integrations")({
-  staticData: { title: "Integrations" },
+  staticData: { title: "Conexiones de WhatsApp" },
   component: IntegrationsPage,
 })
 
@@ -49,7 +49,7 @@ function IntegrationsPage() {
       createSession({ data: { workspaceId, ...vars } }),
     onSuccess: (session) => {
       queryClient.invalidateQueries({ queryKey: ["sessions", workspaceId] })
-      toast.success("Session created")
+      toast.success("Sesión creada")
       // Go straight into the QR flow — the user just said what number
       // this is, the natural next step is linking it, not another click.
       setConnectSessionId(session.id)
@@ -60,7 +60,7 @@ function IntegrationsPage() {
     mutationFn: (sessionId: string) => deleteSession({ data: { sessionId } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sessions", workspaceId] })
-      toast.success("Session deleted")
+      toast.success("Sesión eliminada")
     },
   })
 
@@ -82,10 +82,9 @@ function IntegrationsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Integrations</h2>
+          <h2 className="text-lg font-semibold">Conexiones de WhatsApp</h2>
           <p className="text-sm text-muted-foreground">
-            Connect WhatsApp numbers so your team can send and receive messages
-            from one inbox.
+            Conecta números de WhatsApp para que tu equipo pueda enviar y recibir mensajes desde una sola bandeja.
           </p>
         </div>
         <CreateSessionDialog
@@ -102,7 +101,7 @@ function IntegrationsPage() {
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="pl-9"
-            placeholder="Search integrations…"
+            placeholder="Buscar conexiones…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -117,9 +116,9 @@ function IntegrationsPage() {
             <EmptyMedia variant="icon">
               <SmartphoneIcon />
             </EmptyMedia>
-            <EmptyTitle>No integrations yet</EmptyTitle>
+            <EmptyTitle>Todavía no hay conexiones</EmptyTitle>
             <EmptyDescription>
-              Add a WhatsApp number to start sending and receiving messages.
+              Agrega un número de WhatsApp para comenzar a enviar y recibir mensajes.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
