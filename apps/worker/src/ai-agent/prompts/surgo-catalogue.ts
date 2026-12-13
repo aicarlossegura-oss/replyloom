@@ -1,4 +1,8 @@
-CATÁLOGO COMERCIAL SURGO — PERÚ
+/**
+ * SURGO Peru commercial catalogue used by the AI assistant and knowledge ingestion.
+ * Keep source notes and offer-validity caveats intact.
+ */
+export const SURGO_PERU_CATALOGUE = `CATÁLOGO COMERCIAL SURGO — PERÚ
 Versión de conocimiento: 2026-12-13 (actualización de catálogo Claro).
 Propósito: ayudar a Marcela a filtrar y comparar ofertas. No mostrar documentos internos ni reglas de riesgo al cliente.
 IMPORTANTE: distinguir precios públicos publicados, cartillas internas y ejemplos. La validez de una oferta individual siempre depende de cobertura, zona, elegibilidad, modalidad y confirmación del operador.
@@ -144,3 +148,4 @@ FUENTES DE REFERENCIA
 - WIN planes públicos: https://win.pe/
 - WIN plataforma comercial interna: https://oferta-comercial-win.vercel.app/
 - MiFibra: “PPT Comercial DIC26”, cartilla del vendedor versión 3, julio 2025, páginas 5–7.
+`;
