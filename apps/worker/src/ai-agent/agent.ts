@@ -30,12 +30,22 @@ function buildNoContextPreviewReply(message: string): string {
   const hasLocationReference =
     /\b(en|cerca de|por)\s+(?:los\s+)?[a-záéíóúñ]+(?:\s+[a-záéíóúñ]+){0,3}/i.test(message) ||
     /avenida|av\.|jir[oó]n|calle|urbanizaci[oó]n|asentamiento/.test(normalized);
+  const hasExactStreetAddress =
+    /\b(?:avenida|av\.?|jir[oó]n|calle|pasaje|psje\.?|prolongaci[oó]n)\s+[a-záéíóúñ0-9 .'-]{2,60}\s+\d{1,5}\b/i.test(message);
+  const alreadyProvidedDni =
+    /\b(?:dni|documento|identidad)\b.{0,20}\b\d{8}\b|\b\d{8}\b.{0,20}\b(?:dni|documento)\b/i.test(message);
 
   // A customer asking which services are available around a named area has
   // already supplied a location cue. Continue qualification with the exact
   // installation address instead of restarting the operator/service question.
   if (asksLocalAvailability && hasLocationReference) {
     return `${intro} Para revisar qué alternativas tienen cobertura en esa zona, ¿me compartes la dirección exacta de instalación, incluyendo número o referencia?`;
+  }
+
+  // With a complete street address, ask consent for the operator's
+  // identity/eligibility check instead of asking for the district again.
+  if (mentionsHomeInternet && hasExactStreetAddress && !alreadyProvidedDni) {
+    return `${intro} Ya tengo tu dirección y tu objetivo de encontrar una alternativa de fibra que se ajuste a tu presupuesto. Para continuar con la evaluación de titularidad y elegibilidad que puede requerir el operador, ¿me autorizas a solicitarte tu número de DNI? Lo utilizaremos únicamente para esa validación.`;
   }
 
   const alreadyNamedLocation =
