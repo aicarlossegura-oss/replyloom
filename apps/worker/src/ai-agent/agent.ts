@@ -18,7 +18,25 @@ const THREAD_MESSAGE_LIMIT = 4;
 const NO_INFO_REPLY =
   "No tengo esa información confirmada en este momento. Un asesor del equipo deberá verificarla contigo.";
 const CLARIFY_REPLY =
-  "¡Hola! Soy Marcela, asesora comercial de SURGO. ¿Qué servicio te interesa conocer: internet para el hogar o telefonía móvil?";
+  "¡Hola! Soy Marcela, asesora comercial especializada en soluciones de conectividad y telecomunicaciones. ¿Qué operador o servicio te interesa consultar?";
+
+function buildNoContextPreviewReply(message: string): string {
+  const normalized = message.toLowerCase();
+  const intro = "¡Claro! Puedo orientarte.";
+  if (/promoci[oó]n|oferta|descuento|precio|cu[aá]nto cuesta/.test(normalized)) {
+    return `${intro} Para indicarte promociones vigentes sin darte información equivocada, ¿de qué operador deseas información: Claro, WIN o MiFibra?`;
+  }
+  if (/fibra|internet|wifi|wi-fi|hogar/.test(normalized)) {
+    return `${intro} ¿Qué operador te interesa y en qué distrito necesitas el servicio? Así podemos revisar la oferta y cobertura que corresponda.`;
+  }
+  if (/cobertura|direcci[oó]n|distrito/.test(normalized)) {
+    return `${intro} Para orientar la consulta de cobertura, dime qué operador te interesa y en qué distrito se instalaría el servicio. La disponibilidad exacta deberá validarse.`;
+  }
+  if (/contrat|quiero adquirir|me interesa/.test(normalized)) {
+    return `${intro} ¿Qué servicio y operador deseas contratar? Con eso identificamos la campaña correcta y te explico los siguientes pasos.`;
+  }
+  return CLARIFY_REPLY;
+}
 
 /**
  * The full agent pipeline for one inbound customer message:
@@ -118,7 +136,7 @@ export async function handleAgentMessage(
         await registry.run("escalate_to_human", { reason: `Customer requested help from a human or expressed frustration: ${message}` }, ctx);
         return { text: NO_INFO_REPLY, usedTools: ["escalate_to_human"], usedContext: [], blocked: false, cached: false };
       }
-      return { text: text || CLARIFY_REPLY, usedTools, usedContext: [], blocked: false, cached: false };
+      return { text: text || (input.preview ? buildNoContextPreviewReply(message) : CLARIFY_REPLY), usedTools, usedContext: [], blocked: false, cached: false };
     }
     return { text: redactSensitive(text), usedTools, usedContext: [], blocked: false, cached: false };
   }
