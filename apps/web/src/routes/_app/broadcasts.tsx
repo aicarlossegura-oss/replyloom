@@ -75,7 +75,7 @@ function BroadcastsPage() {
       toast.success("Campaña creada")
     },
     onError: (err: Error) =>
-      toast.error(err?.message ?? "Couldn't create the broadcast."),
+      toast.error(err?.message ?? "No se pudo crear la campaña."),
   })
 
   const deleteCampaignMutation = useMutation({
@@ -86,13 +86,13 @@ function BroadcastsPage() {
         queryKey: ["broadcast-campaigns", workspaceId],
       })
       if (res.reason === "running") {
-        toast.error("You can't delete a broadcast while it's sending.")
+        toast.error("No puedes eliminar una campaña mientras se está enviando.")
         return
       }
       toast.success("Campaña eliminada")
     },
     onError: (err: Error) =>
-      toast.error(err?.message ?? "Couldn't delete the broadcast."),
+      toast.error(err?.message ?? "No se pudo eliminar la campaña."),
   })
 
   const createScheduledMutation = useMutation({
@@ -105,7 +105,7 @@ function BroadcastsPage() {
       toast.success("Mensaje programado")
     },
     onError: (err: Error) =>
-      toast.error(err?.message ?? "Couldn't schedule the message."),
+      toast.error(err?.message ?? "No se pudo programar el mensaje."),
   })
 
   const cancelScheduledMutation = useMutation({
