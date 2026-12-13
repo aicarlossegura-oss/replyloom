@@ -33,7 +33,7 @@ import { TableSkeleton } from "@/components/skeletons"
 import { shownOf, totalOf } from "@/lib/format-count"
 
 export const Route = createFileRoute("/_app/broadcasts")({
-  staticData: { title: "Broadcasts" },
+  staticData: { title: "Campañas" },
   component: BroadcastsPage,
 })
 
@@ -72,7 +72,7 @@ function BroadcastsPage() {
       queryClient.invalidateQueries({
         queryKey: ["broadcast-campaigns", workspaceId],
       })
-      toast.success("Broadcast created")
+      toast.success("Campaña creada")
     },
     onError: (err: Error) =>
       toast.error(err?.message ?? "Couldn't create the broadcast."),
@@ -89,7 +89,7 @@ function BroadcastsPage() {
         toast.error("You can't delete a broadcast while it's sending.")
         return
       }
-      toast.success("Broadcast deleted")
+      toast.success("Campaña eliminada")
     },
     onError: (err: Error) =>
       toast.error(err?.message ?? "Couldn't delete the broadcast."),
@@ -102,7 +102,7 @@ function BroadcastsPage() {
       queryClient.invalidateQueries({
         queryKey: ["scheduled-messages", workspaceId],
       })
-      toast.success("Message scheduled")
+      toast.success("Mensaje programado")
     },
     onError: (err: Error) =>
       toast.error(err?.message ?? "Couldn't schedule the message."),
@@ -114,7 +114,7 @@ function BroadcastsPage() {
       queryClient.invalidateQueries({
         queryKey: ["scheduled-messages", workspaceId],
       })
-      toast.success("Scheduled message cancelled")
+      toast.success("Programación cancelada")
     },
     onError: (err: Error) =>
       toast.error(err?.message ?? "Couldn't cancel the message."),
@@ -125,8 +125,8 @@ function BroadcastsPage() {
       <Tabs value={tab} onValueChange={(value) => setTab(value ?? "campaigns")}>
         <div className="flex items-center justify-between">
           <TabsList>
-            <TabsTrigger value="campaigns">Broadcasts</TabsTrigger>
-            <TabsTrigger value="scheduled">Scheduled</TabsTrigger>
+            <TabsTrigger value="campaigns">Campañas</TabsTrigger>
+            <TabsTrigger value="scheduled">Programadas</TabsTrigger>
           </TabsList>
           {tab === "campaigns" ? (
             <CreateCampaignDialog
