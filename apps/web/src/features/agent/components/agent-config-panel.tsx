@@ -161,12 +161,12 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
             className="min-h-36 resize-y bg-background"
             placeholder={`Example:\n- You are a consultative sales assistant.\n- Ask one question at a time.\n- Never invent prices or availability.\n- Transfer identity and eligibility checks to a human.`}
             value={systemPrompt}
-            maxLength={4000}
+            maxLength={20000}
             onChange={(e) => setSystemPrompt(e.target.value)}
           />
           <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
             <span>Do not include API keys, passwords, or other secrets.</span>
-            <span>{systemPrompt.length}/4000</span>
+            <span>{systemPrompt.length.toLocaleString()}/20,000</span>
           </div>
         </div>
 
