@@ -23,17 +23,30 @@ const CLARIFY_REPLY =
 function buildNoContextPreviewReply(message: string): string {
   const normalized = message.toLowerCase();
   const intro = "¡Claro! Puedo orientarte.";
-  if (/promoci[oó]n|oferta|descuento|precio|cu[aá]nto cuesta/.test(normalized)) {
-    return `${intro} Para indicarte promociones vigentes sin darte información equivocada, ¿de qué operador deseas información: Claro, WIN o MiFibra?`;
+  const asksForOffer = /promoci[oó]n|oferta|descuento|precio|cu[aá]nto cuesta/.test(normalized);
+  const mentionsHomeInternet = /fibra|internet|wifi|wi-fi|hogar|megas/.test(normalized);
+  // A named place after "en" means the customer has already supplied a district
+  // or location. Ask only for the missing exact address, never for an operator.
+  const alreadyNamedLocation = /\ben\s+(?:los\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?/.test(message);
+
+  if (asksForOffer && mentionsHomeInternet) {
+    return alreadyNamedLocation
+      ? `${intro} Ya tengo la zona que indicaste. Para revisar qué alternativas de fibra están disponibles, ¿cuál es la dirección exacta de instalación?`
+      : `${intro} Si actualmente pagas S/99 por 300 megas, podemos revisar alternativas que se ajusten mejor a lo que buscas. Para empezar a comprobar disponibilidad, ¿en qué distrito necesitas instalar el servicio?`;
   }
-  if (/fibra|internet|wifi|wi-fi|hogar/.test(normalized)) {
-    return `${intro} ¿Qué operador te interesa y en qué distrito necesitas el servicio? Así podemos revisar la oferta y cobertura que corresponda.`;
+  if (mentionsHomeInternet) {
+    return alreadyNamedLocation
+      ? `${intro} Para revisar las alternativas de fibra disponibles en esa zona, ¿cuál es la dirección exacta de instalación?`
+      : `${intro} Puedo ayudarte a revisar alternativas de fibra según tu necesidad y cobertura. ¿En qué distrito necesitas instalar el servicio?`;
+  }
+  if (asksForOffer) {
+    return `${intro} Con gusto reviso las alternativas vigentes. ¿Estás buscando internet para casa o una línea móvil?`;
   }
   if (/cobertura|direcci[oó]n|distrito/.test(normalized)) {
-    return `${intro} Para orientar la consulta de cobertura, dime qué operador te interesa y en qué distrito se instalaría el servicio. La disponibilidad exacta deberá validarse.`;
+    return `${intro} Para orientar la evaluación de cobertura, dime el distrito y la dirección de instalación. La disponibilidad exacta deberá validarse con el operador.`;
   }
   if (/contrat|quiero adquirir|me interesa/.test(normalized)) {
-    return `${intro} ¿Qué servicio y operador deseas contratar? Con eso identificamos la campaña correcta y te explico los siguientes pasos.`;
+    return `${intro} Claro, te acompaño con el proceso. ¿Qué servicio necesitas contratar: internet para casa o telefonía móvil?`;
   }
   return CLARIFY_REPLY;
 }
