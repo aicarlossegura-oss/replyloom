@@ -44,12 +44,12 @@ export async function handleAgentMessage(
   config: AgentConfig,
   input: AgentInput,
 ): Promise<AgentReply> {
-  if (!config.enabled) return { text: "", usedTools: [], usedContext: [], blocked: true, blockReason: "OFF_TOPIC", cached: false };
+  if (!config.enabled && !input.preview) return { text: "", usedTools: [], usedContext: [], blocked: true, blockReason: "OFF_TOPIC", cached: false };
 
   const message = input.message.trim().slice(0, MAX_INPUT_CHARS);
   if (!message) return { text: "", usedTools: [], usedContext: [], blocked: false, cached: false };
 
-  const customerPhone =
+  const customerPhone = input.preview ? undefined :
     input.customerPhone ??
     customerPhoneFromJid(input.isGroup ? input.senderJid : input.remoteJid) ??
     undefined;
@@ -67,7 +67,7 @@ export async function handleAgentMessage(
 
   // ── 1) Cheap exact-match cache — zero model spend on repeat FAQs ──
   const cacheKey = `${cachePrefixes.replies}${config.workspaceId}:${normalize(message)}`;
-  if (config.cacheTtlSeconds > 0) {
+  if (!input.preview && config.cacheTtlSeconds > 0) {
     const cached = await env.REPLY_CACHE.get(cacheKey);
     if (cached) {
       return { text: cached, usedTools: [], usedContext: [], blocked: false, cached: true };
@@ -77,19 +77,19 @@ export async function handleAgentMessage(
   // ── 1b) Conversation thread — gives the model continuity for follow-ups
   // like "and shipping?" without a full message-history tool call, and
   // grounds the RAG query in what the customer was actually asking about. ──
-  const thread = input.conversationId ? await loadConversationThread(env, input, THREAD_MESSAGE_LIMIT) : "";
+  const thread = !input.preview && input.conversationId ? await loadConversationThread(env, input, THREAD_MESSAGE_LIMIT) : "";
   const query = thread ? `${thread}\n\n${message}` : message;
 
   // ── 2) Parallel Guardrail Gate, Tool Lookup, and RAG Context Retrieval for minimum latency ──
   const [gate, workspaceTools, context] = await Promise.all([
     classifyIntent(env, config, message),
-    listWorkspaceWebhookTools(env, config.workspaceId),
+    input.preview ? Promise.resolve([]) : listWorkspaceWebhookTools(env, config.workspaceId),
     retrieveContext(env, config, query),
   ]);
 
   if (!gate.allowed) {
     const text = gate.cannedReply!;
-    if (config.cacheTtlSeconds > 0) await cache(env, config, cacheKey, text);
+    if (!input.preview && config.cacheTtlSeconds > 0) await cache(env, config, cacheKey, text);
     return { text, usedTools: [], usedContext: [], blocked: true, blockReason: gate.label, cached: false };
   }
 
@@ -98,7 +98,7 @@ export async function handleAgentMessage(
     config.businessName.trim().toLowerCase() === "surgo" &&
     !!env.SURGO_CRM_DB &&
     env.SURGO_CRM_SYNC_ENABLED === "true";
-  const toolSchemas: ToolSchema[] = [
+  const toolSchemas: ToolSchema[] = input.preview ? [] : [
     ...registry.toToolSchemas().filter(
       (tool) => !["lookup_surgo_offers", "record_surgo_sales_handoff"].includes(tool.name) || canCreateSurgoHandoff,
     ),
@@ -111,7 +111,7 @@ export async function handleAgentMessage(
   if (context.length === 0) {
     const { text, usedTools } = await generateReply(ctx, message, [], toolSchemas, thread);
     if (usedTools.length === 0 || !text) {
-      if (shouldEscalateToHuman(message)) {
+      if (!input.preview && shouldEscalateToHuman(message)) {
         await registry.run("escalate_to_human", { reason: `Customer requested help from a human or expressed frustration: ${message}` }, ctx);
         return { text: NO_INFO_REPLY, usedTools: ["escalate_to_human"], usedContext: [], blocked: false, cached: false };
       }
@@ -126,7 +126,7 @@ export async function handleAgentMessage(
 
   // ── 6) Cache tool-free grounded answers only — per-customer tool results
   //    (order status, balance, ...) are never cached. ──
-  if (usedTools.length === 0 && config.cacheTtlSeconds > 0) {
+  if (!input.preview && usedTools.length === 0 && config.cacheTtlSeconds > 0) {
     await cache(env, config, cacheKey, safeText);
   }
 
