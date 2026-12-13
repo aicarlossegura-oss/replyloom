@@ -1,4 +1,4 @@
-import { createDb, and, eq, sql, applySafeMediaHeaders, isAllowedUploadMime, normalizeMime, waSessions, conversations, messages, broadcastCampaigns, contacts, agentConfigs, agentWebhookTools, docChunks } from "@workspace/db";
+import { createDb, and, eq, inArray, sql, applySafeMediaHeaders, isAllowedUploadMime, normalizeMime, waSessions, conversations, messages, broadcastCampaigns, contacts, agentConfigs, agentWebhookTools, docChunks } from "@workspace/db";
 import {
   startCampaign,
   handleBroadcastBatch
