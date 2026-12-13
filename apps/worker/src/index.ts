@@ -612,7 +612,7 @@ async function route(request: Request, env: Env): Promise<Response> {
             .from(docChunks)
             .where(and(
               eq(docChunks.workspaceId, workspaceId),
-              eq(docChunks.docId, "surgo-peru-catalogue-v1"),
+              inArray(docChunks.docId, ["surgo-peru-catalogue-v1", "surgo-peru-catalogue-v2"]),
             ))
             .all();
           if (previousChunks.length > 0) {
@@ -620,7 +620,7 @@ async function route(request: Request, env: Env): Promise<Response> {
             await env.AGENT_VECTORIZE.deleteByIds(previousIds).catch(() => {});
             await db.delete(docChunks).where(and(
               eq(docChunks.workspaceId, workspaceId),
-              eq(docChunks.docId, "surgo-peru-catalogue-v1"),
+              inArray(docChunks.docId, ["surgo-peru-catalogue-v1", "surgo-peru-catalogue-v2"]),
             ));
           }
           const currentCatalogue = await db
@@ -628,13 +628,13 @@ async function route(request: Request, env: Env): Promise<Response> {
             .from(docChunks)
             .where(and(
               eq(docChunks.workspaceId, workspaceId),
-              eq(docChunks.docId, "surgo-peru-catalogue-v2"),
+              eq(docChunks.docId, "surgo-peru-catalogue-v3"),
             ))
             .get();
           if (!currentCatalogue) {
             await ingestDocument(env, savedConfig, {
               source: "Catalogo comercial SURGO Perú — versión 2026-12-13",
-              docId: "surgo-peru-catalogue-v2",
+              docId: "surgo-peru-catalogue-v3",
               text: SURGO_PERU_CATALOGUE,
             });
             catalogueSeeded = true;
