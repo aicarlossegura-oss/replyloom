@@ -41,14 +41,13 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
             <h2 className="text-lg font-semibold">Try it</h2>
           </div>
           <p className="text-sm text-muted-foreground">
-            Send a sample customer message and preview the real pipeline —
-            intent check, knowledge base, tools.
+            Envía un mensaje de prueba y revisa la respuesta de Marcela con la base de conocimiento.
           </p>
         </div>
 
         <div className="flex gap-2">
           <Input
-            placeholder='e.g. "Where is my order?"'
+            placeholder='Ej.: "Hola, ¿qué planes de internet tienen?"'
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={(e) => {
@@ -61,18 +60,18 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
             ) : (
               <SendIcon />
             )}
-            Test
+            Probar
           </Button>
         </div>
 
-        <p className="text-xs text-muted-foreground">Simulation mode: the agent can be tested while automatic WhatsApp replies remain off. No customer message is sent.</p>
+        <p className="text-xs text-muted-foreground">Modo simulación: puedes probar a Marcela con las respuestas automáticas de WhatsApp apagadas. No se envían mensajes ni se ejecutan herramientas o cambios en el CRM.</p>
 
         {testMutation.data && (
           <ReplyResult result={testMutation.data} />
         )}
         {testMutation.isError && (
           <p className="text-sm text-destructive">
-            {(testMutation.error).message}
+            Error al probar la respuesta: {(testMutation.error).message}
           </p>
         )}
       </div>
@@ -105,7 +104,7 @@ function ReplyResult({ result }: { result: AgentReplyResult }) {
           </Badge>
         )}
         {!result.blocked && !result.usedTools?.length && !result.usedContext?.length && (
-          <Badge variant="outline">Prompt only</Badge>
+          <Badge variant="outline">Sin contexto de la base</Badge>
         )}
       </div>
       {/* eslint-enable @typescript-eslint/no-unnecessary-condition */}
