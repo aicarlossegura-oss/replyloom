@@ -30,6 +30,15 @@ describe("buildSystemPrompt", () => {
     expect(prompt).toContain("Never guess or invent details");
   });
 
+
+  it("presents the SURGO Peru assistant as a specialized advisor and clarifies unknown campaigns", () => {
+    const config = { ...baseConfig, businessName: "SURGO" };
+    const prompt = buildSystemPrompt(config, [], false);
+    expect(prompt).toContain("specialized commercial advisor in connectivity and telecommunications solutions");
+    expect(prompt).toContain("do not guess based on the lead source");
+    expect(prompt).not.toContain("Identify yourself as SURGO");
+  });
+
   it("includes custom system prompt when provided", () => {
     const config = { ...baseConfig, systemPrompt: "Always respond in Spanish." };
     const prompt = buildSystemPrompt(config, [], false);
