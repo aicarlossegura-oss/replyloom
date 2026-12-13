@@ -521,14 +521,17 @@ async function route(request: Request, env: Env): Promise<Response> {
       if (!parsed.success) {
         return Response.json({ ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" }, { status: 400 });
       }
-      const { workspaceId, message, conversationId, waSessionId, remoteJid, phone, isGroup } = parsed.data;
+      const { workspaceId, message, conversationId, waSessionId, remoteJid, phone, isGroup, preview } = parsed.data;
       const scopeError = assertCallerWorkspace(caller, workspaceId);
       if (scopeError) return scopeError;
+      if (preview && (caller.kind !== "internal" || conversationId || waSessionId || remoteJid || phone || isGroup)) {
+        return Response.json({ ok: false, error: "preview_requires_internal_isolated_request" }, { status: 400 });
+      }
       const config = await loadAgentConfig(env, workspaceId);
-      if (!config.enabled) {
+      if (!config.enabled && !preview) {
         return Response.json({ ok: false, error: "agent_disabled" }, { status: 409 });
       }
-      if (config.businessName.trim().toLowerCase() === "surgo") {
+      if (!preview && config.businessName.trim().toLowerCase() === "surgo") {
         if (!env.SURGO_CRM_DB || env.SURGO_CRM_SYNC_ENABLED !== "true") {
           return Response.json({ ok: false, error: "surgo_crm_sync_disabled" }, { status: 409 });
         }
@@ -538,7 +541,7 @@ async function route(request: Request, env: Env): Promise<Response> {
           return Response.json({ ok: false, error: "surgo_contact_not_eligible" }, { status: 403 });
         }
       }
-      const reply = await handleAgentMessage(env, config, { message, conversationId, waSessionId, remoteJid, customerPhone: phone, isGroup });
+      const reply = await handleAgentMessage(env, config, { message, conversationId, waSessionId, remoteJid, customerPhone: phone, isGroup, preview });
       return Response.json({ ok: true, ...reply });
     } catch (err: any) {
       captureError(err, { module: "agent-reply" });
