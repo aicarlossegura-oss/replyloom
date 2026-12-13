@@ -602,24 +602,39 @@ async function route(request: Request, env: Env): Promise<Response> {
           .onConflictDoUpdate({ target: agentConfigs.workspaceId, set: { ...values, updatedAt: new Date() } });
         await invalidateConfigCache(env, workspaceId);
 
-        // Seed SURGO's campaign catalogue into the workspace-scoped RAG store
-        // the first time its business name is saved. The docId makes this
-        // idempotent: subsequent settings saves do not re-embed the catalogue.
+        // Refresh the versioned SURGO catalogue in the workspace RAG store.
+        // Remove v1 chunks first so obsolete catalogue facts cannot compete with v2.
         const savedConfig = await loadAgentConfig(env, workspaceId);
         let catalogueSeeded = false;
         if (savedConfig.businessName.trim().toLowerCase() === "surgo") {
-          const existingCatalogue = await db
+          const previousChunks = await db
             .select({ id: docChunks.id })
             .from(docChunks)
             .where(and(
               eq(docChunks.workspaceId, workspaceId),
               eq(docChunks.docId, "surgo-peru-catalogue-v1"),
             ))
+            .all();
+          if (previousChunks.length > 0) {
+            const previousIds = previousChunks.map((row) => row.id);
+            await env.AGENT_VECTORIZE.deleteByIds(previousIds).catch(() => {});
+            await db.delete(docChunks).where(and(
+              eq(docChunks.workspaceId, workspaceId),
+              eq(docChunks.docId, "surgo-peru-catalogue-v1"),
+            ));
+          }
+          const currentCatalogue = await db
+            .select({ id: docChunks.id })
+            .from(docChunks)
+            .where(and(
+              eq(docChunks.workspaceId, workspaceId),
+              eq(docChunks.docId, "surgo-peru-catalogue-v2"),
+            ))
             .get();
-          if (!existingCatalogue) {
+          if (!currentCatalogue) {
             await ingestDocument(env, savedConfig, {
-              source: "Catalogo comercial SURGO Perú",
-              docId: "surgo-peru-catalogue-v1",
+              source: "Catalogo comercial SURGO Perú — versión 2026-12-13",
+              docId: "surgo-peru-catalogue-v2",
               text: SURGO_PERU_CATALOGUE,
             });
             catalogueSeeded = true;
