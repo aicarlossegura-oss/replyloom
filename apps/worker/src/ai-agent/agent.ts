@@ -16,9 +16,9 @@ const MAX_THREAD_CHARS = 1500;
 const THREAD_MESSAGE_LIMIT = 4;
 
 const NO_INFO_REPLY =
-  "I don't have that information on hand. I'll flag this for a team member to follow up with you.";
+  "No tengo esa información confirmada en este momento. Un asesor del equipo deberá verificarla contigo.";
 const CLARIFY_REPLY =
-  "Hey! How can I help you today?";
+  "¡Hola! Soy Marcela, asesora comercial de SURGO. ¿Qué servicio te interesa conocer: internet para el hogar o telefonía móvil?";
 
 /**
  * The full agent pipeline for one inbound customer message:
@@ -83,7 +83,9 @@ export async function handleAgentMessage(
 
   // ── 2) Parallel Guardrail Gate, Tool Lookup, and RAG Context Retrieval for minimum latency ──
   const [gate, workspaceTools, context] = await Promise.all([
-    classifyIntent(env, config, message),
+    input.preview
+      ? Promise.resolve({ allowed: true, label: "SUPPORT" as const })
+      : classifyIntent(env, config, message),
     input.preview ? Promise.resolve([]) : listWorkspaceWebhookTools(env, config.workspaceId),
     retrieveContext(env, config, query),
   ]);
@@ -123,7 +125,9 @@ export async function handleAgentMessage(
 
   // ── 4+5) Grounded generation (context + tools, at most 2 tool turns) ──
   const { text, usedTools } = await generateReply(ctx, message, context, toolSchemas, thread);
-  const safeText = redactSensitive(text || "Let me get a team member to help with that.");
+  const safeText = redactSensitive(text || (input.preview
+    ? CLARIFY_REPLY
+    : "Permíteme derivarte con un asesor del equipo para que pueda ayudarte."));
 
   // ── 6) Cache tool-free grounded answers only — per-customer tool results
   //    (order status, balance, ...) are never cached. ──
