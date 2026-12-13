@@ -12,6 +12,7 @@ import {
   SidebarRail,
 } from "@workspace/ui/components/sidebar"
 import {
+  LayoutDashboardIcon,
   InboxIcon,
   BriefcaseBusinessIcon,
   UsersIcon,
@@ -26,6 +27,7 @@ import type { AuthUser } from "@/lib/auth"
 
 const data = {
   navMain: [
+    { title: "Panel de control", url: "/dashboard", icon: <LayoutDashboardIcon /> },
     { title: "Bandeja de entrada", url: "/inbox", icon: <InboxIcon /> },
     { title: "Contactos", url: "/contacts", icon: <UsersIcon /> },
     { title: "Embudo comercial", url: "/pipeline", icon: <KanbanSquareIcon /> },
