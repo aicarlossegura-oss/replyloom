@@ -91,7 +91,7 @@ export async function handleAgentMessage(
   ]);
 
   if (!gate.allowed) {
-    const text = gate.cannedReply!;
+    const text = gate.cannedReply ?? NO_INFO_REPLY;
     if (!input.preview && config.cacheTtlSeconds > 0) await cache(env, config, cacheKey, text);
     return { text, usedTools: [], usedContext: [], blocked: true, blockReason: gate.label, cached: false };
   }
