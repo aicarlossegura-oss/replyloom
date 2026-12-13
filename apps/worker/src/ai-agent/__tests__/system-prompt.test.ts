@@ -35,7 +35,7 @@ describe("buildSystemPrompt", () => {
     const config = { ...baseConfig, businessName: "SURGO" };
     const prompt = buildSystemPrompt(config, [], false);
     expect(prompt).toContain("specialized commercial advisor in connectivity and telecommunications solutions");
-    expect(prompt).toContain("do not guess based on the lead source");
+    expect(prompt).toContain("do not ask which operator first");
     expect(prompt).not.toContain("Identify yourself as SURGO");
   });
 
