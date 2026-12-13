@@ -155,26 +155,32 @@ CURRENT_KV_ID=$(grep -A2 '"kv_namespaces"' "$WORKER_CONFIG" | grep -o '"id": *"[
 if [ "$CURRENT_KV_ID" = "REPLACE_WITH_KV_NAMESPACE_ID" ] || [ -z "$CURRENT_KV_ID" ]; then
   # List first and reuse by title. This also handles a previous run that
   # created the namespace but stopped before writing its ID to wrangler.jsonc.
-  KV_LIST=$(wrangler kv namespace list --json)
+  KV_LIST=$(curl -fsS \
+    -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN:?CLOUDFLARE_API_TOKEN is required}" \
+    "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID:?CLOUDFLARE_ACCOUNT_ID is required}/storage/kv/namespaces")
   KV_ID=$(printf '%s' "$KV_LIST" | node -e "
     let s = '';
     process.stdin.on('data', (d) => { s += d; });
     process.stdin.on('end', () => {
-      const list = JSON.parse(s);
-      const ns = list.find((n) => n.title === '$KV_BINDING');
+      const response = JSON.parse(s);
+      if (!response.success) throw new Error('Cloudflare KV namespace listing failed');
+      const ns = response.result.find((n) => n.title === '$KV_BINDING');
       if (ns) console.log(ns.id);
     });
   ")
   if [ -z "${KV_ID:-}" ]; then
     echo "    namespace not found; creating $KV_BINDING..."
     wrangler kv namespace create "$KV_BINDING" >/dev/null
-    KV_LIST=$(wrangler kv namespace list --json)
+    KV_LIST=$(curl -fsS \
+      -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN:?CLOUDFLARE_API_TOKEN is required}" \
+      "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID:?CLOUDFLARE_ACCOUNT_ID is required}/storage/kv/namespaces")
     KV_ID=$(printf '%s' "$KV_LIST" | node -e "
       let s = '';
       process.stdin.on('data', (d) => { s += d; });
       process.stdin.on('end', () => {
-        const list = JSON.parse(s);
-        const ns = list.find((n) => n.title === '$KV_BINDING');
+        const response = JSON.parse(s);
+        if (!response.success) throw new Error('Cloudflare KV namespace listing failed');
+        const ns = response.result.find((n) => n.title === '$KV_BINDING');
         if (ns) console.log(ns.id);
       });
     ")
