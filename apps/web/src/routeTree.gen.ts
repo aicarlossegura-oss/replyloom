@@ -160,6 +160,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/accept-invite': typeof AcceptInviteRoute
   '/account': typeof AppAccountRoute
+  '/dashboard': typeof AppDashboardRoute
   '/automation': typeof AppAutomationRoute
   '/broadcasts': typeof AppBroadcastsRoute
   '/contact-lists': typeof AppContactListsRoute
@@ -169,6 +170,7 @@ export interface FileRoutesByTo {
   '/pipeline': typeof AppPipelineRoute
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
+  '/surgo': typeof AppSurgoRoute
   '/create-workspace': typeof AuthCreateWorkspaceRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
@@ -229,11 +231,13 @@ export interface FileRouteTypes {
     | '/broadcasts'
     | '/contact-lists'
     | '/contacts'
+    | '/dashboard'
     | '/inbox'
     | '/integrations'
     | '/pipeline'
     | '/search'
     | '/settings'
+    | '/surgo'
     | '/create-workspace'
     | '/login'
     | '/signup'
