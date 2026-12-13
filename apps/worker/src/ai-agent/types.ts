@@ -84,6 +84,8 @@ export interface AgentContext {
   /** Bare digits of the customer's phone, used to scope personal data. */
   customerPhone?: string;
   isGroup: boolean;
+  /** Preview requests never execute tools or customer-side effects. */
+  preview?: boolean;
 }
 
 export type IntentLabel = "SUPPORT" | "CODING" | "OFF_TOPIC" | "SENSITIVE";
