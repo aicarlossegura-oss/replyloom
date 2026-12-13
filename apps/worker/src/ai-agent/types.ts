@@ -111,4 +111,6 @@ export interface AgentInput {
   senderJid?: string;
   customerPhone?: string;
   isGroup?: boolean;
+  /** Internal simulation: no customer identity, cache writes, or tools. */
+  preview?: boolean;
 }
