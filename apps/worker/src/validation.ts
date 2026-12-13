@@ -27,6 +27,7 @@ export const AgentReplyBodySchema = z.object({
   remoteJid: z.string().optional(),
   phone: z.string().optional(),
   isGroup: z.boolean().optional().default(false),
+  preview: z.boolean().optional().default(false),
 });
 
 export const AgentIngestBodySchema = z.object({
