@@ -25,9 +25,21 @@ function buildNoContextPreviewReply(message: string): string {
   const intro = "¡Claro! Puedo orientarte.";
   const asksForOffer = /promoci[oó]n|oferta|descuento|precio|cu[aá]nto cuesta/.test(normalized);
   const mentionsHomeInternet = /fibra|internet|wifi|wi-fi|hogar|megas/.test(normalized);
-  // A named place after "en" means the customer has already supplied a district
-  // or location. Ask only for the missing exact address, never for an operator.
-  const alreadyNamedLocation = /\ben\s+(?:los\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?/.test(message);
+  const asksLocalAvailability =
+    /opciones? disponibles|disponibilidad|por mi zona|en mi zona|cerca de|por esta zona|en esta zona/.test(normalized);
+  const hasLocationReference =
+    /\b(en|cerca de|por)\s+(?:los\s+)?[a-záéíóúñ]+(?:\s+[a-záéíóúñ]+){0,3}/i.test(message) ||
+    /avenida|av\.|jir[oó]n|calle|urbanizaci[oó]n|asentamiento/.test(normalized);
+
+  // A customer asking which services are available around a named area has
+  // already supplied a location cue. Continue qualification with the exact
+  // installation address instead of restarting the operator/service question.
+  if (asksLocalAvailability && hasLocationReference) {
+    return `${intro} Para revisar qué alternativas tienen cobertura en esa zona, ¿me compartes la dirección exacta de instalación, incluyendo número o referencia?`;
+  }
+
+  const alreadyNamedLocation =
+    /\ben\s+(?:los\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?/.test(message);
 
   if (asksForOffer && mentionsHomeInternet) {
     return alreadyNamedLocation
