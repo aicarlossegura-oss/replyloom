@@ -144,7 +144,6 @@ export interface FileRoutesByFullPath {
   '/contact-lists': typeof AppContactListsRoute
   '/contacts': typeof AppContactsRoute
   '/dashboard': typeof AppDashboardRoute
-  '/dashboard': typeof AppDashboardRoute
   '/inbox': typeof AppInboxRoute
   '/integrations': typeof AppIntegrationsRoute
   '/pipeline': typeof AppPipelineRoute
@@ -209,7 +208,6 @@ export interface FileRouteTypes {
     | '/broadcasts'
     | '/contact-lists'
     | '/contacts'
-    | '/dashboard'
     | '/dashboard'
     | '/inbox'
     | '/integrations'
