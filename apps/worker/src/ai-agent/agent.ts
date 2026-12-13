@@ -24,6 +24,8 @@ function buildNoContextPreviewReply(message: string): string {
   const normalized = message.toLowerCase();
   const intro = "¡Claro! Puedo orientarte.";
   const asksForOffer = /promoci[oó]n|oferta|descuento|precio|cu[aá]nto cuesta/.test(normalized);
+  const challengesUnverifiedData =
+    /de d[oó]nde|de d[oó]nde sacas|no te he indicado|no te dije|no he indicado|corresponde a una promoci[oó]n|est[aá] vigente|precio vigente|confirmad[oa]/.test(normalized);
   const mentionsHomeInternet = /fibra|internet|wifi|wi-fi|hogar|megas/.test(normalized);
   const asksLocalAvailability =
     /opciones? disponibles|disponibilidad|por mi zona|en mi zona|cerca de|por esta zona|en esta zona/.test(normalized);
@@ -51,10 +53,13 @@ function buildNoContextPreviewReply(message: string): string {
   const alreadyNamedLocation =
     /\ben\s+(?:los\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?/.test(message);
 
+  if (challengesUnverifiedData) {
+    return "Tienes razón: no me has indicado ese importe ni esa velocidad, así que no debo asumirlos. Tampoco tengo una promoción confirmada en este momento; el equipo debe verificar la tarifa vigente antes de ofrecértela. ¿En qué distrito necesitas el servicio?";
+  }
   if (asksForOffer && mentionsHomeInternet) {
     return alreadyNamedLocation
       ? `${intro} Ya tengo la zona que indicaste. Para revisar qué alternativas de fibra están disponibles, ¿cuál es la dirección exacta de instalación?`
-      : `${intro} Si actualmente pagas S/99 por 300 megas, podemos revisar alternativas que se ajusten mejor a lo que buscas. Para empezar a comprobar disponibilidad, ¿en qué distrito necesitas instalar el servicio?`;
+      : `${intro} Puedo revisar alternativas de internet para tu hogar, pero primero necesito conocer la zona para evaluar cobertura. ¿En qué distrito necesitas instalar el servicio?`;
   }
   if (mentionsHomeInternet) {
     return alreadyNamedLocation
