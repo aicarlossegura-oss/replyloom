@@ -86,8 +86,8 @@ html[data-magicui-theme-vt="active"]::view-transition-group(root) {
     --card-foreground: oklch(0.147 0.004 49.25);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.147 0.004 49.25);
-    --primary: oklch(0.527 0.154 150.069);
-    --primary-foreground: oklch(0.982 0.018 155.826);
+    --primary: #102B4E;
+    --primary-foreground: #FFFFFF;
     --secondary: oklch(0.967 0.001 286.375);
     --secondary-foreground: oklch(0.21 0.006 285.885);
     --muted: oklch(0.97 0.001 106.424);
@@ -104,20 +104,15 @@ html[data-magicui-theme-vt="active"]::view-transition-group(root) {
     --chart-4: oklch(0.532 0.157 131.589);
     --chart-5: oklch(0.453 0.124 130.933);
     --radius: 0.875rem;
-    /* Sidebar is always this dark-green palette, independent of light/dark
-       mode — same hue as --primary (150.069) so it reads as "the brand
-       color, dark" rather than a generic neutral-gray admin sidebar. Kept
-       directly on :root (not gated behind a `.dark` class on the Sidebar
-       element) so it can never be knocked out by --foreground/--primary
-       etc. also flipping if `.dark` is ever toggled on an ancestor. */
-    --sidebar: oklch(0.25 0.06 150.069);
-    --sidebar-foreground: oklch(0.97 0.01 150.069);
-    --sidebar-primary: oklch(0.72 0.17 150.069);
-    --sidebar-primary-foreground: oklch(0.16 0.03 150.069);
-    --sidebar-accent: oklch(0.34 0.07 150.069);
-    --sidebar-accent-foreground: oklch(0.99 0.005 150.069);
-    --sidebar-border: oklch(1 0 0 / 12%);
-    --sidebar-ring: oklch(0.72 0.15 150.069);
+    /* SURGO corporate palette: navy structure and turquoise accents. */
+    --sidebar: #102B4E;
+    --sidebar-foreground: #F2F7FA;
+    --sidebar-primary: #00A6B2;
+    --sidebar-primary-foreground: #102B4E;
+    --sidebar-accent: #173B63;
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: rgb(255 255 255 / 12%);
+    --sidebar-ring: #00A6B2;
 }
 
 .dark {
@@ -127,8 +122,8 @@ html[data-magicui-theme-vt="active"]::view-transition-group(root) {
     --card-foreground: oklch(0.985 0.001 106.423);
     --popover: oklch(0.216 0.006 56.043);
     --popover-foreground: oklch(0.985 0.001 106.423);
-    --primary: oklch(0.448 0.119 151.328);
-    --primary-foreground: oklch(0.982 0.018 155.826);
+    --primary: #00A6B2;
+    --primary-foreground: #FFFFFF;
     --secondary: oklch(0.274 0.006 286.033);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: oklch(0.268 0.007 34.298);
@@ -144,16 +139,15 @@ html[data-magicui-theme-vt="active"]::view-transition-group(root) {
     --chart-3: oklch(0.648 0.2 131.684);
     --chart-4: oklch(0.532 0.157 131.589);
     --chart-5: oklch(0.453 0.124 130.933);
-    /* Same green sidebar palette as :root — the sidebar doesn't change
-       when the rest of the app switches to dark mode, it's already dark. */
-    --sidebar: oklch(0.25 0.06 150.069);
-    --sidebar-foreground: oklch(0.97 0.01 150.069);
-    --sidebar-primary: oklch(0.72 0.17 150.069);
-    --sidebar-primary-foreground: oklch(0.16 0.03 150.069);
-    --sidebar-accent: oklch(0.34 0.07 150.069);
-    --sidebar-accent-foreground: oklch(0.99 0.005 150.069);
-    --sidebar-border: oklch(1 0 0 / 12%);
-    --sidebar-ring: oklch(0.72 0.15 150.069);
+    /* SURGO sidebar remains navy in both themes. */
+    --sidebar: #102B4E;
+    --sidebar-foreground: #F2F7FA;
+    --sidebar-primary: #00A6B2;
+    --sidebar-primary-foreground: #102B4E;
+    --sidebar-accent: #173B63;
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: rgb(255 255 255 / 12%);
+    --sidebar-ring: #00A6B2;
 }
 
 @layer base {
