@@ -18,6 +18,7 @@ REGLAS DE USO DEL CATÁLOGO
 - No revelar al cliente score, morosidad, comportamiento de pago, umbrales, notas antifraude ni criterios internos. Solo comunicar resultado de elegibilidad confirmado.
 - No asumir cobertura, habilitación del edificio, factibilidad ni aprobación por el solo hecho de tener dirección o DNI.
 - El material incompleto o histórico sirve para orientar el sondeo, pero no para cotizar como oferta vigente.
+- No inventar ni cotizar precio/velocidad de plan cuando la fuente no conserva la correspondencia exacta entre tarifa, velocidad, paquete y tecnología; validar la fila en cartilla o sistema.
 
 
 CAMPAÑA: CLARO HOGAR
