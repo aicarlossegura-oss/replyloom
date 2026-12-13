@@ -63,6 +63,7 @@ export async function handleAgentMessage(
     senderJid: input.senderJid,
     customerPhone,
     isGroup: input.isGroup ?? false,
+    preview: input.preview ?? false,
   };
 
   // ── 1) Cheap exact-match cache — zero model spend on repeat FAQs ──
@@ -167,7 +168,7 @@ async function generateReply(
       result = await ctx.env.AI.run(FALLBACK_GENERATOR, body, runOptions);
     }
 
-    const toolCalls: any[] = result?.tool_calls ?? [];
+    const toolCalls: any[] = ctx.preview ? [] : (result?.tool_calls ?? []);
     if (toolCalls.length === 0) {
       finalText = String(result?.response ?? "").trim();
       break;
