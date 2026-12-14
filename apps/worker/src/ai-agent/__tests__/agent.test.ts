@@ -84,6 +84,26 @@ describe("buildNoContextPreviewReply", () => {
     expect(reply).not.toContain("no tengo una oferta vigente confirmada");
   });
 
+  it("continues the sales diagnosis when the customer shares provider, bill and pain points", () => {
+    const thread = [
+      "[Previous messages]",
+      "Customer: Hola, me llamaron para ofrecerme fibra para mi hogar.",
+      "Agent: Gracias por comentármelo. Te ayudo a revisar las opciones de internet por fibra para tu hogar. ¿En qué distrito sería la instalación?",
+      "Customer: En la avenida La Paz 2678, La Perla, Callao.",
+      "Agent: Perfecto, ya tengo la dirección. ¿Actualmente tienes otro servicio de internet instalado allí?"
+    ].join("\\n");
+    const reply = buildNoContextPreviewReply(
+      "Sí, tengo actualmente servicio de Movistar, pero me va muy mal el internet, lento y pago cada vez más. Estoy buscando pagar menos de los S/124 que pago actualmente.",
+      thread,
+    );
+    expect(reply).toContain("Movistar");
+    expect(reply).toContain("S/124");
+    expect(reply).toMatch(/lentitud|lent[oa]/i);
+    expect(reply).toMatch(/¿cuántas personas utilizan el internet en casa\?/i);
+    expect(reply).not.toContain("Dime qué dato necesitas revisar");
+    expect(reply).not.toMatch(/¿en qué distrito|¿cuál es tu operador|¿cuánto pagas/i);
+  });
+
   it("recognizes an address after asking for the district even when the customer never says the operator", () => {
     const thread = [
       "[Previous messages]",
