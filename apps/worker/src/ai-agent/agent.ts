@@ -33,7 +33,7 @@ export function buildNoContextPreviewReply(message: string): string {
     return "¡Buen día! Claro que sí, te ayudo a revisar opciones de internet por fibra para tu hogar. Para orientarte mejor, ¿qué te gustaría mejorar principalmente: el precio, la velocidad o la estabilidad de tu conexión?";
   }
 
-  if (/\\b(hola|buen día|buenos días|buenas tardes|buenas noches)\\b/.test(normalized)) {
+  if (/\b(hola|buen día|buenos días|buenas tardes|buenas noches)\b/.test(normalized)) {
     return "¡Buen día! Soy Marcela, asesora virtual de SURGO. Cuéntame, ¿qué servicio o información te gustaría consultar?";
   }
 
