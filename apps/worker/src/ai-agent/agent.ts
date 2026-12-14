@@ -50,7 +50,7 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   // Reflect known facts and ask only for the next missing qualification detail.
   const fullThread = `${thread}\\nCustomer: ${message}`;
   const knownProvider = fullThread.match(/\\b(Movistar|Claro|WIN|MiFibra|Entel|Bitel)\\b/i)?.[1];
-  const spendMatch = fullThread.match(/(?:S\\/\\s*)?(\\d{2,4}(?:[.,]\\d{1,2})?)\\s*(?:soles|soles? mensuales|mensuales)?/i);
+  const spendMatch = fullThread.match(/(?:S\\/\\s*|\\b(?:pago|pagando|factura|recibo)\\s+(?:actualmente\\s+)?(?:de\\s+)?)(\\d{2,4}(?:[.,]\\d{1,2})?)/i);
   const mentionsSlowInternet = /internet.{0,45}(?:lento|lent[oa]|señal|corta|falla)|(?:lento|lent[oa]).{0,45}internet/i.test(fullThread);
   const mentionsRisingBill = /(?:pago|pagando|factura|recibo).{0,50}(?:cada vez m[aá]s|sube|aumenta|alto|caro)|(?:cada vez m[aá]s|sube|aumenta).{0,40}(?:pago|factura|recibo)/i.test(fullThread);
   const mentionsHouseholdCount = /\\b(?:somos|viven|vivimos|personas|usuarios)\\b.{0,35}\\b\\d+\\b|\\b\\d+\\s+personas\\b/i.test(fullThread);
