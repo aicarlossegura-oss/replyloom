@@ -51,8 +51,8 @@ describe("buildNoContextPreviewReply", () => {
     const reply = buildNoContextPreviewReply(
       "Vivo en Carabayllo. Mi presupuesto es S/70 y quiero más de 300 Mbps. ¿Qué planes WIN tienen?"
     );
-    expect(reply).toContain("No puedo confirmar precios ni velocidades vigentes");
-    expect(reply).toContain("No necesitas compartir tu dirección");
+    expect(reply).toContain("no tengo una oferta vigente confirmada en el catálogo");
+    expect(reply).toContain("La dirección exacta no es necesaria para consultar precios");
     expect(reply).not.toContain("¿me compartes la dirección");
   });
 
