@@ -3,6 +3,8 @@
 // it never imports from ../index and there's no import cycle.
 export interface AgentEnv {
   AI: Ai;
+  /** Server-side Groq API key; never exposed to the browser. */
+  GROQ_API_KEY?: string;
   DB: D1Database;
   AGENT_VECTORIZE: VectorizeIndex; // wa-docs: grounding vectors for the agent
   REPLY_CACHE: KVNamespace; // cheap answer + short-lived config cache
