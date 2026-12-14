@@ -40,6 +40,6 @@ describe("gatewayRunOptions", () => {
 
 describe("FALLBACK_GENERATOR", () => {
   it("is a workers-ai model id", () => {
-    expect(FALLBACK_GENERATOR).toBe("llama-3.3-70b-versatile");
+    expect(FALLBACK_GENERATOR).toBe("openai/gpt-oss-120b");
   });
 });
