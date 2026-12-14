@@ -84,6 +84,26 @@ describe("buildNoContextPreviewReply", () => {
     expect(reply).not.toContain("no tengo una oferta vigente confirmada");
   });
 
+  it("continues qualification when the customer says the existing service is poor and expensive without naming the provider", () => {
+    const thread = [
+      "[Previous messages]",
+      "Customer: Hola, me llamaron para ofrecerme una promoción en MiFibra.",
+      "Agent: Te ayudo a revisar la promoción de internet por fibra de MiFibra. ¿En qué distrito sería la instalación?",
+      "Customer: En Los Olivos, av. Universitaria 2345.",
+      "Agent: Gracias, ya tengo la dirección. ¿Actualmente tienen otro servicio de internet instalado allí?"
+    ].join("\\n");
+    const reply = buildNoContextPreviewReply(
+      "Sí tenemos uno que va pésimo y me sale muy caro.",
+      thread,
+    );
+    expect(reply).toContain("funcionando muy mal");
+    expect(reply).toContain("resulta caro");
+    expect(reply).toContain("alternativa de MiFibra");
+    expect(reply).toMatch(/¿qué empresa les brinda actualmente el internet\?/i);
+    expect(reply).not.toContain("Dime qué dato necesitas revisar");
+    expect(reply).not.toContain("Movistar");
+  });
+
   it("continues the sales diagnosis when the customer shares provider, bill and pain points", () => {
     const thread = [
       "[Previous messages]",
