@@ -28,6 +28,7 @@ export const AgentReplyBodySchema = z.object({
   phone: z.string().optional(),
   isGroup: z.boolean().optional().default(false),
   preview: z.boolean().optional().default(false),
+  previewThread: z.string().max(6000).optional(),
 });
 
 export const AgentIngestBodySchema = z.object({
