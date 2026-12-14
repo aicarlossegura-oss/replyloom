@@ -33,7 +33,8 @@ function buildNoContextPreviewReply(message: string): string {
     /\b(en|cerca de|por)\s+(?:los\s+)?[a-záéíóúñ]+(?:\s+[a-záéíóúñ]+){0,3}/i.test(message) ||
     /avenida|av\.|jir[oó]n|calle|urbanizaci[oó]n|asentamiento/.test(normalized);
   const hasExactStreetAddress =
-    /\b(?:avenida|av\.?|jir[oó]n|calle|pasaje|psje\.?|prolongaci[oó]n)\s+[a-záéíóúñ0-9 .'-]{2,60}\s+\d{1,5}\b/i.test(message);
+    /\b(?:avenida|av\.?|jir[oó]n|calle|pasaje|psje\.?|prolongaci[oó]n)\s+[a-záéíóúñ0-9 .'-]{2,60}\s+(?:n(?:ú|u)mero\s*)?\d{1,5}\b/i.test(message) ||
+    /\b(?:n(?:ú|u)mero\s*)\d{1,5}\b/i.test(message) && /avenida|av\.|jir[oó]n|calle|pasaje/i.test(message);
   const alreadyProvidedDni =
     /\b(?:dni|documento|identidad)\b.{0,20}\b\d{8}\b|\b\d{8}\b.{0,20}\b(?:dni|documento)\b/i.test(message);
 
@@ -136,7 +137,9 @@ export async function handleAgentMessage(
   // ── 1b) Conversation thread — gives the model continuity for follow-ups
   // like "and shipping?" without a full message-history tool call, and
   // grounds the RAG query in what the customer was actually asking about. ──
-  const thread = !input.preview && input.conversationId ? await loadConversationThread(env, input, THREAD_MESSAGE_LIMIT) : "";
+  const thread = input.preview
+    ? (input.previewThread ?? "").slice(-MAX_THREAD_CHARS)
+    : input.conversationId ? await loadConversationThread(env, input, THREAD_MESSAGE_LIMIT) : "";
   const query = thread ? `${thread}\n\n${message}` : message;
 
   // ── 2) Parallel Guardrail Gate, Tool Lookup, and RAG Context Retrieval for minimum latency ──
@@ -176,7 +179,7 @@ export async function handleAgentMessage(
         await registry.run("escalate_to_human", { reason: `Customer requested help from a human or expressed frustration: ${message}` }, ctx);
         return { text: NO_INFO_REPLY, usedTools: ["escalate_to_human"], usedContext: [], blocked: false, cached: false };
       }
-      return { text: text || (input.preview ? buildNoContextPreviewReply(message) : CLARIFY_REPLY), usedTools, usedContext: [], blocked: false, cached: false };
+      return { text: text || (input.preview ? buildNoContextPreviewReply(query) : CLARIFY_REPLY), usedTools, usedContext: [], blocked: false, cached: false };
     }
     return { text: redactSensitive(text), usedTools, usedContext: [], blocked: false, cached: false };
   }
