@@ -86,6 +86,8 @@ export interface AgentContext {
   isGroup: boolean;
   /** Preview requests never execute tools or customer-side effects. */
   preview?: boolean;
+  /** Isolated, client-held transcript used only by the admin preview simulator. */
+  previewThread?: string;
 }
 
 export type IntentLabel = "SUPPORT" | "CODING" | "OFF_TOPIC" | "SENSITIVE";
