@@ -34,7 +34,7 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
 
   function run() {
     if (!canRun) return
-    const transcript = turns.map((turn) => `${turn.role === "customer" ? "Customer" : "Agent"}: ${turn.text}`).join("\\n")
+    const transcript = turns.map((turn) => `${turn.role === "customer" ? "Customer" : "Agent"}: ${turn.text}`).join("\n")
     testMutation.mutate({ message: message.trim(), previewThread: transcript })
   }
 
