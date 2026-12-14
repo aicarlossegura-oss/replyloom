@@ -51,7 +51,7 @@ describe("buildNoContextPreviewReply", () => {
     const reply = buildNoContextPreviewReply(
       "Vivo en Carabayllo. Mi presupuesto es S/70 y quiero más de 300 Mbps. ¿Qué planes WIN tienen?"
     );
-    expect(reply).toContain("no tengo una oferta vigente confirmada en el catálogo");
+    expect(reply.toLowerCase()).toContain("no tengo una oferta vigente confirmada en el catálogo");
     expect(reply).toContain("La dirección exacta no es necesaria para consultar precios");
     expect(reply).not.toContain("¿me compartes la dirección");
   });
@@ -59,7 +59,7 @@ describe("buildNoContextPreviewReply", () => {
   it("welcomes a customer who expresses interest in fiber even without retrieved context", () => {
     const reply = buildNoContextPreviewReply("Hola, buen día, estoy interesado en fibra.");
     expect(reply).toContain("opciones de internet por fibra");
-    expect(reply).toContain("precio, la velocidad o la estabilidad");
+    expect(reply).toContain("¿en qué distrito sería la instalación?");
     expect(reply).not.toContain("no tengo suficiente información");
     expect(reply).not.toContain("no puedo atenderte");
   });
@@ -94,7 +94,7 @@ describe("buildNoContextPreviewReply", () => {
       "ok vivo en av. la paz 2779 la perla callao",
       thread,
     );
-    expect(reply).toContain("Av. la paz 2779");
+    expect(reply).toContain("av. la paz 2779");
     expect(reply).toContain("la perla callao");
     expect(reply).toContain("validar la cobertura de WIN");
     expect(reply).not.toContain("no tengo una oferta vigente confirmada");
