@@ -4,7 +4,7 @@ import { createDb, eq, desc, messages } from "@workspace/db";
 import { retrieveContext } from "./rag";
 import { buildSystemPrompt } from "./system-prompt";
 import { cachePrefixes } from "./config";
-import { gatewayRunOptions, FALLBACK_GENERATOR } from "./gateway";
+import { groqChatCompletion } from "./groq";
 import { executeTool, buildDefaultRegistry, listWorkspaceWebhookTools, workspaceToolToSchema } from "./tools";
 import { customerPhoneFromJid } from "./util";
 
@@ -287,41 +287,49 @@ async function generateReply(
   let finalText = "";
 
   for (let turn = 0; turn < MAX_TURNS; turn++) {
-    const body = {
-      messages: chatMessages,
-      tools: toolSchemas,
-      max_tokens: MAX_REPLY_TOKENS,
-    };
-    const runOptions = gatewayRunOptions(ctx.env, ctx.workspaceId, "generator");
-
-    let result: any;
+    let result;
     try {
-      result = await ctx.env.AI.run(ctx.config.models.generator, body, runOptions);
+      result = await groqChatCompletion(
+        ctx.env,
+        ctx.config.models.generator,
+        chatMessages,
+        toolSchemas,
+        MAX_REPLY_TOKENS,
+      );
     } catch {
-      // Primary model failed (after the gateway's own retries) — fail down to
-      // a lighter model rather than letting the reply die for the customer.
-      result = await ctx.env.AI.run(FALLBACK_GENERATOR, body, runOptions);
+      // Same provider, smaller/fast fallback model. If Groq is unavailable,
+      // the caller's existing safe fallback/handoff path remains in control.
+      result = await groqChatCompletion(
+        ctx.env,
+        "llama-3.1-8b-instant",
+        chatMessages,
+        toolSchemas,
+        MAX_REPLY_TOKENS,
+      );
     }
 
-    // Preview may call read-only tools explicitly exposed by its restricted schema.
-    // Customer-side mutations remain unavailable in preview mode.
-    const toolCalls: any[] = result?.tool_calls ?? [];
-    if (toolCalls.length === 0) {
-      finalText = String(result?.response ?? "").trim();
+    if (result.toolCalls.length === 0) {
+      finalText = result.content;
       break;
     }
 
-    for (const call of toolCalls) {
-      const name = String(call?.name ?? "");
+    const assistantCalls = result.toolCalls.map((call) => ({
+      id: call.id,
+      type: "function" as const,
+      function: { name: call.name, arguments: call.arguments },
+    }));
+    chatMessages.push({ role: "assistant", content: null, tool_calls: assistantCalls });
+
+    for (const call of result.toolCalls) {
+      const name = call.name;
       if (!name) continue;
       // The admin simulator is read-only: never execute a mutating or
       // customer-specific tool even if a model returns an unexpected call.
       if (ctx.preview && name !== "lookup_surgo_offers") continue;
-      const args = parseToolArgs(call?.arguments);
+      const args = parseToolArgs(call.arguments);
       const output = await executeTool(ctx.env, ctx.workspaceId, name, args, ctx, registry);
       usedTools.push(name);
-      chatMessages.push({ role: "assistant", content: null, tool_calls: [call] });
-      chatMessages.push({ role: "tool", name, content: output });
+      chatMessages.push({ role: "tool", tool_call_id: call.id, content: output });
     }
   }
 
