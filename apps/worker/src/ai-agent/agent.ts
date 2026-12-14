@@ -164,7 +164,16 @@ export async function handleAgentMessage(
   if (context.length === 0) {
     const { text, usedTools } = await generateReply(ctx, message, [], toolSchemas, thread);
     const continuitySafeText = correctRepeatedDistrictQuestion(text, message, thread);
-    if (usedTools.length === 0 || !continuitySafeText) {
+    // With an existing thread, preserve the model's contextual conversational
+    // reasoning when it makes no unsupported commercial/coverage claims.
+    // Previously every tool-free answer was discarded, causing the generic
+    // fallback to erase perfectly valid follow-up reasoning.
+    const contextualReplyIsSafe =
+      input.preview &&
+      thread.length > 0 &&
+      isSafeContextualPreviewReply(continuitySafeText);
+
+    if ((usedTools.length === 0 && !contextualReplyIsSafe) || !continuitySafeText) {
       if (!input.preview && shouldEscalateToHuman(message)) {
         await registry.run("escalate_to_human", { reason: `Customer requested help from a human or expressed frustration: ${message}` }, ctx);
         return { text: NO_INFO_REPLY, usedTools: ["escalate_to_human"], usedContext: [], blocked: false, cached: false };
@@ -334,7 +343,20 @@ export function correctRepeatedDistrictQuestion(
   return "Gracias, ya tengo " + location + " como ubicación. Para revisar la cobertura del servicio en tu domicilio, ¿me compartes la calle, el número y alguna referencia cercana?";
 }
 
-function normalize(message: string): string {
+
+/**
+ * Preview conversations without retrieved facts may still use the model for
+ * dialogue management. Keep natural contextual replies, but reject unsupported
+ * commercial/technical assertions when no catalogue or coverage tool ran.
+ */
+export function isSafeContextualPreviewReply(reply: string): boolean {
+  const text = reply.trim();
+  if (!text || text.length < 12) return false;
+  if (/no tengo (?:suficiente )?informaci[oó]n|no puedo ayudarte|dime qu[eé] dato necesitas|no tengo contexto/i.test(text)) return false;
+  if (/(?:S\\/\\s?\\d|\\b\\d{2,4}\\s?Mbps\\b|\\b\\d{2,4}\\s?megas?\\b|(?:s[ií]|no) hay cobertura|s[ií] llega(?:mos)? a tu zona|instalaci[oó]n gratuita|precio promocional|descuento de \\d)/i.test(text)) return false;
+  return true;
+}
+\nfunction normalize(message: string): string {
   return message.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
