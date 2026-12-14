@@ -47,6 +47,20 @@ describe("correctRepeatedDistrictQuestion", () => {
 });
 
 describe("buildNoContextPreviewReply", () => {
+  it("recognizes Callao as the answer to the previous district question and advances to exact address", () => {
+    const thread = [
+      "[Previous messages]",
+      "Customer: hola si quisiera informacion de fibra para mi casa me llamaron de win y quiero saber sobre las promociones",
+      "Agent: Gracias por comentármelo. Te ayudo a revisar las opciones de internet por fibra para tu hogar. ¿En qué distrito sería la instalación?"
+    ].join("\\n");
+    const reply = buildNoContextPreviewReply("vivo en el callao", thread);
+    expect(reply).toContain("Callao como ubicación");
+    expect(reply).toContain("cobertura de WIN");
+    expect(reply).toContain("calle o avenida");
+    expect(reply).not.toContain("Dime qué dato necesitas revisar");
+    expect(reply).not.toContain("¿En qué distrito");
+  });
+
   it("does not request an address to answer commercial catalogue questions", () => {
     const reply = buildNoContextPreviewReply(
       "Vivo en Carabayllo. Mi presupuesto es S/70 y quiero más de 300 Mbps. ¿Qué planes WIN tienen?"
