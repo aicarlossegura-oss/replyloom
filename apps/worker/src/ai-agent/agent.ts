@@ -59,8 +59,8 @@ function buildNoContextPreviewReply(message: string): string {
   }
   if (asksForOffer && mentionsHomeInternet) {
     return alreadyNamedLocation
-      ? `¡Perfecto! Gracias por tu interés en la promoción que solicitaste. Ya tengo la zona que indicaste; para comprobar cobertura y confirmar qué condiciones aplican, ¿me compartes la dirección exacta de instalación, con número o referencia?`
-      : `¡Perfecto! Gracias por tu interés en internet para tu hogar. Quiero revisar la promoción por la que solicitaste información y confirmar qué alternativa aplica en tu zona. ¿En qué distrito sería la instalación?`;
+      ? `Gracias, ya tengo la ubicación que indicaste. Los planes y precios vigentes deben confirmarse en el catálogo de WIN y la disponibilidad depende de tu domicilio. ¿Me compartes la calle, el número y alguna referencia para revisar cobertura?`
+      : `¡Gracias por tu interés en internet para tu hogar! Voy a revisar las opciones vigentes de WIN. ¿En qué distrito sería la instalación?`;
   }
   if (mentionsHomeInternet) {
     return alreadyNamedLocation
@@ -174,19 +174,21 @@ export async function handleAgentMessage(
   //    the model's own knowledge is not allowed to answer, and we hand off.
   if (context.length === 0) {
     const { text, usedTools } = await generateReply(ctx, message, [], toolSchemas, thread);
-    if (usedTools.length === 0 || !text) {
+    const continuitySafeText = correctRepeatedDistrictQuestion(text, message, thread);
+    if (usedTools.length === 0 || !continuitySafeText) {
       if (!input.preview && shouldEscalateToHuman(message)) {
         await registry.run("escalate_to_human", { reason: `Customer requested help from a human or expressed frustration: ${message}` }, ctx);
         return { text: NO_INFO_REPLY, usedTools: ["escalate_to_human"], usedContext: [], blocked: false, cached: false };
       }
-      return { text: text || (input.preview ? buildNoContextPreviewReply(query) : CLARIFY_REPLY), usedTools, usedContext: [], blocked: false, cached: false };
+      return { text: continuitySafeText || (input.preview ? buildNoContextPreviewReply(query) : CLARIFY_REPLY), usedTools, usedContext: [], blocked: false, cached: false };
     }
-    return { text: redactSensitive(text), usedTools, usedContext: [], blocked: false, cached: false };
+    return { text: redactSensitive(continuitySafeText), usedTools, usedContext: [], blocked: false, cached: false };
   }
 
   // ── 4+5) Grounded generation (context + tools, at most 2 tool turns) ──
   const { text, usedTools } = await generateReply(ctx, message, context, toolSchemas, thread);
-  const safeText = redactSensitive(text || (input.preview
+  const continuitySafeText = correctRepeatedDistrictQuestion(text, message, thread);
+  const safeText = redactSensitive(continuitySafeText || (input.preview
     ? CLARIFY_REPLY
     : "Permíteme derivarte con un asesor del equipo para que pueda ayudarte."));
 
@@ -305,7 +307,36 @@ async function loadConversationThread(
   }
 }
 
-function normalize(message: string): string {
+
+/**
+ * Prevents a model reply from asking for a district that the customer has
+ * already supplied in this conversation. The next useful step is the exact
+ * installation address, not restarting location qualification.
+ */
+export function correctRepeatedDistrictQuestion(
+  reply: string,
+  message: string,
+  thread = "",
+): string {
+  if (!reply) return reply;
+  const asksForDistrict =
+    /\\b(?:en qu[eé]|qu[eé])\\s+distrito\\b|\\b(?:dime|ind[ií]came|comp[aá]rteme)\\s+(?:el\\s+)?distrito\\b/i.test(reply);
+  if (!asksForDistrict) return reply;
+
+  const priorCustomerMessages = [...thread.matchAll(/(?:^|\\n)Customer:\\s*([^\\n]+)/g)]
+    .map((match) => match[1]);
+  const customerText = [...priorCustomerMessages, message].join("\\n");
+  const locationMatch = customerText.match(
+    /\\b(?:soy|vivo|estoy|resido|me encuentro)\\s+(?:de|en)\\s+([^.!?\\n]{2,70})/i,
+  );
+  if (!locationMatch) return reply;
+
+  const location = locationMatch[1].trim().replace(/[,.\\s]+$/, "");
+  if (!location || /^(?:acuerdo|casa|hogar|internet|lima)$/i.test(location)) return reply;
+
+  return `Gracias, ya tengo ${location} como ubicación. Para revisar la cobertura de WIN en tu domicilio, ¿me compartes la calle, el número y alguna referencia cercana?`;
+}
+\nfunction normalize(message: string): string {
   return message.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
