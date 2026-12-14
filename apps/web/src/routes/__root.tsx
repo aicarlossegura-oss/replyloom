@@ -20,8 +20,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Replyloom" },
-      { name: "description", content: "Replyloom: open-source, self-hosted WhatsApp CRM and shared team inbox on Cloudflare." },
+      { title: "SURGO | CRM Comercial" },
+      { name: "description", content: "SURGO: plataforma corporativa de gestión comercial y atención de clientes." },
+      { name: "theme-color", content: "#102B4E" },
     ],
     links: [{ rel: "stylesheet", href: appCss }],
   }),
@@ -61,7 +62,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   const { queryClient } = Route.useRouteContext()
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
