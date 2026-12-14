@@ -84,6 +84,22 @@ describe("buildNoContextPreviewReply", () => {
     expect(reply).not.toContain("no tengo una oferta vigente confirmada");
   });
 
+  it("recognizes an address after asking for the district even when the customer never says the operator", () => {
+    const thread = [
+      "[Previous messages]",
+      "Customer: Hola, buenos días. Me llamaron y me dijeron que tenía ofertas de fibra para mi hogar. Quiero información",
+      "Agent: ¡Buen día! Claro que sí, te ayudo a revisar opciones de internet por fibra para tu hogar. Para orientarte mejor, ¿en qué distrito sería la instalación?"
+    ].join("\\n");
+    const reply = buildNoContextPreviewReply(
+      "en la av. la paz 2678 la perla callao",
+      thread,
+    );
+    expect(reply.toLowerCase()).toContain("av. la paz 2678");
+    expect(reply.toLowerCase()).toContain("la perla callao");
+    expect(reply).toContain("revisar la cobertura de fibra");
+    expect(reply).not.toContain("Quiero ayudarte sin hacerte repetir información");
+  });
+
   it("acknowledges the exact address in a WIN fiber follow-up instead of repeating the catalogue fallback", () => {
     const thread = [
       "[Previous messages]",
