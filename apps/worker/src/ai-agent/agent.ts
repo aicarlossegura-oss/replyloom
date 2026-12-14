@@ -325,7 +325,10 @@ async function generateReply(
       if (!name) continue;
       // The admin simulator is read-only: never execute a mutating or
       // customer-specific tool even if a model returns an unexpected call.
-      if (ctx.preview && name !== "lookup_surgo_offers") continue;
+      if (ctx.preview && name !== "lookup_surgo_offers") {
+        chatMessages.push({ role: "tool", tool_call_id: call.id, content: "Esta herramienta no está disponible en la simulación." });
+        continue;
+      }
       const args = parseToolArgs(call.arguments);
       const output = await executeTool(ctx.env, ctx.workspaceId, name, args, ctx, registry);
       usedTools.push(name);
