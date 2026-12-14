@@ -28,9 +28,11 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
     /(?:distrito|instalaci[oó]n|hogar|casa)/.test(conversation);
   const addressPattern = /(?:av\.?|avenida|calle|jr\.?|jir[oó]n|pasaje|psje\.?)\s+[^,\n]{2,60}\s+\d{1,5}/i;
   const addressMatch = message.match(addressPattern);
-  const campaignBrand = /\bwin\b/i.test(conversation) ? "WIN"
-    : /\bclaro\b/i.test(conversation) ? "Claro"
-    : /\bmifibra\b/i.test(conversation) ? "MiFibra"
+  // Do not classify the assistant's filler "Claro que sí" as the Claro brand.
+  // Brand mentions must be tied to the service/campaign wording.
+  const campaignBrand = /(?:fibra|internet|campaña|servicio|oferta|promoci[oó]n)\s+(?:de\s+|para\s+)?win\b|\bwin\s+(?:fibra|hogar)\b|\bcon\s+win\b/i.test(conversation) ? "WIN"
+    : /(?:fibra|internet|campaña|servicio|oferta|promoci[oó]n)\s+(?:de\s+|para\s+)?claro\b|\bclaro\s+(?:hogar|fibra)\b|\bcon\s+claro\b/i.test(conversation) ? "Claro"
+    : /(?:fibra|internet|campaña|servicio|oferta|promoci[oó]n)\s+(?:de\s+|para\s+)?mifibra\b|\bmifibra\s+(?:hogar|fibra)\b|\bcon\s+mifibra\b/i.test(conversation) ? "MiFibra"
     : "";
 
   // The operator belongs to the CRM campaign, not necessarily to the
@@ -39,8 +41,9 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   if (addressMatch && hasFiberConversation) {
     const address = addressMatch[0].trim();
     const remainder = message.slice(message.indexOf(address) + address.length).replace(/^[,\s]+/, "").trim();
-    const coverageTarget = campaignBrand ? `la cobertura de fibra de ${campaignBrand}` : "la cobertura de fibra";
-    return `Perfecto, gracias. Ya tengo la dirección: ${address}${remainder ? `, ${remainder}` : ""}. Para continuar, voy a validar ${coverageTarget} para esa ubicación. ¿Actualmente tienes otro servicio de internet instalado allí?`;
+    const coverageTarget = campaignBrand ? `la cobertura de ${campaignBrand}` : "la cobertura de fibra";
+    const coverageVerb = campaignBrand ? "validar" : "revisar";
+    return `Perfecto, gracias. Ya tengo la dirección: ${address}${remainder ? `, ${remainder}` : ""}. Para continuar, voy a ${coverageVerb} ${coverageTarget} para esa ubicación. ¿Actualmente tienes otro servicio de internet instalado allí?`;
   }
 
   // Mentioning a promotion is not the same as asking for its price or plans.
@@ -53,7 +56,8 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   const mentionsFiber = /fibra|internet\s+(?:para|en)\s+(?:casa|hogar)|internet\s+de\s+fibra/.test(normalized);
   if (mentionsFiber) {
     const brandText = campaignBrand ? ` de ${campaignBrand}` : "";
-    return `Gracias por comentármelo. Te ayudo a revisar las opciones de internet por fibra${brandText} para tu hogar. ¿En qué distrito sería la instalación?`;
+    const productText = campaignBrand ? `la promoción de internet por fibra de ${campaignBrand}` : "las opciones de internet por fibra";
+    return `Gracias por comentármelo. Te ayudo a revisar ${productText} para tu hogar. ¿En qué distrito sería la instalación?`;
   }
 
   const expressesFiberInterest =
