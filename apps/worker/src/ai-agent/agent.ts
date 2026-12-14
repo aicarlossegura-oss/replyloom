@@ -20,7 +20,7 @@ const NO_INFO_REPLY =
 const CLARIFY_REPLY =
   "¡Hola! Soy Marcela, asesora comercial especializada en soluciones de conectividad y telecomunicaciones. ¿Qué servicio necesitas: internet para casa o telefonía móvil?";
 
-function buildNoContextPreviewReply(message: string): string {
+export function buildNoContextPreviewReply(message: string): string {
   const normalized = message.toLowerCase();
   const asksForCommercialFacts = /precio|cu[aá]nto cuesta|planes?|velocidad|megas|promoci[oó]n|oferta|descuento/.test(normalized);
   if (asksForCommercialFacts) {
@@ -204,6 +204,9 @@ async function generateReply(
     for (const call of toolCalls) {
       const name = String(call?.name ?? "");
       if (!name) continue;
+      // The admin simulator is read-only: never execute a mutating or
+      // customer-specific tool even if a model returns an unexpected call.
+      if (ctx.preview && name !== "lookup_surgo_offers") continue;
       const args = parseToolArgs(call?.arguments);
       const output = await executeTool(ctx.env, ctx.workspaceId, name, args, ctx, registry);
       usedTools.push(name);
