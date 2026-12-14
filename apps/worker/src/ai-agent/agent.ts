@@ -10,10 +10,10 @@ import { customerPhoneFromJid } from "./util";
 
 const registry = buildDefaultRegistry();
 const MAX_TURNS = 2; // generation loop depth, not conversation turns
-const MAX_REPLY_TOKENS = 400;
+const MAX_REPLY_TOKENS = 450;
 const MAX_INPUT_CHARS = 4000;
-const MAX_THREAD_CHARS = 1500;
-const THREAD_MESSAGE_LIMIT = 4;
+const MAX_THREAD_CHARS = 3000;
+const THREAD_MESSAGE_LIMIT = 8;
 
 const NO_INFO_REPLY =
   "No tengo esa información confirmada en este momento. Un asesor del equipo deberá verificarla contigo.";
