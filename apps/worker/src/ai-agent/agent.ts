@@ -24,9 +24,20 @@ export function buildNoContextPreviewReply(message: string): string {
   const normalized = message.toLowerCase();
   const asksForCommercialFacts = /precio|cu[aá]nto cuesta|planes?|velocidad|megas|promoci[oó]n|oferta|descuento/.test(normalized);
   if (asksForCommercialFacts) {
-    return "No puedo confirmar precios ni velocidades vigentes porque no tengo un resultado verificable del catálogo en esta prueba. No necesitas compartir tu dirección para consultar precios; la dirección solo será necesaria después para validar cobertura en tu domicilio.";
+    return "Con gusto te ayudo a revisar los planes. En este momento no tengo una oferta vigente confirmada en el catálogo, así que no voy a inventarte precios ni velocidades. La dirección exacta no es necesaria para consultar precios; solo se solicita después para validar cobertura.";
   }
-  return "Quiero ayudarte sin hacerte repetir información. En este momento no tengo suficiente información verificada para responder con seguridad; puedo continuar cuando tenga el dato correcto.";
+
+  const expressesFiberInterest =
+    /(?:interesad[oa]|me interesa|quiero|busco|necesito).{0,80}(?:fibra|internet)|(?:fibra|internet).{0,80}(?:interesad[oa]|me interesa|quiero|busco|necesito)|fibra[\s-]*óptica/.test(normalized);
+  if (expressesFiberInterest) {
+    return "¡Buen día! Claro que sí, te ayudo a revisar opciones de internet por fibra para tu hogar. Para orientarte mejor, ¿qué te gustaría mejorar principalmente: el precio, la velocidad o la estabilidad de tu conexión?";
+  }
+
+  if (/\\b(hola|buen día|buenos días|buenas tardes|buenas noches)\\b/.test(normalized)) {
+    return "¡Buen día! Soy Marcela, asesora virtual de SURGO. Cuéntame, ¿qué servicio o información te gustaría consultar?";
+  }
+
+  return "¡Claro! Cuéntame un poco qué necesitas y te ayudo a encontrar la información correcta.";
 }
 
 /**
@@ -138,7 +149,10 @@ export async function handleAgentMessage(
         await registry.run("escalate_to_human", { reason: `Customer requested help from a human or expressed frustration: ${message}` }, ctx);
         return { text: NO_INFO_REPLY, usedTools: ["escalate_to_human"], usedContext: [], blocked: false, cached: false };
       }
-      return { text: continuitySafeText || (input.preview ? buildNoContextPreviewReply(query) : CLARIFY_REPLY), usedTools, usedContext: [], blocked: false, cached: false };
+      // With no retrieved knowledge and no successful tool result, never
+      // pass through a model-generated "no data / cannot help" refusal.
+      // Use a safe conversational fallback that can still qualify simple intent.
+      return { text: redactSensitive(buildNoContextPreviewReply(query)), usedTools, usedContext: [], blocked: false, cached: false };
     }
     return { text: redactSensitive(continuitySafeText), usedTools, usedContext: [], blocked: false, cached: false };
   }
