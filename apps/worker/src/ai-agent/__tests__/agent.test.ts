@@ -89,7 +89,7 @@ describe("buildNoContextPreviewReply", () => {
       "[Previous messages]",
       "Customer: Hola, buenos días. Me llamaron y me dijeron que tenía ofertas de fibra para mi hogar. Quiero información",
       "Agent: ¡Buen día! Claro que sí, te ayudo a revisar opciones de internet por fibra para tu hogar. Para orientarte mejor, ¿en qué distrito sería la instalación?"
-    ].join("\\n");
+    ].join("\n");
     const reply = buildNoContextPreviewReply(
       "en la av. la paz 2678 la perla callao",
       thread,
@@ -105,7 +105,7 @@ describe("buildNoContextPreviewReply", () => {
       "[Previous messages]",
       "Customer: hola buen dia si me llamaron para decirme que hay una promocion para internet de fibra con win",
       "Agent: Gracias por comentármelo. Revisamos la promoción de internet por fibra de WIN para tu hogar. ¿En qué distrito sería la instalación?"
-    ].join("\\n");
+    ].join("\n");
     const reply = buildNoContextPreviewReply(
       "ok vivo en av. la paz 2779 la perla callao",
       thread,
