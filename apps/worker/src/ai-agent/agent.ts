@@ -18,7 +18,7 @@ const THREAD_MESSAGE_LIMIT = 4;
 const NO_INFO_REPLY =
   "No tengo esa información confirmada en este momento. Un asesor del equipo deberá verificarla contigo.";
 const CLARIFY_REPLY =
-  "¡Hola! Soy Marcela, asesora comercial especializada en soluciones de conectividad y telecomunicaciones. ¿Qué operador o servicio te interesa consultar?";
+  "¡Hola! Soy Marcela, asesora comercial especializada en soluciones de conectividad y telecomunicaciones. ¿Qué servicio necesitas: internet para casa o telefonía móvil?";
 
 function buildNoContextPreviewReply(message: string): string {
   const normalized = message.toLowerCase();
