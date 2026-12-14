@@ -6,7 +6,7 @@ import { TtlCache } from "../ttl-cache";
 // 1024-dim — the same model the message-search index wa-messages uses), so
 // a single embedding model serves both indexes and multilingual support is
 // retained. The generator is only invoked for grounded, in-scope messages.
-export const ACTIVE_GENERATOR_MODEL = "llama-3.3-70b-versatile";
+export const ACTIVE_GENERATOR_MODEL = "openai/gpt-oss-120b";
 
 /** Map model ids saved by older deployments to currently active Workers AI ids. */
 export function normalizeModelId(model: string): string {
@@ -21,7 +21,7 @@ export function normalizeModelId(model: string): string {
 }
 
 export function normalizeClassifierModelId(model: string): string {
-  return model.startsWith("@cf/meta/llama-3.") ? "llama-3.1-8b-instant" : model;
+  return model.startsWith("@cf/meta/llama-3.") ? "openai/gpt-oss-20b" : model;
 }
 export const defaultConfig = {
   models: {
