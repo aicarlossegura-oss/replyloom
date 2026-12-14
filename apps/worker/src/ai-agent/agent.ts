@@ -22,61 +22,11 @@ const CLARIFY_REPLY =
 
 function buildNoContextPreviewReply(message: string): string {
   const normalized = message.toLowerCase();
-  const intro = "¡Claro! Puedo orientarte.";
-  const asksForOffer = /promoci[oó]n|oferta|descuento|precio|cu[aá]nto cuesta/.test(normalized);
-  const challengesUnverifiedData =
-    /de d[oó]nde|de d[oó]nde sacas|no te he indicado|no te dije|no he indicado|corresponde a una promoci[oó]n|est[aá] vigente|precio vigente|confirmad[oa]/.test(normalized);
-  const mentionsHomeInternet = /fibra|internet|wifi|wi-fi|hogar|megas/.test(normalized);
-  const asksLocalAvailability =
-    /opciones? disponibles|disponibilidad|por mi zona|en mi zona|cerca de|por esta zona|en esta zona/.test(normalized);
-  const hasLocationReference =
-    /\b(en|cerca de|por)\s+(?:los\s+)?[a-záéíóúñ]+(?:\s+[a-záéíóúñ]+){0,3}/i.test(message) ||
-    /avenida|av\.|jir[oó]n|calle|urbanizaci[oó]n|asentamiento/.test(normalized);
-  const hasExactStreetAddress =
-    /\b(?:avenida|av\.?|jir[oó]n|calle|pasaje|psje\.?|prolongaci[oó]n)\s+[a-záéíóúñ0-9 .'-]{2,60}\s+(?:n(?:ú|u)mero\s*)?\d{1,5}\b/i.test(message) ||
-    /\b(?:n(?:ú|u)mero\s*)\d{1,5}\b/i.test(message) && /avenida|av\.|jir[oó]n|calle|pasaje/i.test(message);
-  const alreadyProvidedDni =
-    /\b(?:dni|documento|identidad)\b.{0,20}\b\d{8}\b|\b\d{8}\b.{0,20}\b(?:dni|documento)\b/i.test(message);
-
-  // A customer asking which services are available around a named area has
-  // already supplied a location cue. Continue qualification with the exact
-  // installation address instead of restarting the operator/service question.
-  if (asksLocalAvailability && hasLocationReference) {
-    return `${intro} Para revisar qué alternativas tienen cobertura en esa zona, ¿me compartes la dirección exacta de instalación, incluyendo número o referencia?`;
+  const asksForCommercialFacts = /precio|cu[aá]nto cuesta|planes?|velocidad|megas|promoci[oó]n|oferta|descuento/.test(normalized);
+  if (asksForCommercialFacts) {
+    return "No puedo confirmar precios ni velocidades vigentes porque no tengo un resultado verificable del catálogo en esta prueba. No necesitas compartir tu dirección para consultar precios; la dirección solo será necesaria después para validar cobertura en tu domicilio.";
   }
-
-  // A complete address advances qualification; DNI is requested only
-  // after the customer has chosen an offer and agreed to continue.
-  if (mentionsHomeInternet && hasExactStreetAddress) {
-    return `${intro} Gracias, ya tengo la dirección de referencia. Para comparar opciones equivalentes, ¿buscas solo internet o también televisión o telefonía?`;
-  }
-
-  const alreadyNamedLocation =
-    /\ben\s+(?:los\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?/.test(message);
-
-  if (challengesUnverifiedData) {
-    return "Tienes razón: no me has indicado ese importe ni esa velocidad, así que no debo asumirlos. Tampoco tengo una promoción confirmada en este momento; el equipo debe verificar la tarifa vigente antes de ofrecértela. ¿En qué distrito necesitas el servicio?";
-  }
-  if (asksForOffer && mentionsHomeInternet) {
-    return alreadyNamedLocation
-      ? `Gracias, ya tengo la ubicación que indicaste. Los planes y precios vigentes deben confirmarse en el catálogo de WIN y la disponibilidad depende de tu domicilio. ¿Me compartes la calle, el número y alguna referencia para revisar cobertura?`
-      : `¡Gracias por tu interés en internet para tu hogar! Voy a revisar las opciones vigentes de WIN. ¿En qué distrito sería la instalación?`;
-  }
-  if (mentionsHomeInternet) {
-    return alreadyNamedLocation
-      ? `Gracias, ya tengo el distrito. Para comprobar cobertura y confirmar las condiciones de la promoción solicitada, ¿me compartes la dirección exacta de instalación, con número o referencia?`
-      : `¡Perfecto! Te ayudo con la solicitud de internet para tu hogar. Para avanzar con la promoción que consultaste y comprobar cobertura, ¿en qué distrito sería la instalación?`;
-  }
-  if (asksForOffer) {
-    return `${intro} Con gusto reviso las alternativas vigentes. ¿Estás buscando internet para casa o una línea móvil?`;
-  }
-  if (/cobertura|direcci[oó]n|distrito/.test(normalized)) {
-    return `${intro} Para orientar la evaluación de cobertura, dime el distrito y la dirección de instalación. La disponibilidad exacta deberá validarse con el operador.`;
-  }
-  if (/contrat|quiero adquirir|me interesa/.test(normalized)) {
-    return `${intro} Claro, te acompaño con el proceso. ¿Qué servicio necesitas contratar: internet para casa o telefonía móvil?`;
-  }
-  return CLARIFY_REPLY;
+  return "Quiero ayudarte sin hacerte repetir información. En este momento no tengo suficiente información verificada para responder con seguridad; puedo continuar cuando tenga el dato correcto.";
 }
 
 /**
@@ -245,6 +195,7 @@ async function generateReply(
 
     // Preview may call read-only tools explicitly exposed by its restricted schema.
     // Customer-side mutations remain unavailable in preview mode.
+    const toolCalls: any[] = result?.tool_calls ?? [];
     if (toolCalls.length === 0) {
       finalText = String(result?.response ?? "").trim();
       break;
