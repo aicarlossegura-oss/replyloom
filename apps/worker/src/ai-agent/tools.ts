@@ -386,8 +386,7 @@ const lookupSurgoOffersTool: ToolDefinition = {
     const crm = ctx.env.SURGO_CRM_DB;
     if (
       ctx.config.businessName.trim().toLowerCase() !== "surgo" ||
-      !crm ||
-      ctx.env.SURGO_CRM_SYNC_ENABLED !== "true"
+      !crm
     ) {
       return "SURGO structured offer catalogue is not enabled.";
     }
