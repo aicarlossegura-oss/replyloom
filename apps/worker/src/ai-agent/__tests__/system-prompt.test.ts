@@ -56,10 +56,17 @@ describe("buildSystemPrompt", () => {
     expect(prompt).toContain("Do not call a promotion");
   });
 
-  it("includes custom system prompt when provided", () => {
+  it("includes custom system prompt for non-SURGO workspaces", () => {
     const config = { ...baseConfig, systemPrompt: "Always respond in Spanish." };
     const prompt = buildSystemPrompt(config, [], false);
     expect(prompt).toContain("Always respond in Spanish.");
+  });
+
+  it("ignores stale CRM prompt text for SURGO and uses the canonical GitHub prompt", () => {
+    const config = { ...baseConfig, businessName: "SURGO", systemPrompt: "Ask for the district again on every message." };
+    const prompt = buildSystemPrompt(config, [], false);
+    expect(prompt).toContain("Never repeat a question already answered");
+    expect(prompt).not.toContain("Ask for the district again on every message.");
   });
 });
 
