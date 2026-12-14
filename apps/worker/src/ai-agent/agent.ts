@@ -301,7 +301,7 @@ async function generateReply(
       // the caller's existing safe fallback/handoff path remains in control.
       result = await groqChatCompletion(
         ctx.env,
-        "llama-3.1-8b-instant",
+        "openai/gpt-oss-20b",
         chatMessages,
         toolSchemas,
         MAX_REPLY_TOKENS,
