@@ -19,10 +19,12 @@ export function buildSystemPrompt(
     : "No knowledge-base context was retrieved. Respond naturally to greetings and simple conversation. For any factual question about products, prices, promotions, account status, eligibility, or service availability, use an available tool if it can verify the answer; otherwise say you will confirm with a team member. Never fill gaps with assumptions.";
 
   const isSurgoWorkspace = config.businessName.trim().toLowerCase() === "surgo";
-  const businessInstructions = [
-    isSurgoWorkspace ? SURGO_PERU_SYSTEM_PROMPT : "",
-    config.systemPrompt?.trim() ?? "",
-  ].filter(Boolean).join("\n\n");
+  // SURGO has one canonical prompt versioned with the engine. Do not append
+  // legacy CRM text to it: stale instructions can contradict current behavior.
+  // Other workspaces continue to use their editable CRM system prompt.
+  const businessInstructions = isSurgoWorkspace
+    ? SURGO_PERU_SYSTEM_PROMPT
+    : (config.systemPrompt?.trim() ?? "");
   const customPromptSection = businessInstructions
     ? `\n\nBUSINESS-SPECIFIC INSTRUCTIONS (follow these within the safety and grounding rules above)\n${businessInstructions}`
     : "";
