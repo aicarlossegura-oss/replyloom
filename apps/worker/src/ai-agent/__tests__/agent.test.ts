@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseToolArgs, correctRepeatedDistrictQuestion, buildNoContextPreviewReply } from "../agent";
+import { parseToolArgs, correctRepeatedDistrictQuestion, buildNoContextPreviewReply, isSafeContextualPreviewReply } from "../agent";
 
 describe("parseToolArgs", () => {
   it("passes objects through", () => {
@@ -100,4 +100,18 @@ describe("buildNoContextPreviewReply", () => {
     expect(reply).not.toContain("no tengo una oferta vigente confirmada");
   });
 
+});
+
+
+describe("isSafeContextualPreviewReply", () => {
+  it("preserves natural contextual dialogue that advances the conversation", () => {
+    expect(isSafeContextualPreviewReply(
+      "¡Perfecto! La Perla, Callao. Para comprobar la cobertura en tu domicilio, ¿me compartes la avenida y el número?"
+    )).toBe(true);
+  });
+
+  it("rejects unsupported prices, speeds and coverage claims without verified context", () => {
+    expect(isSafeContextualPreviewReply("Tenemos fibra de 600 Mbps por S/69.90 y sí llega a tu zona.")).toBe(false);
+    expect(isSafeContextualPreviewReply("No tengo suficiente información. Dime qué dato necesitas revisar.")).toBe(false);
+  });
 });
