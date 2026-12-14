@@ -45,10 +45,10 @@ function buildNoContextPreviewReply(message: string): string {
     return `${intro} Para revisar qué alternativas tienen cobertura en esa zona, ¿me compartes la dirección exacta de instalación, incluyendo número o referencia?`;
   }
 
-  // With a complete street address, ask consent for the operator's
-  // identity/eligibility check instead of asking for the district again.
-  if (mentionsHomeInternet && hasExactStreetAddress && !alreadyProvidedDni) {
-    return `${intro} Ya tengo tu dirección y tu objetivo de encontrar una alternativa de fibra que se ajuste a tu presupuesto. Para continuar con la evaluación de titularidad y elegibilidad que puede requerir el operador, ¿me autorizas a solicitarte tu número de DNI? Lo utilizaremos únicamente para esa validación.`;
+  // A complete address advances qualification; DNI is requested only
+  // after the customer has chosen an offer and agreed to continue.
+  if (mentionsHomeInternet && hasExactStreetAddress) {
+    return `${intro} Gracias, ya tengo la dirección de referencia. Para comparar opciones equivalentes, ¿buscas solo internet o también televisión o telefonía?`;
   }
 
   const alreadyNamedLocation =
