@@ -13,7 +13,8 @@ export function normalizeModelId(model: string): string {
   if (
     model === "@cf/meta/infire-llama-3.1-8b-instruct" ||
     model === "@cf/meta/llama-3.1-8b-instruct" ||
-    model === "@cf/google/gemma-4-26b-a4b-it"
+    model === "@cf/google/gemma-4-26b-a4b-it" ||
+    model === "@cf/meta/llama-3.2-3b-instruct"
   ) {
     return ACTIVE_GENERATOR_MODEL;
   }
