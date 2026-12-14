@@ -33,6 +33,7 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   const campaignBrand = /(?:fibra|internet|campaña|servicio|oferta|promoci[oó]n)\s+(?:de\s+|para\s+)?win\b|\bwin\s+(?:fibra|hogar)\b|\bcon\s+win\b/i.test(conversation) ? "WIN"
     : /(?:fibra|internet|campaña|servicio|oferta|promoci[oó]n)\s+(?:de\s+|para\s+)?claro\b|\bclaro\s+(?:hogar|fibra)\b|\bcon\s+claro\b/i.test(conversation) ? "Claro"
     : /(?:fibra|internet|campaña|servicio|oferta|promoci[oó]n)\s+(?:de\s+|para\s+)?mifibra\b|\bmifibra\s+(?:hogar|fibra)\b|\bcon\s+mifibra\b/i.test(conversation) ? "MiFibra"
+    : /\\bme llamaron de win\\b|\\bllamaron de win\\b/i.test(conversation) ? "WIN"
     : "";
 
   // The operator belongs to the CRM campaign, not necessarily to the
@@ -59,7 +60,7 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
     /\b(?:en qu[eé]|qu[eé])\s+distrito\b|\bdistrito\s+(?:ser[ií]a|de)\b/i.test(previousAgentAskedDistrict) &&
     locationAnswer
   ) {
-    const location = locationAnswer[1].trim().replace(/[,.]+$/, "");
+    const location = locationAnswer[1].trim().replace(/[,.]+$/, "").replace(/^el\\s+/i, "").replace(/\\bcallao\\b/i, "Callao");
     const coverageTarget = campaignBrand ? `la cobertura de ${campaignBrand}` : "la cobertura del servicio";
     return `Gracias, tomo ${location} como ubicación. Para revisar ${coverageTarget} en tu domicilio, ¿me indicas la calle o avenida, el número y alguna referencia cercana?`;
   }
