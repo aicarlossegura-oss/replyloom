@@ -78,7 +78,8 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
       : mentionsPoorService
         ? "el servicio actual está funcionando muy mal"
         : "el servicio actual les está resultando caro";
-    return "Entiendo. Entonces, " + issue + ". Vamos a revisar una alternativa de MiFibra sin dar por hecho todavía el precio ni la cobertura. ¿Qué empresa les brinda actualmente el internet?";
+    const alternative = campaignBrand ? "una alternativa de " + campaignBrand : "una alternativa de fibra";
+    return "Entiendo. Entonces, " + issue + ". Vamos a revisar " + alternative + " sin dar por hecho todavía el precio ni la cobertura. ¿Qué empresa les brinda actualmente el internet?";
   }
 
   // Mentioning a promotion is not the same as asking for its price or plans.
