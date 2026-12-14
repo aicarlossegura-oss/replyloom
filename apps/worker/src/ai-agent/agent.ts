@@ -320,23 +320,24 @@ export function correctRepeatedDistrictQuestion(
 ): string {
   if (!reply) return reply;
   const asksForDistrict =
-    /\\b(?:en qu[eé]|qu[eé])\\s+distrito\\b|\\b(?:dime|ind[ií]came|comp[aá]rteme)\\s+(?:el\\s+)?distrito\\b/i.test(reply);
+    /\b(?:en qu[eé]|qu[eé])\s+distrito\b|\b(?:dime|ind[ií]came|comp[aá]rteme)\s+(?:el\s+)?distrito\b/i.test(reply);
   if (!asksForDistrict) return reply;
 
-  const priorCustomerMessages = [...thread.matchAll(/(?:^|\\n)Customer:\\s*([^\\n]+)/g)]
+  const priorCustomerMessages = [...thread.matchAll(/(?:^|\n)Customer:\s*([^\n]+)/g)]
     .map((match) => match[1]);
-  const customerText = [...priorCustomerMessages, message].join("\\n");
+  const customerText = [...priorCustomerMessages, message].join("\n");
   const locationMatch = customerText.match(
-    /\\b(?:soy|vivo|estoy|resido|me encuentro)\\s+(?:de|en)\\s+([^.!?\\n]{2,70})/i,
+    /\b(?:soy|vivo|estoy|resido|me encuentro)\s+(?:de|en)\s+([^.!?\n]{2,70})/i,
   );
   if (!locationMatch) return reply;
 
-  const location = locationMatch[1].trim().replace(/[,.\\s]+$/, "");
+  const location = locationMatch[1].trim().replace(/[,\.\s]+$/, "");
   if (!location || /^(?:acuerdo|casa|hogar|internet|lima)$/i.test(location)) return reply;
 
-  return `Gracias, ya tengo ${location} como ubicación. Para revisar la cobertura de WIN en tu domicilio, ¿me compartes la calle, el número y alguna referencia cercana?`;
+  return "Gracias, ya tengo " + location + " como ubicación. Para revisar la cobertura de WIN en tu domicilio, ¿me compartes la calle, el número y alguna referencia cercana?";
 }
-\nfunction normalize(message: string): string {
+
+function normalize(message: string): string {
   return message.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
