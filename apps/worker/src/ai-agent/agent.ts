@@ -28,9 +28,9 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
     /(?:distrito|instalaci[oó]n|hogar|casa)/.test(conversation);
   const addressPattern = /(?:av\.?|avenida|calle|jr\.?|jir[oó]n|pasaje|psje\.?)\s+[^,\n]{2,60}\s+\d{1,5}/i;
   const addressMatch = message.match(addressPattern);
-  const campaignBrand = /\\bwin\\b/i.test(conversation) ? "WIN"
-    : /\\bclaro\\b/i.test(conversation) ? "Claro"
-    : /\\bmifibra\\b/i.test(conversation) ? "MiFibra"
+  const campaignBrand = /\bwin\b/i.test(conversation) ? "WIN"
+    : /\bclaro\b/i.test(conversation) ? "Claro"
+    : /\bmifibra\b/i.test(conversation) ? "MiFibra"
     : "";
 
   // The operator belongs to the CRM campaign, not necessarily to the
