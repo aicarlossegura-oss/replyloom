@@ -32,7 +32,7 @@ describe("correctRepeatedDistrictQuestion", () => {
   });
 
   it("uses a district already supplied earlier in the conversation", () => {
-    const thread = "[Previous messages]\\nCustomer: Vivo en Comas, Lima.\\nAgent: ¿Qué planes buscas?";
+    const thread = "[Previous messages]\nCustomer: Vivo en Comas, Lima.\nAgent: ¿Qué planes buscas?";
     expect(correctRepeatedDistrictQuestion(
       "¿En qué distrito sería la instalación?",
       "Quiero conocer los precios.",
