@@ -5,10 +5,10 @@ import { groqChatCompletion } from "./groq";
 // Refusals are brief and redirect to the business's supported customer topics.
 const CANNED: Record<Exclude<IntentLabel, "SUPPORT">, (biz: string) => string> = {
   CODING: () =>
-    "I can help with questions about this business, but not with writing or debugging code.",
+    "Puedo ayudarte con consultas sobre nuestros servicios, pero no con programación ni depuración de código.",
   SENSITIVE: () =>
-    "I can't share internal or private information. I can still help with your own request.",
-  OFF_TOPIC: (biz) => `I can help with questions related to ${biz}. What would you like to know?`,
+    "No puedo compartir información interna o privada. Sí puedo ayudarte con tu consulta sobre nuestros servicios.",
+  OFF_TOPIC: (biz) => `Puedo ayudarte con consultas relacionadas con ${biz}. ¿Qué servicio te interesa?`,
 };
 
 function toResult(label: IntentLabel, businessName: string): GuardrailResult {
