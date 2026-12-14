@@ -13,12 +13,15 @@ export function normalizeModelId(model: string): string {
   if (
     model === "@cf/meta/infire-llama-3.1-8b-instruct" ||
     model === "@cf/meta/llama-3.1-8b-instruct" ||
-    model === "@cf/google/gemma-4-26b-a4b-it" ||
-    model === "@cf/meta/llama-3.2-3b-instruct"
+    model === "@cf/google/gemma-4-26b-a4b-it"
   ) {
     return ACTIVE_GENERATOR_MODEL;
   }
   return model;
+}
+
+export function normalizeClassifierModelId(model: string): string {
+  return model.startsWith("@cf/meta/llama-3.") ? "llama-3.1-8b-instant" : model;
 }
 export const defaultConfig = {
   models: {
@@ -73,7 +76,7 @@ async function loadAgentConfigUncached(env: AgentEnv, workspaceId: string): Prom
       return {
         ...parsed,
         models: {
-          classifier: normalizeModelId(parsed.models.classifier),
+          classifier: normalizeClassifierModelId(parsed.models.classifier),
           generator: normalizeModelId(parsed.models.generator),
           embedding: normalizeModelId(parsed.models.embedding),
         },
@@ -123,7 +126,7 @@ async function buildAgentConfig(env: AgentEnv, workspaceId: string): Promise<Age
       systemPrompt: row?.systemPrompt ?? "",
       replyInGroups: row?.replyInGroups ?? defaultConfig.replyInGroups,
       models: {
-        classifier: normalizeModelId(row?.classifierModel ?? defaultConfig.models.classifier),
+        classifier: normalizeClassifierModelId(row?.classifierModel ?? defaultConfig.models.classifier),
         generator: normalizeModelId(row?.generatorModel ?? defaultConfig.models.generator),
         embedding: normalizeModelId(row?.embeddingModel ?? defaultConfig.models.embedding),
       },
