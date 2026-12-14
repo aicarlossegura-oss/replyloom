@@ -20,17 +20,37 @@ const NO_INFO_REPLY =
 const CLARIFY_REPLY =
   "¡Hola! Soy Marcela, asesora comercial especializada en soluciones de conectividad y telecomunicaciones. ¿Qué servicio necesitas: internet para casa o telefonía móvil?";
 
-export function buildNoContextPreviewReply(message: string): string {
+export function buildNoContextPreviewReply(message: string, thread = ""): string {
   const normalized = message.toLowerCase();
-  const asksForCommercialFacts = /precio|cu[aá]nto cuesta|planes?|velocidad|megas|promoci[oó]n|oferta|descuento/.test(normalized);
+  const conversation = `${thread}\nCustomer: ${message}`.toLowerCase();
+  const isWinFiberLead = /\bwin\b/.test(conversation) && /fibra|internet/.test(conversation);
+  const addressPattern = /(?:av\.?|avenida|calle|jr\.?|jir[oó]n|pasaje|psje\.?)\s+[^,\n]{2,60}\s+\d{1,5}/i;
+  const addressMatch = message.match(addressPattern);
+
+  // A volunteered installation address is a follow-up answer, never a new
+  // request for catalogue information. Acknowledge it and advance the funnel.
+  if (addressMatch && isWinFiberLead) {
+    const address = addressMatch[0].trim();
+    const remainder = message.slice(message.indexOf(address) + address.length).replace(/^[,\s]+/, "").trim();
+    return `Gracias, ya tengo la dirección: ${address}${remainder ? `, ${remainder}` : ""}. El siguiente paso es validar la cobertura de WIN en ese domicilio. ¿Actualmente tienes otro servicio de internet instalado allí?`;
+  }
+
+  // Mentioning a promotion is not the same as asking for its price or plans.
+  const asksForCommercialFacts =
+    /(?:cu[aá]nto\s+cuesta|qu[eé]\s+precio|precio\s+de|qu[eé]\s+planes?|planes?\s+(?:hay|tienen|ofrecen)|(?:qu[eé]|cu[aá]l)\s+(?:es\s+)?(?:la\s+)?velocidad|cu[aá]ntos?\s+megas)/.test(normalized);
   if (asksForCommercialFacts) {
-    return "Con gusto te ayudo a revisar los planes. En este momento no tengo una oferta vigente confirmada en el catálogo, así que no voy a inventarte precios ni velocidades. La dirección exacta no es necesaria para consultar precios; solo se solicita después para validar cobertura.";
+    return "Puedo ayudarte a revisar los planes de WIN. No tengo una oferta vigente confirmada en el catálogo en este momento, así que no voy a inventarte precios ni velocidades. La dirección exacta no es necesaria para consultar precios; se utiliza para validar cobertura cuando avancemos con esa revisión.";
+  }
+
+  const mentionsFiber = /fibra|internet\s+(?:para|en)\s+(?:casa|hogar)|internet\s+de\s+fibra/.test(normalized);
+  if (isWinFiberLead && mentionsFiber) {
+    return "Gracias por comentármelo. Revisamos la promoción de internet por fibra de WIN para tu hogar. ¿En qué distrito sería la instalación?";
   }
 
   const expressesFiberInterest =
     /(?:interesad[oa]|me interesa|quiero|busco|necesito).{0,80}(?:fibra|internet)|(?:fibra|internet).{0,80}(?:interesad[oa]|me interesa|quiero|busco|necesito)|fibra[\s-]*óptica/.test(normalized);
   if (expressesFiberInterest) {
-    return "¡Buen día! Claro que sí, te ayudo a revisar opciones de internet por fibra para tu hogar. Para orientarte mejor, ¿qué te gustaría mejorar principalmente: el precio, la velocidad o la estabilidad de tu conexión?";
+    return "¡Buen día! Claro que sí, te ayudo a revisar opciones de internet por fibra para tu hogar. Para orientarte mejor, ¿en qué distrito sería la instalación?";
   }
 
   if (/\b(hola|buen día|buenos días|buenas tardes|buenas noches)\b/.test(normalized)) {
@@ -152,7 +172,7 @@ export async function handleAgentMessage(
       // With no retrieved knowledge and no successful tool result, never
       // pass through a model-generated "no data / cannot help" refusal.
       // Use a safe conversational fallback that can still qualify simple intent.
-      return { text: redactSensitive(buildNoContextPreviewReply(query)), usedTools, usedContext: [], blocked: false, cached: false };
+      return { text: redactSensitive(buildNoContextPreviewReply(message, thread)), usedTools, usedContext: [], blocked: false, cached: false };
     }
     return { text: redactSensitive(continuitySafeText), usedTools, usedContext: [], blocked: false, cached: false };
   }
