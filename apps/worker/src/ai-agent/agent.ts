@@ -169,7 +169,6 @@ export async function handleAgentMessage(
     // Previously every tool-free answer was discarded, causing the generic
     // fallback to erase perfectly valid follow-up reasoning.
     const contextualReplyIsSafe =
-      input.preview &&
       thread.length > 0 &&
       isSafeContextualPreviewReply(continuitySafeText);
 
