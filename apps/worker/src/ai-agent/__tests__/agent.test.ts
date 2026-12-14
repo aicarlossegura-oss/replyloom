@@ -56,6 +56,20 @@ describe("buildNoContextPreviewReply", () => {
     expect(reply).not.toContain("¿me compartes la dirección");
   });
 
+  it("welcomes a customer who expresses interest in fiber even without retrieved context", () => {
+    const reply = buildNoContextPreviewReply("Hola, buen día, estoy interesado en fibra.");
+    expect(reply).toContain("opciones de internet por fibra");
+    expect(reply).toContain("precio, la velocidad o la estabilidad");
+    expect(reply).not.toContain("no tengo suficiente información");
+    expect(reply).not.toContain("no puedo atenderte");
+  });
+
+  it("answers a greeting naturally instead of claiming it has no customer data", () => {
+    const reply = buildNoContextPreviewReply("Hola, buen día");
+    expect(reply).toContain("Soy Marcela");
+    expect(reply).not.toContain("no tengo suficiente información");
+  });
+
   it("does not restart the service qualification flow", () => {
     const reply = buildNoContextPreviewReply("Ya te dije que quiero internet para casa");
     expect(reply).toContain("sin hacerte repetir información");
