@@ -27,12 +27,12 @@ describe("SURGO Peru commercial knowledge", () => {
     const base = { workspaceId: "ws", enabled: true, scopeDescription: "telecom sales", replyInGroups: false, models: { classifier: "c", generator: "g", embedding: "e" }, maxContextChunks: 4, similarityThreshold: 0.72, cacheTtlSeconds: 0 };
     const surgo = buildSystemPrompt({ ...base, businessName: "SURGO" }, [], false);
     const other = buildSystemPrompt({ ...base, businessName: "Other business" }, [], false);
-    expect(surgo).toContain("SURGO's commercial WhatsApp assistant");
-    expect(other).not.toContain("SURGO's commercial WhatsApp assistant");
+    expect(surgo).toContain("You are Marcela, SURGO's commercial WhatsApp sales advisor");
+    expect(other).not.toContain("You are Marcela, SURGO's commercial WhatsApp sales advisor");
   });
 
   it("instructs the agent not to mix campaigns or invent prices", () => {
-    expect(SURGO_PERU_SYSTEM_PROMPT).toContain("Never transfer a price");
+    expect(SURGO_PERU_SYSTEM_PROMPT).toContain("or transfer a price");
     expect(SURGO_PERU_SYSTEM_PROMPT).toContain("do not quote or infer it");
     expect(SURGO_PERU_SYSTEM_PROMPT).toContain("Respect opt-out immediately");
   });
