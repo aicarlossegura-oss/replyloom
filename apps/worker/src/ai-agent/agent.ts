@@ -28,6 +28,10 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
     /(?:distrito|instalaci[oó]n|hogar|casa)/.test(conversation);
   const addressPattern = /(?:av\.?|avenida|calle|jr\.?|jir[oó]n|pasaje|psje\.?)\s+[^,\n]{2,60}\s+\d{1,5}/i;
   const addressMatch = message.match(addressPattern);
+  const campaignBrand = /\\bwin\\b/i.test(conversation) ? "WIN"
+    : /\\bclaro\\b/i.test(conversation) ? "Claro"
+    : /\\bmifibra\\b/i.test(conversation) ? "MiFibra"
+    : "";
 
   // The operator belongs to the CRM campaign, not necessarily to the
   // customer's wording. Recognize an address as the answer to our prior
@@ -35,7 +39,8 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   if (addressMatch && hasFiberConversation) {
     const address = addressMatch[0].trim();
     const remainder = message.slice(message.indexOf(address) + address.length).replace(/^[,\s]+/, "").trim();
-    return `Perfecto, gracias. Ya tengo la dirección: ${address}${remainder ? `, ${remainder}` : ""}. Para continuar, voy a revisar la cobertura de fibra disponible para esa ubicación. ¿Actualmente tienes otro servicio de internet instalado allí?`;
+    const coverageTarget = campaignBrand ? `la cobertura de fibra de ${campaignBrand}` : "la cobertura de fibra";
+    return `Perfecto, gracias. Ya tengo la dirección: ${address}${remainder ? `, ${remainder}` : ""}. Para continuar, voy a validar ${coverageTarget} para esa ubicación. ¿Actualmente tienes otro servicio de internet instalado allí?`;
   }
 
   // Mentioning a promotion is not the same as asking for its price or plans.
@@ -46,8 +51,9 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   }
 
   const mentionsFiber = /fibra|internet\s+(?:para|en)\s+(?:casa|hogar)|internet\s+de\s+fibra/.test(normalized);
-  if (isWinFiberLead && mentionsFiber) {
-    return "Gracias por comentármelo. Revisamos la promoción de internet por fibra de WIN para tu hogar. ¿En qué distrito sería la instalación?";
+  if (mentionsFiber) {
+    const brandText = campaignBrand ? ` de ${campaignBrand}` : "";
+    return `Gracias por comentármelo. Te ayudo a revisar las opciones de internet por fibra${brandText} para tu hogar. ¿En qué distrito sería la instalación?`;
   }
 
   const expressesFiberInterest =
