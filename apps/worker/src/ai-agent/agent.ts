@@ -162,12 +162,20 @@ export async function handleAgentMessage(
     config.businessName.trim().toLowerCase() === "surgo" &&
     !!env.SURGO_CRM_DB &&
     env.SURGO_CRM_SYNC_ENABLED === "true";
-  const toolSchemas: ToolSchema[] = input.preview ? [] : [
-    ...registry.toToolSchemas().filter(
-      (tool) => !["lookup_surgo_offers", "record_surgo_sales_handoff"].includes(tool.name) || canCreateSurgoHandoff,
-    ),
-    ...workspaceTools.map(workspaceToolToSchema),
-  ];
+  const isSurgoWorkspace = config.businessName.trim().toLowerCase() === "surgo";
+  const canLookupSurgoOffers = isSurgoWorkspace && !!env.SURGO_CRM_DB;
+  const toolSchemas: ToolSchema[] = input.preview
+    // Preview is side-effect-free, but it must still be able to read the
+    // current offer catalogue; otherwise it tests canned replies, not Marcela.
+    ? registry.toToolSchemas().filter((tool) => tool.name === "lookup_surgo_offers" && canLookupSurgoOffers)
+    : [
+        ...registry.toToolSchemas().filter(
+          (tool) => tool.name !== "lookup_surgo_offers" || canLookupSurgoOffers
+        ).filter(
+          (tool) => tool.name !== "record_surgo_sales_handoff" || canCreateSurgoHandoff
+        ),
+        ...workspaceTools.map(workspaceToolToSchema),
+      ];
 
   // ── No grounding: the tool-only branch. A reply survives only if the
   //    model actually used a tool (order lookup, profile, ...) — otherwise
@@ -235,7 +243,8 @@ async function generateReply(
       result = await ctx.env.AI.run(FALLBACK_GENERATOR, body, runOptions);
     }
 
-    const toolCalls: any[] = ctx.preview ? [] : (result?.tool_calls ?? []);
+    // Preview may call read-only tools explicitly exposed by its restricted schema.
+    // Customer-side mutations remain unavailable in preview mode.
     if (toolCalls.length === 0) {
       finalText = String(result?.response ?? "").trim();
       break;
