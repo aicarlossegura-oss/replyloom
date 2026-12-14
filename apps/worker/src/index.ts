@@ -521,7 +521,7 @@ async function route(request: Request, env: Env): Promise<Response> {
       if (!parsed.success) {
         return Response.json({ ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" }, { status: 400 });
       }
-      const { workspaceId, message, conversationId, waSessionId, remoteJid, phone, isGroup, preview } = parsed.data;
+      const { workspaceId, message, conversationId, waSessionId, remoteJid, phone, isGroup, preview, previewThread } = parsed.data;
       const scopeError = assertCallerWorkspace(caller, workspaceId);
       if (scopeError) return scopeError;
       if (preview && (caller.kind !== "internal" || conversationId || waSessionId || remoteJid || phone || isGroup)) {
@@ -541,7 +541,7 @@ async function route(request: Request, env: Env): Promise<Response> {
           return Response.json({ ok: false, error: "surgo_contact_not_eligible" }, { status: 403 });
         }
       }
-      const reply = await handleAgentMessage(env, config, { message, conversationId, waSessionId, remoteJid, customerPhone: phone, isGroup, preview });
+      const reply = await handleAgentMessage(env, config, { message, conversationId, waSessionId, remoteJid, customerPhone: phone, isGroup, preview, previewThread });
       return Response.json({ ok: true, ...reply });
     } catch (err: any) {
       captureError(err, { module: "agent-reply" });
