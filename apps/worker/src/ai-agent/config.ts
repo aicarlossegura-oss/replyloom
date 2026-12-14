@@ -6,23 +6,28 @@ import { TtlCache } from "../ttl-cache";
 // 1024-dim — the same model the message-search index wa-messages uses), so
 // a single embedding model serves both indexes and multilingual support is
 // retained. The generator is only invoked for grounded, in-scope messages.
-export const ACTIVE_GENERATOR_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+export const ACTIVE_GENERATOR_MODEL = "llama-3.3-70b-versatile";
 
 /** Map model ids saved by older deployments to currently active Workers AI ids. */
 export function normalizeModelId(model: string): string {
   if (
     model === "@cf/meta/infire-llama-3.1-8b-instruct" ||
-    model === "@cf/meta/llama-3.1-8b-instruct"
+    model === "@cf/meta/llama-3.1-8b-instruct" ||
+    model === "@cf/google/gemma-4-26b-a4b-it"
   ) {
     return ACTIVE_GENERATOR_MODEL;
   }
   return model;
 }
+
+export function normalizeClassifierModelId(model: string): string {
+  return model.startsWith("@cf/meta/llama-3.") ? "llama-3.1-8b-instant" : model;
+}
 export const defaultConfig = {
   models: {
     // Small, fast, current model for the per-message intent gate. Cheap
     // enough to run on every message; overridable per workspace.
-    classifier: "@cf/meta/llama-3.2-3b-instruct",
+    classifier: "llama-3.1-8b-instant",
     // Main reply model — active fast 8B model with function-calling support.
     generator: ACTIVE_GENERATOR_MODEL,
     embedding: "@cf/baai/bge-m3",
@@ -71,7 +76,7 @@ async function loadAgentConfigUncached(env: AgentEnv, workspaceId: string): Prom
       return {
         ...parsed,
         models: {
-          classifier: normalizeModelId(parsed.models.classifier),
+          classifier: normalizeClassifierModelId(parsed.models.classifier),
           generator: normalizeModelId(parsed.models.generator),
           embedding: normalizeModelId(parsed.models.embedding),
         },
@@ -121,7 +126,7 @@ async function buildAgentConfig(env: AgentEnv, workspaceId: string): Promise<Age
       systemPrompt: row?.systemPrompt ?? "",
       replyInGroups: row?.replyInGroups ?? defaultConfig.replyInGroups,
       models: {
-        classifier: normalizeModelId(row?.classifierModel ?? defaultConfig.models.classifier),
+        classifier: normalizeClassifierModelId(row?.classifierModel ?? defaultConfig.models.classifier),
         generator: normalizeModelId(row?.generatorModel ?? defaultConfig.models.generator),
         embedding: normalizeModelId(row?.embeddingModel ?? defaultConfig.models.embedding),
       },

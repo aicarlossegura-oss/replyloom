@@ -95,6 +95,8 @@ export interface Env {
    * dashboard or via `wrangler secret put AIG_GATEWAY_ID`; defaults to the
    * auto-provisioned "default" gateway when unset.
    */
+  /** Groq API key used by the SURGO classifier and response generator. */
+  GROQ_API_KEY?: string;
   AIG_GATEWAY_ID?: string;
   /**
    * Opt-in flag ("true") to persist raw request/response payloads in

@@ -40,6 +40,6 @@ describe("gatewayRunOptions", () => {
 
 describe("FALLBACK_GENERATOR", () => {
   it("is a workers-ai model id", () => {
-    expect(FALLBACK_GENERATOR.startsWith("@cf/")).toBe(true);
+    expect(FALLBACK_GENERATOR).toBe("llama-3.3-70b-versatile");
   });
 });
