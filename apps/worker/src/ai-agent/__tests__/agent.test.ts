@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseToolArgs, correctRepeatedDistrictQuestion } from "../agent";
+import { parseToolArgs, correctRepeatedDistrictQuestion, buildNoContextPreviewReply } from "../agent";
 
 describe("parseToolArgs", () => {
   it("passes objects through", () => {
@@ -43,5 +43,22 @@ describe("correctRepeatedDistrictQuestion", () => {
   it("does not alter replies that do not repeat the district question", () => {
     const reply = "Los planes vigentes deben confirmarse en el catálogo.";
     expect(correctRepeatedDistrictQuestion(reply, "Soy de Carabayllo, Lima.")).toBe(reply);
+  });
+});
+
+describe("buildNoContextPreviewReply", () => {
+  it("does not request an address to answer commercial catalogue questions", () => {
+    const reply = buildNoContextPreviewReply(
+      "Vivo en Carabayllo. Mi presupuesto es S/70 y quiero más de 300 Mbps. ¿Qué planes WIN tienen?"
+    );
+    expect(reply).toContain("No puedo confirmar precios ni velocidades vigentes");
+    expect(reply).toContain("No necesitas compartir tu dirección");
+    expect(reply).not.toContain("¿me compartes la dirección");
+  });
+
+  it("does not restart the service qualification flow", () => {
+    const reply = buildNoContextPreviewReply("Ya te dije que quiero internet para casa");
+    expect(reply).toContain("sin hacerte repetir información");
+    expect(reply).not.toContain("¿Qué servicio necesitas?");
   });
 });
