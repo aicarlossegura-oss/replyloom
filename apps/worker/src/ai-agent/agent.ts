@@ -334,7 +334,7 @@ export function correctRepeatedDistrictQuestion(
   const location = locationMatch[1].trim().replace(/[,\.\s]+$/, "");
   if (!location || /^(?:acuerdo|casa|hogar|internet|lima)$/i.test(location)) return reply;
 
-  return "Gracias, ya tengo " + location + " como ubicación. Para revisar la cobertura de WIN en tu domicilio, ¿me compartes la calle, el número y alguna referencia cercana?";
+  return "Gracias, ya tengo " + location + " como ubicación. Para revisar la cobertura del servicio en tu domicilio, ¿me compartes la calle, el número y alguna referencia cercana?";
 }
 
 function normalize(message: string): string {
