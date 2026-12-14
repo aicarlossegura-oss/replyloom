@@ -39,6 +39,23 @@ describe("buildSystemPrompt", () => {
     expect(prompt).not.toContain("Identify yourself as SURGO");
   });
 
+
+  it("uses pre-qualified campaign leads and never restarts operator discovery", () => {
+    const prompt = buildSystemPrompt({ ...baseConfig, businessName: "SURGO" }, [], false);
+    expect(prompt).toContain("ONLY leads who previously requested information");
+    expect(prompt).toContain("The CRM lead record is the source of truth");
+    expect(prompt).toContain("Never ask which operator the customer wants when the campaign is already identified");
+    expect(prompt).toContain("Never repeat a question already answered");
+  });
+
+  it("requires an adaptive sales conversation and an ethical close", () => {
+    const prompt = buildSystemPrompt({ ...baseConfig, businessName: "SURGO" }, [], false);
+    expect(prompt).toContain("guide the customer to an explicit decision to contract");
+    expect(prompt).toContain("answer the question directly using the verified campaign catalogue");
+    expect(prompt).toContain("invite a concrete next step");
+    expect(prompt).toContain("Do not call a promotion");
+  });
+
   it("includes custom system prompt when provided", () => {
     const config = { ...baseConfig, systemPrompt: "Always respond in Spanish." };
     const prompt = buildSystemPrompt(config, [], false);
