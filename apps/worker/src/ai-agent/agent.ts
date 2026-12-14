@@ -46,6 +46,27 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
     return `Perfecto, gracias. Ya tengo la dirección: ${address}${remainder ? `, ${remainder}` : ""}. Para continuar, voy a ${coverageVerb} ${coverageTarget} para esa ubicación. ¿Actualmente tienes otro servicio de internet instalado allí?`;
   }
 
+  // Recover the live sales thread when retrieval/model grounding is unavailable.
+  // Reflect known facts and ask only for the next missing qualification detail.
+  const fullThread = `${thread}\\nCustomer: ${message}`;
+  const knownProvider = fullThread.match(/\\b(Movistar|Claro|WIN|MiFibra|Entel|Bitel)\\b/i)?.[1];
+  const spendMatch = fullThread.match(/(?:S\\/\\s*)?(\\d{2,4}(?:[.,]\\d{1,2})?)\\s*(?:soles|soles? mensuales|mensuales)?/i);
+  const mentionsSlowInternet = /internet.{0,45}(?:lento|lent[oa]|señal|corta|falla)|(?:lento|lent[oa]).{0,45}internet/i.test(fullThread);
+  const mentionsRisingBill = /(?:pago|pagando|factura|recibo).{0,50}(?:cada vez m[aá]s|sube|aumenta|alto|caro)|(?:cada vez m[aá]s|sube|aumenta).{0,40}(?:pago|factura|recibo)/i.test(fullThread);
+  const mentionsHouseholdCount = /\\b(?:somos|viven|vivimos|personas|usuarios)\\b.{0,35}\\b\\d+\\b|\\b\\d+\\s+personas\\b/i.test(fullThread);
+  if ((knownProvider || spendMatch) && (mentionsSlowInternet || mentionsRisingBill)) {
+    const facts = [
+      knownProvider ? `actualmente tienes ${knownProvider}` : "",
+      spendMatch ? `pagas aproximadamente S/${spendMatch[1].replace(",", ".")}` : "",
+      mentionsSlowInternet ? "y estás teniendo problemas de lentitud" : "",
+      mentionsRisingBill ? "además de que tu recibo ha ido aumentando" : "",
+    ].filter(Boolean).join(", ");
+    if (!mentionsHouseholdCount) {
+      return `Entiendo. Entonces, ${facts}. La idea es encontrar una alternativa que mejore tu experiencia y reduzca tu gasto, comparando ofertas reales y validando primero qué está disponible en tu dirección. Para dimensionar bien la conexión, ¿cuántas personas utilizan el internet en casa?`;
+    }
+    return `Entiendo. Ya tengo claro que ${facts}. También quiero asegurarme de resolver el problema de fondo: ¿la lentitud se presenta en toda la casa o principalmente en algún ambiente, como el segundo piso?`;
+  }
+
   // Mentioning a promotion is not the same as asking for its price or plans.
   const asksForCommercialFacts =
     /(?:cu[aá]nto\s+cuesta|qu[eé]\s+precio|precio\s+de|qu[eé]\s+planes?|planes?\s+(?:hay|tienen|ofrecen)|(?:qu[eé]|cu[aá]l)\s+(?:es\s+)?(?:la\s+)?velocidad|cu[aá]ntos?\s+megas)/.test(normalized);
