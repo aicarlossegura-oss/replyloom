@@ -52,7 +52,7 @@ describe("buildNoContextPreviewReply", () => {
       "[Previous messages]",
       "Customer: hola si quisiera informacion de fibra para mi casa me llamaron de win y quiero saber sobre las promociones",
       "Agent: Gracias por comentármelo. Te ayudo a revisar las opciones de internet por fibra para tu hogar. ¿En qué distrito sería la instalación?"
-    ].join("\\n");
+    ].join("\n");
     const reply = buildNoContextPreviewReply("vivo en el callao", thread);
     expect(reply).toContain("Callao como ubicación");
     expect(reply).toContain("cobertura de WIN");
