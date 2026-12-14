@@ -8,7 +8,7 @@ import { TtlCache } from "../ttl-cache";
 // retained. The generator is only invoked for grounded, in-scope messages.
 export const ACTIVE_GENERATOR_MODEL = "openai/gpt-oss-120b";
 
-/** Map model ids saved by older deployments to currently active Workers AI ids. */
+/** Map legacy generator model ids to the active Groq model. */
 export function normalizeModelId(model: string): string {
   if (
     model === "@cf/meta/infire-llama-3.1-8b-instruct" ||
@@ -21,14 +21,14 @@ export function normalizeModelId(model: string): string {
 }
 
 export function normalizeClassifierModelId(model: string): string {
-  return model.startsWith("@cf/meta/llama-3.") ? "openai/gpt-oss-20b" : model;
+  return model.startsWith("@cf/meta/llama-3.") || model === "llama-3.1-8b-instant" ? "openai/gpt-oss-20b" : model;
 }
 export const defaultConfig = {
   models: {
-    // Small, fast, current model for the per-message intent gate. Cheap
+    // Fast, lower-cost model for the per-message intent gate. Cheap
     // enough to run on every message; overridable per workspace.
-    classifier: "llama-3.1-8b-instant",
-    // Main reply model — active fast 8B model with function-calling support.
+    classifier: "openai/gpt-oss-20b",
+    // Main reply model — higher-capability GPT-OSS model for sales reasoning and tool use.
     generator: ACTIVE_GENERATOR_MODEL,
     embedding: "@cf/baai/bge-m3",
   },
