@@ -91,7 +91,7 @@ describe("buildNoContextPreviewReply", () => {
       "Agent: Gracias por comentármelo. Te ayudo a revisar las opciones de internet por fibra para tu hogar. ¿En qué distrito sería la instalación?",
       "Customer: En la avenida La Paz 2678, La Perla, Callao.",
       "Agent: Perfecto, ya tengo la dirección. ¿Actualmente tienes otro servicio de internet instalado allí?"
-    ].join("\\n");
+    ].join("\n");
     const reply = buildNoContextPreviewReply(
       "Sí, tengo actualmente servicio de Movistar, pero me va muy mal el internet, lento y pago cada vez más. Estoy buscando pagar menos de los S/124 que pago actualmente.",
       thread,
