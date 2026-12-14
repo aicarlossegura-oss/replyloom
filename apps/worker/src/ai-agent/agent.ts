@@ -23,16 +23,19 @@ const CLARIFY_REPLY =
 export function buildNoContextPreviewReply(message: string, thread = ""): string {
   const normalized = message.toLowerCase();
   const conversation = `${thread}\nCustomer: ${message}`.toLowerCase();
-  const isWinFiberLead = /\bwin\b/.test(conversation) && /fibra|internet/.test(conversation);
+  const hasFiberConversation =
+    /fibra|internet|conexi[oó]n/.test(conversation) &&
+    /(?:distrito|instalaci[oó]n|hogar|casa)/.test(conversation);
   const addressPattern = /(?:av\.?|avenida|calle|jr\.?|jir[oó]n|pasaje|psje\.?)\s+[^,\n]{2,60}\s+\d{1,5}/i;
   const addressMatch = message.match(addressPattern);
 
-  // A volunteered installation address is a follow-up answer, never a new
-  // request for catalogue information. Acknowledge it and advance the funnel.
-  if (addressMatch && isWinFiberLead) {
+  // The operator belongs to the CRM campaign, not necessarily to the
+  // customer's wording. Recognize an address as the answer to our prior
+  // location question whenever the conversation is about home fiber.
+  if (addressMatch && hasFiberConversation) {
     const address = addressMatch[0].trim();
     const remainder = message.slice(message.indexOf(address) + address.length).replace(/^[,\s]+/, "").trim();
-    return `Gracias, ya tengo la dirección: ${address}${remainder ? `, ${remainder}` : ""}. El siguiente paso es validar la cobertura de WIN en ese domicilio. ¿Actualmente tienes otro servicio de internet instalado allí?`;
+    return `Perfecto, gracias. Ya tengo la dirección: ${address}${remainder ? `, ${remainder}` : ""}. Para continuar, voy a revisar la cobertura de fibra disponible para esa ubicación. ¿Actualmente tienes otro servicio de internet instalado allí?`;
   }
 
   // Mentioning a promotion is not the same as asking for its price or plans.
