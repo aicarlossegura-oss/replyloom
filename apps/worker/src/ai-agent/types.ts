@@ -84,7 +84,7 @@ export interface AgentContext {
   /** Bare digits of the customer's phone, used to scope personal data. */
   customerPhone?: string;
   isGroup: boolean;
-  /** Preview requests never execute tools or customer-side effects. */
+  /** Preview requests may execute explicitly allowed read-only tools, never customer-side effects. */
   preview?: boolean;
   /** Isolated, client-held transcript used only by the admin preview simulator. */
   previewThread?: string;
@@ -115,7 +115,7 @@ export interface AgentInput {
   senderJid?: string;
   customerPhone?: string;
   isGroup?: boolean;
-  /** Internal simulation: no customer identity, cache writes, or tools. */
+  /** Internal simulation: no customer identity or cache writes; only allowlisted read-only tools may run. */
   preview?: boolean;
   /** Isolated transcript supplied by the admin preview simulator. */
   previewThread?: string;
