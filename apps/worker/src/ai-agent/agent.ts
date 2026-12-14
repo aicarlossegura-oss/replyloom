@@ -67,6 +67,20 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
     return "Entiendo. Ya tengo claro que " + facts + ". También quiero asegurarme de resolver el problema de fondo: ¿la lentitud se presenta en toda la casa o principalmente en algún ambiente, como el segundo piso?";
   }
 
+  // Acknowledge an existing service that performs poorly or costs too much,
+  // even when the customer has not yet named the current provider or bill.
+  const mentionsExistingService = /\b(?:tengo|tenemos|tiene|actualmente|cuenta con)\b.{0,55}\b(?:internet|servicio|uno)\b|\b(?:internet|servicio)\b.{0,45}\b(?:va|funciona|sale)\b/i.test(fullThread);
+  const mentionsPoorService = /\b(?:pesim[oa]|p[eé]sim[oa]|mal|fatal|horrible|lento|lent[oa]|se corta|señal)\b/i.test(fullThread);
+  const mentionsExpensiveService = /\b(?:car[oa]|costos[oa]|muy caro|sale caro|pago mucho)\b/i.test(fullThread);
+  if (mentionsExistingService && (mentionsPoorService || mentionsExpensiveService)) {
+    const issue = mentionsPoorService && mentionsExpensiveService
+      ? "el servicio actual está funcionando muy mal y además resulta caro"
+      : mentionsPoorService
+        ? "el servicio actual está funcionando muy mal"
+        : "el servicio actual les está resultando caro";
+    return "Entiendo. Entonces, " + issue + ". Vamos a revisar una alternativa de MiFibra sin dar por hecho todavía el precio ni la cobertura. ¿Qué empresa les brinda actualmente el internet?";
+  }
+
   // Mentioning a promotion is not the same as asking for its price or plans.
   const asksForCommercialFacts =
     /(?:cu[aá]nto\s+cuesta|qu[eé]\s+precio|precio\s+de|qu[eé]\s+planes?|planes?\s+(?:hay|tienen|ofrecen)|(?:qu[eé]|cu[aá]l)\s+(?:es\s+)?(?:la\s+)?velocidad|cu[aá]ntos?\s+megas)/.test(normalized);
