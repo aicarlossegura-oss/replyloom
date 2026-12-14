@@ -180,7 +180,7 @@ export interface AgentReplyResult {
 }
 
 export const testAgentReply = createServerFn({ method: "POST" })
-  .validator((data: { workspaceId: string; message: string; preview?: boolean }) => data)
+  .validator((data: { workspaceId: string; message: string; preview?: boolean; previewThread?: string }) => data)
   .handler(
     withSafeErrors(async ({ data }) => {
       await requirePermission(data.workspaceId, "manage_settings")
