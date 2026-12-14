@@ -50,13 +50,13 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   // district question asked in the previous assistant turn. The preview
   // fallback has no RAG context, so handle this deterministic dialogue step
   // before generic fallbacks.
-  const previousAgentAskedDistrict = [...thread.matchAll(/(?:^|\\n)Agent:\\s*([^\\n]+)/g)]
+  const previousAgentAskedDistrict = [...thread.matchAll(/(?:^|\n)Agent:\s*([^\n]+)/g)]
     .map((match) => match[1])
     .at(-1);
-  const locationAnswer = message.match(/^(?:vivo\\s+en|estoy\\s+en|resido\\s+en|soy\\s+de|en)\\s+(.{2,55})[.!]?$/i);
+  const locationAnswer = message.match(/^(?:vivo\s+en|estoy\s+en|resido\s+en|soy\s+de|en)\s+(.{2,55})[.!]?$/i);
   if (
     previousAgentAskedDistrict &&
-    /\\b(?:en qu[eé]|qu[eé])\\s+distrito\\b|\\bdistrito\\s+(?:ser[ií]a|de)\\b/i.test(previousAgentAskedDistrict) &&
+    /\b(?:en qu[eé]|qu[eé])\s+distrito\b|\bdistrito\s+(?:ser[ií]a|de)\b/i.test(previousAgentAskedDistrict) &&
     locationAnswer
   ) {
     const location = locationAnswer[1].trim().replace(/[,.]+$/, "");
