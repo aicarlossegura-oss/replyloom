@@ -32,6 +32,7 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
   const [systemPrompt, setSystemPrompt] = useState("")
   const [replyInGroups, setReplyInGroups] = useState(false)
   const [formLoadedFor, setFormLoadedFor] = useState<string | undefined>()
+  const isSurgoWorkspace = businessName.trim().toLowerCase() === "surgo"
 
   const saveMutation = useMutation({
     mutationFn: (data: {
@@ -151,21 +152,28 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
             <Label htmlFor="agent-system-prompt" className="text-sm font-semibold">
               Business instructions (system prompt)
             </Label>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Set the agent's role, sales process, tone, qualification questions, and handoff rules.
-              These instructions work alongside the knowledge base and safety rules.
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {isSurgoWorkspace
+                  ? "Marcela's official instructions are maintained in GitHub and deployed with the engine. This CRM field is not used for SURGO, preventing old instructions from overriding the canonical prompt."
+                  : "Set the agent's role, sales process, tone, qualification questions, and handoff rules. These instructions work alongside the knowledge base and safety rules."}
+              </p>
+              {isSurgoWorkspace && <Badge variant="secondary">Prompt oficial: GitHub</Badge>}
+            </div>
           </div>
           <Textarea
             id="agent-system-prompt"
             className="min-h-36 resize-y bg-background"
-            placeholder={`Example:\n- You are a consultative sales assistant.\n- Ask one question at a time.\n- Never invent prices or availability.\n- Transfer identity and eligibility checks to a human.`}
+            placeholder={isSurgoWorkspace
+              ? "Las instrucciones oficiales de Marcela se gestionan desde GitHub."
+              : `Example:\n- You are a consultative sales assistant.\n- Ask one question at a time.\n- Never invent prices or availability.\n- Transfer identity and eligibility checks to a human.`}
             value={systemPrompt}
             maxLength={20000}
+            disabled={isSurgoWorkspace}
             onChange={(e) => setSystemPrompt(e.target.value)}
           />
           <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-            <span>Do not include API keys, passwords, or other secrets.</span>
+            <span>{isSurgoWorkspace ? "Edición centralizada en GitHub; este texto heredado se ignora." : "Do not include API keys, passwords, or other secrets."}</span>
             <span>{systemPrompt.length.toLocaleString()}/20,000</span>
           </div>
         </div>
