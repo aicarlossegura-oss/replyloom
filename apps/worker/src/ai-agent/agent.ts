@@ -46,6 +46,24 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
     return `Perfecto, gracias. Ya tengo la dirección: ${address}${remainder ? `, ${remainder}` : ""}. Para continuar, voy a ${coverageVerb} ${coverageTarget} para esa ubicación. ¿Actualmente tienes otro servicio de internet instalado allí?`;
   }
 
+  // A short location answer must be interpreted as the answer to the
+  // district question asked in the previous assistant turn. The preview
+  // fallback has no RAG context, so handle this deterministic dialogue step
+  // before generic fallbacks.
+  const previousAgentAskedDistrict = [...thread.matchAll(/(?:^|\\n)Agent:\\s*([^\\n]+)/g)]
+    .map((match) => match[1])
+    .at(-1);
+  const locationAnswer = message.match(/^(?:vivo\\s+en|estoy\\s+en|resido\\s+en|soy\\s+de|en)\\s+(.{2,55})[.!]?$/i);
+  if (
+    previousAgentAskedDistrict &&
+    /\\b(?:en qu[eé]|qu[eé])\\s+distrito\\b|\\bdistrito\\s+(?:ser[ií]a|de)\\b/i.test(previousAgentAskedDistrict) &&
+    locationAnswer
+  ) {
+    const location = locationAnswer[1].trim().replace(/[,.]+$/, "");
+    const coverageTarget = campaignBrand ? `la cobertura de ${campaignBrand}` : "la cobertura del servicio";
+    return `Gracias, tomo ${location} como ubicación. Para revisar ${coverageTarget} en tu domicilio, ¿me indicas la calle o avenida, el número y alguna referencia cercana?`;
+  }
+
   // Recover the live sales thread when retrieval/model grounding is unavailable.
   // Reflect known facts and ask only for the next missing qualification detail.
   const fullThread = thread + "\nCustomer: " + message;
