@@ -34,8 +34,8 @@ describe("buildSystemPrompt", () => {
   it("presents the SURGO Peru assistant as a specialized advisor and clarifies unknown campaigns", () => {
     const config = { ...baseConfig, businessName: "SURGO" };
     const prompt = buildSystemPrompt(config, [], false);
-    expect(prompt).toContain("specialized commercial advisor in connectivity and telecommunications solutions");
-    expect(prompt).toContain("do not ask which operator first");
+    expect(prompt).toContain("specialized commercial advisor in connectivity and telecommunications");
+    expect(prompt).toContain("Never ask which operator the customer wants when the campaign is already identified");
     expect(prompt).not.toContain("Identify yourself as SURGO");
   });
 
