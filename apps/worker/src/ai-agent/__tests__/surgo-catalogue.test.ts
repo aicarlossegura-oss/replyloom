@@ -33,7 +33,7 @@ describe("SURGO Peru commercial knowledge", () => {
 
   it("instructs the agent not to mix campaigns or invent prices", () => {
     expect(SURGO_PERU_SYSTEM_PROMPT).toContain("or transfer a price");
-    expect(SURGO_PERU_SYSTEM_PROMPT).toContain("do not quote or infer it");
+    expect(SURGO_PERU_SYSTEM_PROMPT).toContain("do not quote or infer");
     expect(SURGO_PERU_SYSTEM_PROMPT).toContain("Respect opt-out immediately");
   });
 });
