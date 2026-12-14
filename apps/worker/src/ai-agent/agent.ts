@@ -37,7 +37,7 @@ export function buildNoContextPreviewReply(message: string): string {
     return "¡Buen día! Soy Marcela, asesora virtual de SURGO. Cuéntame, ¿qué servicio o información te gustaría consultar?";
   }
 
-  return "¡Claro! Cuéntame un poco qué necesitas y te ayudo a encontrar la información correcta.";
+  return "Quiero ayudarte sin hacerte repetir información. Dime qué dato necesitas revisar y continúo desde ahí.";
 }
 
 /**
