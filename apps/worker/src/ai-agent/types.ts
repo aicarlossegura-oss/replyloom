@@ -117,4 +117,6 @@ export interface AgentInput {
   isGroup?: boolean;
   /** Internal simulation: no customer identity, cache writes, or tools. */
   preview?: boolean;
+  /** Isolated transcript supplied by the admin preview simulator. */
+  previewThread?: string;
 }
