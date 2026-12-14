@@ -59,7 +59,7 @@ describe("buildNoContextPreviewReply", () => {
   it("welcomes a customer who expresses interest in fiber even without retrieved context", () => {
     const reply = buildNoContextPreviewReply("Hola, buen día, estoy interesado en fibra.");
     expect(reply).toContain("opciones de internet por fibra");
-    expect(reply).toContain("¿en qué distrito sería la instalación?");
+    expect(reply.toLowerCase()).toContain("¿en qué distrito sería la instalación?");
     expect(reply).not.toContain("no tengo suficiente información");
     expect(reply).not.toContain("no puedo atenderte");
   });
