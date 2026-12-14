@@ -1,6 +1,6 @@
 import type { AgentConfig, AgentEnv, GuardrailResult, IntentLabel } from "./types";
 import { buildClassifierPrompt } from "./system-prompt";
-import { gatewayRunOptions } from "./gateway";
+import { groqChatCompletion } from "./groq";
 
 // Refusals are brief and redirect to the business's supported customer topics.
 const CANNED: Record<Exclude<IntentLabel, "SUPPORT">, (biz: string) => string> = {
@@ -31,15 +31,14 @@ export async function classifyIntent(
   if (keywordLabel) return toResult(keywordLabel, config.businessName);
 
   try {
-    const result: any = await env.AI.run(
+    const result = await groqChatCompletion(
+      env,
       config.models.classifier,
-      {
-        messages: [{ role: "user", content: buildClassifierPrompt(config, message) }],
-        max_tokens: 5,
-      },
-      gatewayRunOptions(env, config.workspaceId, "classifier"),
+      [{ role: "user", content: buildClassifierPrompt(config, message) }],
+      [],
+      8,
     );
-    const raw = String(result?.response ?? "").trim().toUpperCase();
+    const raw = result.content.trim().toUpperCase();
     const label = (["SUPPORT", "CODING", "SENSITIVE", "OFF_TOPIC"] as IntentLabel[]).find((l) =>
       raw.startsWith(l),
     );
