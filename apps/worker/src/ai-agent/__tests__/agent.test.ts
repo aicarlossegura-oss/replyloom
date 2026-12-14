@@ -75,4 +75,29 @@ describe("buildNoContextPreviewReply", () => {
     expect(reply).toContain("opciones de internet por fibra");
     expect(reply).not.toContain("¿Qué servicio necesitas?");
   });
+  it("does not mistake a WIN promotion mention for a price request", () => {
+    const reply = buildNoContextPreviewReply(
+      "Hola buen dia si me llamaron para decirme que hay una promocion para internet de fibra con win"
+    );
+    expect(reply).toContain("promoción de internet por fibra de WIN");
+    expect(reply).toContain("¿En qué distrito sería la instalación?");
+    expect(reply).not.toContain("no tengo una oferta vigente confirmada");
+  });
+
+  it("acknowledges the exact address in a WIN fiber follow-up instead of repeating the catalogue fallback", () => {
+    const thread = [
+      "[Previous messages]",
+      "Customer: hola buen dia si me llamaron para decirme que hay una promocion para internet de fibra con win",
+      "Agent: Gracias por comentármelo. Revisamos la promoción de internet por fibra de WIN para tu hogar. ¿En qué distrito sería la instalación?"
+    ].join("\\n");
+    const reply = buildNoContextPreviewReply(
+      "ok vivo en av. la paz 2779 la perla callao",
+      thread,
+    );
+    expect(reply).toContain("Av. la paz 2779");
+    expect(reply).toContain("la perla callao");
+    expect(reply).toContain("validar la cobertura de WIN");
+    expect(reply).not.toContain("no tengo una oferta vigente confirmada");
+  });
+
 });
