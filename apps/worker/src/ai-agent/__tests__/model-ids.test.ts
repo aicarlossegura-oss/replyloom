@@ -15,7 +15,7 @@ describe("normalizeModelId", () => {
     expect(normalizeModelId("@cf/meta/llama-3.2-3b-instruct")).toBe(
       "@cf/meta/llama-3.2-3b-instruct"
     );
-    expect(normalizeClassifierModelId("@cf/meta/llama-3.2-3b-instruct")).toBe("llama-3.1-8b-instant");
-    expect(normalizeClassifierModelId("llama-3.1-8b-instant")).toBe("llama-3.1-8b-instant");
+    expect(normalizeClassifierModelId("@cf/meta/llama-3.2-3b-instruct")).toBe("openai/gpt-oss-20b");
+    expect(normalizeClassifierModelId("openai/gpt-oss-20b")).toBe("openai/gpt-oss-20b");
   });
 });
