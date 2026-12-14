@@ -351,11 +351,12 @@ export function correctRepeatedDistrictQuestion(
 export function isSafeContextualPreviewReply(reply: string): boolean {
   const text = reply.trim();
   if (!text || text.length < 12) return false;
-  if (/no tengo (?:suficiente )?informaci[oó]n|no puedo ayudarte|dime qu[eé] dato necesitas|no tengo contexto/i.test(text)) return false;
-  if (/(?:S\\/\\s?\\d|\\b\\d{2,4}\\s?Mbps\\b|\\b\\d{2,4}\\s?megas?\\b|(?:s[ií]|no) hay cobertura|s[ií] llega(?:mos)? a tu zona|instalaci[oó]n gratuita|precio promocional|descuento de \\d)/i.test(text)) return false;
+  if (/no tengo (?:suficiente )?información|no puedo ayudarte|dime qué dato necesitas|no tengo contexto/i.test(text)) return false;
+  if (/(?:S\/\s?\d|\b\d{2,4}\s?Mbps\b|\b\d{2,4}\s?megas?\b|(?:sí|no) hay cobertura|sí llega(?:mos)? a tu zona|instalación gratuita|precio promocional|descuento de \d)/i.test(text)) return false;
   return true;
 }
-\nfunction normalize(message: string): string {
+
+function normalize(message: string): string {
   return message.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
