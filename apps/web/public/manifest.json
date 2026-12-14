@@ -1,7 +1,7 @@
 {
-  "short_name": "Replyloom",
-  "name": "Replyloom: WhatsApp CRM",
-  "description": "Open-source, self-hosted WhatsApp CRM and shared team inbox on Cloudflare.",
+  "short_name": "SURGO",
+  "name": "SURGO | CRM Comercial",
+  "description": "Plataforma corporativa de gestión comercial y atención de clientes.",
   "icons": [
     {
       "src": "favicon.ico",
@@ -11,6 +11,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
+  "theme_color": "#102B4E",
   "background_color": "#ffffff"
 }
