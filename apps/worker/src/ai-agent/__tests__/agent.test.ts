@@ -70,9 +70,9 @@ describe("buildNoContextPreviewReply", () => {
     expect(reply).not.toContain("no tengo suficiente información");
   });
 
-  it("does not restart the service qualification flow", () => {
+  it("recognizes an already stated home-internet need without asking the service again", () => {
     const reply = buildNoContextPreviewReply("Ya te dije que quiero internet para casa");
-    expect(reply).toContain("sin hacerte repetir información");
+    expect(reply).toContain("opciones de internet por fibra");
     expect(reply).not.toContain("¿Qué servicio necesitas?");
   });
 });
