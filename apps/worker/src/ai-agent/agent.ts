@@ -59,13 +59,13 @@ function buildNoContextPreviewReply(message: string): string {
   }
   if (asksForOffer && mentionsHomeInternet) {
     return alreadyNamedLocation
-      ? `${intro} Ya tengo la zona que indicaste. Para revisar qué alternativas de fibra están disponibles, ¿cuál es la dirección exacta de instalación?`
-      : `${intro} Puedo revisar alternativas de internet para tu hogar, pero primero necesito conocer la zona para evaluar cobertura. ¿En qué distrito necesitas instalar el servicio?`;
+      ? `¡Perfecto! Gracias por tu interés en la promoción que solicitaste. Ya tengo la zona que indicaste; para comprobar cobertura y confirmar qué condiciones aplican, ¿me compartes la dirección exacta de instalación, con número o referencia?`
+      : `¡Perfecto! Gracias por tu interés en internet para tu hogar. Quiero revisar la promoción por la que solicitaste información y confirmar qué alternativa aplica en tu zona. ¿En qué distrito sería la instalación?`;
   }
   if (mentionsHomeInternet) {
     return alreadyNamedLocation
-      ? `${intro} Para revisar las alternativas de fibra disponibles en esa zona, ¿cuál es la dirección exacta de instalación?`
-      : `${intro} Puedo ayudarte a revisar alternativas de fibra según tu necesidad y cobertura. ¿En qué distrito necesitas instalar el servicio?`;
+      ? `Gracias, ya tengo el distrito. Para comprobar cobertura y confirmar las condiciones de la promoción solicitada, ¿me compartes la dirección exacta de instalación, con número o referencia?`
+      : `¡Perfecto! Te ayudo con la solicitud de internet para tu hogar. Para avanzar con la promoción que consultaste y comprobar cobertura, ¿en qué distrito sería la instalación?`;
   }
   if (asksForOffer) {
     return `${intro} Con gusto reviso las alternativas vigentes. ¿Estás buscando internet para casa o una línea móvil?`;
