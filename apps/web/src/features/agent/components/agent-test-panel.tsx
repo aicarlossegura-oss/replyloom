@@ -34,7 +34,7 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
 
   function run() {
     if (!canRun) return
-    const transcript = turns.map((turn) => `${turn.role === "customer" ? "Cliente" : "Marcela"}: ${turn.text}`).join("\\n")
+    const transcript = turns.map((turn) => `${turn.role === "customer" ? "Customer" : "Agent"}: ${turn.text}`).join("\\n")
     testMutation.mutate({ message: message.trim(), previewThread: transcript })
   }
 
@@ -88,7 +88,7 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Modo simulación: conserva el hilo dentro de esta prueba. No envía mensajes por WhatsApp ni ejecuta herramientas o cambios en el CRM.
+          Modo simulación: conserva el hilo y puede consultar el catálogo comercial (solo lectura). No envía mensajes por WhatsApp ni registra ventas, deriva clientes o modifica el CRM.
         </p>
 
         {testMutation.isError && (
