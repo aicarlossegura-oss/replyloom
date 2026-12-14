@@ -1,18 +1,17 @@
 import type { AgentEnv } from "./types";
-import { ACTIVE_GENERATOR_MODEL } from "./config";
 
 // Fallback used when the primary generator model errors out (dynamic-routing
 // lever #2, after AI Gateway's own retries). Same function-calling family, so
 // the tool loop behaves identically; just smaller/cheaper.
 // Keep this widened to string because the Workers Types package can lag behind
 // newly released model ids even though Workers AI accepts them at runtime.
-export const FALLBACK_GENERATOR: string = ACTIVE_GENERATOR_MODEL;
+export const FALLBACK_GENERATOR = "openai/gpt-oss-20b";
 
 /**
- * Builds the AI Gateway options passed as the 3rd arg to `env.AI.run()`.
+ * Legacy AI Gateway metadata helper retained for telemetry integrations.
  *
- * Every model call in the agent pipelines is routed through the gateway so it
- * shows up in AI Gateway analytics (requests, tokens, cost, latency, cache
+ * Model calls now go directly to Groq; this helper remains available for legacy integrations so it
+ * can still be used for AI Gateway analytics (requests, tokens, cost, latency, cache
  * hits) and is governed by whatever the gateway has configured — caching,
  * rate/spend limits, DLP, guardrail moderation, dynamic routing/fallbacks.
  *
@@ -23,7 +22,7 @@ export const FALLBACK_GENERATOR: string = ACTIVE_GENERATOR_MODEL;
  *
  * The gateway id comes from the AIG_GATEWAY_ID var and defaults to the
  * account's auto-provisioned "default" gateway, so this lights up with zero
- * account setup (and degrades to a plain Workers-AI call if the var is empty).
+ * account setup.
  */
 export function gatewayRunOptions(env: AgentEnv, workspaceId: string, feature: string) {
   return {
