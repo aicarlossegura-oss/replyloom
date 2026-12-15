@@ -90,7 +90,16 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   // even when the customer has not yet named the current provider or bill.
   const mentionsExistingService = /\b(?:tengo|tenemos|tiene|actualmente|cuenta con)\b.{0,55}\b(?:internet|servicio|uno)\b|\b(?:internet|servicio)\b.{0,45}\b(?:va|funciona|sale)\b/i.test(fullThread);
   const mentionsPoorService = /\b(?:pesim[oa]|p[eé]sim[oa]|mal|fatal|horrible|lento|lent[oa]|se corta|señal)\b/i.test(fullThread);
-  const mentionsExpensiveService = /\b(?:car[oa]|costos[oa]|muy caro|sale caro|pago mucho)\b/i.test(fullThread);
+  const mentionsExpensiveService = /\\b(?:car[oa]|costos[oa]|muy caro|sale caro|pago mucho|pago demasiado|estoy pagando demasiado|me cobran demasiado|es demasiado)\\b/i.test(fullThread);
+  if (knownProvider && spendMatch && (mentionsExpensiveService || mentionsPoorService || mentionsRisingBill)) {
+    const spend = "S/" + spendMatch[1].replace(",", ".");
+    const problem = mentionsPoorService
+      ? " y además me comentas que tienes problemas con el servicio"
+      : mentionsRisingBill
+        ? " y que el recibo ha ido aumentando"
+        : " y quieres reducir ese gasto";
+    return "Entiendo. Actualmente tienes " + knownProvider + " y pagas aproximadamente " + spend + " al mes" + problem + ". Vamos a comparar alternativas de fibra que puedan ajustarse mejor, sin prometer un ahorro hasta confirmar una oferta vigente. Para recomendarte algo adecuado, ¿cuántas personas utilizan el internet en casa y para qué lo usan principalmente?";
+  }
   if (mentionsExistingService && (mentionsPoorService || mentionsExpensiveService)) {
     const issue = mentionsPoorService && mentionsExpensiveService
       ? "el servicio actual está funcionando muy mal y además resulta caro"
