@@ -87,7 +87,10 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
     if (!mentionsHouseholdCount) {
       return "Entiendo. Entonces, " + facts + ". La idea es encontrar una alternativa que mejore tu experiencia y reduzca tu gasto, comparando ofertas reales y validando primero qué está disponible en tu dirección. Para dimensionar bien la conexión, ¿cuántas personas utilizan el internet en casa?";
     }
-    return "Entiendo. Ya tengo claro que " + facts + ". También quiero asegurarme de resolver el problema de fondo: ¿la lentitud se presenta en toda la casa o principalmente en algún ambiente, como el segundo piso?";
+    if (mentionsSlowInternet) {
+      return "Entiendo. Ya tengo claro que " + facts + ". También quiero asegurarme de resolver el problema de fondo: ¿la lentitud se presenta en toda la casa o principalmente en algún ambiente, como el segundo piso?";
+    }
+    return "Entiendo. Actualmente tienes " + (knownProvider || "un servicio de internet") + (spendAmount ? " y pagas aproximadamente S/" + spendAmount.replace(",", ".") + " al mes" : "") + ". Tomo nota de que son " + (fullThread.match(/\b\d+\s+personas\b/i)?.[0] || "varias personas") + " y lo usan para streaming y trabajo. Para revisar qué alternativas están disponibles, ¿en qué distrito sería la instalación?";
   }
 
   // Acknowledge an existing service that performs poorly or costs too much,
