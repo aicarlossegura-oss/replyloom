@@ -72,8 +72,9 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   const spendMatch = fullThread.match(/(?:S[/]\s*|\b(?:pago|pagando|factura|recibo)\s+(?:actualmente\s+)?(?:aproximadamente\s+|alrededor de\s+|unos?\s+|de\s+)?)(\d{2,4}(?:[.,]\d{1,2})?)/i);
   const mentionsSlowInternet = /internet.{0,45}(?:lento|lent[oa]|señal|corta|falla)|(?:lento|lent[oa]).{0,45}internet/i.test(fullThread);
   const mentionsRisingBill = /(?:pago|pagando|factura|recibo).{0,50}(?:cada vez más|sube|aumenta|alto|caro)|(?:cada vez más|sube|aumenta).{0,40}(?:pago|factura|recibo)/i.test(fullThread);
+  const mentionsExpensiveService = /\b(?:car[oa]|costos[oa]|muy caro|sale caro|pago mucho|pago demasiado|estoy pagando demasiado|me cobran demasiado|es demasiado)\b/i.test(fullThread);
   const mentionsHouseholdCount = /\b(?:somos|viven|vivimos|personas|usuarios)\b.{0,35}\b\d+\b|\b\d+\s+personas\b/i.test(fullThread);
-  if ((knownProvider || spendMatch) && (mentionsSlowInternet || mentionsRisingBill)) {
+  if ((knownProvider || spendMatch) && (mentionsSlowInternet || mentionsRisingBill || mentionsExpensiveService)) {
     const facts = [
       knownProvider ? "actualmente tienes " + knownProvider : "",
       spendMatch ? "pagas aproximadamente S/" + spendMatch[1].replace(",", ".") : "",
@@ -90,7 +91,6 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   // even when the customer has not yet named the current provider or bill.
   const mentionsExistingService = /\b(?:tengo|tenemos|tiene|actualmente|cuenta con)\b.{0,55}\b(?:internet|servicio|uno)\b|\b(?:internet|servicio)\b.{0,45}\b(?:va|funciona|sale)\b/i.test(fullThread);
   const mentionsPoorService = /\b(?:pesim[oa]|p[eé]sim[oa]|mal|fatal|horrible|lento|lent[oa]|se corta|señal)\b/i.test(fullThread);
-  const mentionsExpensiveService = /\b(?:car[oa]|costos[oa]|muy caro|sale caro|pago mucho|pago demasiado|estoy pagando demasiado|me cobran demasiado|es demasiado)\b/i.test(fullThread);
   if (knownProvider && spendMatch && (mentionsExpensiveService || mentionsPoorService || mentionsRisingBill)) {
     const spend = "S/" + spendMatch[1].replace(",", ".");
     const problem = mentionsPoorService
