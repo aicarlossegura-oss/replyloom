@@ -40,6 +40,18 @@ describe("buildSystemPrompt", () => {
   });
 
 
+  it("prioritizes WIN and MiFibra while retaining Claro and adaptive operator discovery", () => {
+    const prompt = buildSystemPrompt({ ...baseConfig, businessName: "SURGO" }, [], false);
+    expect(prompt).toContain("WIN and MiFibra are SURGO's primary sales focus");
+    expect(prompt).toContain("Claro Hogar remains an active portfolio option");
+    expect(prompt).toContain("do NOT ask the customer to choose between WIN, MiFibra and Claro");
+    expect(prompt).toContain("Movistar, Claro, WIN, MiFibra, Bitel, Starlink");
+    expect(prompt).toContain("Newix, Fibra Más, Fiber Pro and Magic");
+    expect(prompt).toContain("open text, not as a closed whitelist");
+    expect(prompt).toContain("Capture the name as stated (operator_current_raw)");
+    expect(prompt).toContain("current provider is diagnostic information only");
+  });
+
   it("uses pre-qualified campaign leads and never restarts operator discovery", () => {
     const prompt = buildSystemPrompt({ ...baseConfig, businessName: "SURGO" }, [], false);
     expect(prompt).toContain("ONLY leads who previously requested information");
