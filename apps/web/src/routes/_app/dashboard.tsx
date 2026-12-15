@@ -50,8 +50,14 @@ function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-semibold">Panel de control</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Resumen de la actividad comercial de SURGO. Los indicadores se calculan con los datos registrados en el CRM.</p>
+        <div className="flex flex-col gap-2 rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold tracking-wide text-primary">CENTRO DE OPERACIONES</span>
+            <span className="text-xs text-muted-foreground">SURGO CRM</span>
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Tu operación comercial, en un solo lugar.</h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">Supervisa conversaciones, prospectos y oportunidades. Marcela y las herramientas del CRM trabajan desde este mismo entorno.</p>
+        </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Metric title="Contactos registrados" value={number(contacts.data?.total)} detail="Total de contactos del espacio de trabajo" icon={UsersIcon} />
