@@ -68,16 +68,20 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   // Recover the live sales thread when retrieval/model grounding is unavailable.
   // Reflect known facts and ask only for the next missing qualification detail.
   const fullThread = thread + "\nCustomer: " + message;
-  const knownProvider = fullThread.match(/\b(Movistar|Claro|WIN|MiFibra|Entel|Bitel)\b/i)?.[1];
+  // Only customer-authored turns establish facts; agent assumptions must not
+  // be recycled as if the customer had said them.
+  const customerTurns = [...fullThread.matchAll(/(?:^|\n)Customer:\s*([\s\S]*?)(?=\n(?:Customer|Agent):|$)/gi)];
+  const customerThread = customerTurns.map((match) => match[1]).join("\n");
+  const knownProvider = customerThread.match(/\b(Movistar|Claro|WIN|MiFibra|Entel|Bitel)\b/i)?.[1];
   // Accept natural price phrasing in either order: "pago aprox. S/120",
   // "estoy pagando aproximadamente 120 soles", or "mi recibo es de S/120".
-  const spendMatch = fullThread.match(/(?:\b(?:pago|pagando|factura|recibo)\b.{0,35}?(?:S\/\s*)?(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:soles?)?|S\/\s*(\d{2,4}(?:[.,]\d{1,2})?))/i);
+  const spendMatch = customerThread.match(/(?:\b(?:pago|pagando|factura|recibo)\b.{0,35}?(?:S\/\s*)?(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:soles?)?|S\/\s*(\d{2,4}(?:[.,]\d{1,2})?))/i);
   const spendAmount = spendMatch?.[1] ?? spendMatch?.[2];
-  const mentionsSlowInternet = /internet.{0,45}(?:lento|lent[oa]|señal|corta|falla)|(?:lento|lent[oa]).{0,45}internet/i.test(fullThread);
-  const mentionsRisingBill = /(?:pago|pagando|factura|recibo).{0,50}(?:cada vez más|sube|aumenta|alto|caro)|(?:cada vez más|sube|aumenta).{0,40}(?:pago|factura|recibo)/i.test(fullThread);
-  const mentionsExpensiveService = /\b(?:car[oa]|costos[oa]|muy caro|sale caro|pago mucho|pago demasiado|estoy pagando demasiado|me cobran demasiado|es demasiado)\b/i.test(fullThread);
-  const mentionsHouseholdCount = /\b(?:somos|viven|vivimos|personas|usuarios)\b.{0,35}\b\d+\b|\b\d+\s+personas\b/i.test(fullThread);
-  const mentionsExistingService = /\b(?:tengo|tenemos|tiene|actualmente|cuenta con)\b.{0,55}\b(?:internet|servicio|uno)\b|\b(?:internet|servicio)\b.{0,45}\b(?:va|funciona|sale)\b/i.test(fullThread);
+  const mentionsSlowInternet = /internet.{0,45}(?:lento|lent[oa]|señal|corta|falla)|(?:lento|lent[oa]).{0,45}internet/i.test(customerThread);
+  const mentionsRisingBill = /(?:pago|pagando|factura|recibo).{0,50}(?:cada vez más|sube|aumenta|alto|caro)|(?:cada vez más|sube|aumenta).{0,40}(?:pago|factura|recibo)/i.test(customerThread);
+  const mentionsExpensiveService = /\b(?:car[oa]|costos[oa]|muy caro|sale caro|pago mucho|pago demasiado|estoy pagando demasiado|me cobran demasiado|es demasiado)\b/i.test(customerThread);
+  const mentionsHouseholdCount = /\b(?:somos|viven|vivimos|personas|usuarios)\b.{0,35}\b\d+\b|\b\d+\s+personas\b/i.test(customerThread);
+  const mentionsExistingService = Boolean(knownProvider) || /\b(?:tengo|tenemos|tiene|actualmente|cuenta con)\b.{0,55}\b(?:internet|servicio|uno)\b|\b(?:internet|servicio)\b.{0,45}\b(?:va|funciona|sale)\b/i.test(customerThread);
   if ((knownProvider || spendAmount) && (mentionsSlowInternet || mentionsRisingBill || mentionsExpensiveService) && !mentionsExistingService) {
     const facts = [
       knownProvider ? "actualmente tienes " + knownProvider : "",
@@ -91,12 +95,12 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
     if (mentionsSlowInternet) {
       return "Entiendo. Ya tengo claro que " + facts + ". También quiero asegurarme de resolver el problema de fondo: ¿la lentitud se presenta en toda la casa o principalmente en algún ambiente, como el segundo piso?";
     }
-    return "Entiendo. Actualmente tienes " + (knownProvider || "un servicio de internet") + (spendAmount ? " y pagas aproximadamente S/" + spendAmount.replace(",", ".") + " al mes" : "") + ". Tomo nota de que son " + (fullThread.match(/\b\d+\s+personas\b/i)?.[0] || "varias personas") + " y lo usan para streaming y trabajo. Para revisar qué alternativas están disponibles, ¿en qué distrito sería la instalación?";
+    return "Entiendo. Actualmente tienes " + (knownProvider || "un servicio de internet") + (spendAmount ? " y pagas aproximadamente S/" + spendAmount.replace(",", ".") + " al mes" : "") + ". Tomo nota de que son " + (customerThread.match(/\b\d+\s+personas\b/i)?.[0] || "varias personas") + " y lo usan para streaming y trabajo. Para revisar qué alternativas están disponibles, ¿en qué distrito sería la instalación?";
   }
 
   // Acknowledge an existing service that performs poorly or costs too much,
   // even when the customer has not yet named the current provider or bill.
-  const mentionsPoorService = /\b(?:pesim[oa]|p[eé]sim[oa]|mal|fatal|horrible|lento|lent[oa]|se corta|señal)\b/i.test(fullThread);
+  const mentionsPoorService = /\b(?:pesim[oa]|p[eé]sim[oa]|mal|fatal|horrible|lento|lent[oa]|se corta|señal)\b/i.test(customerThread);
   if (knownProvider && spendAmount && (mentionsExpensiveService || mentionsPoorService || mentionsRisingBill)) {
     const spend = "S/" + spendAmount!.replace(",", ".");
     const problem = mentionsPoorService
@@ -106,6 +110,13 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
         : " y quieres reducir ese gasto";
     return "Entiendo. Actualmente tienes " + knownProvider + " y pagas aproximadamente " + spend + " al mes" + problem + ". Vamos a comparar alternativas de fibra que puedan ajustarse mejor, sin prometer un ahorro hasta confirmar una oferta vigente. Para recomendarte algo adecuado, ¿cuántas personas utilizan el internet en casa? ¿Y para qué lo usan principalmente?";
   }
+  if (knownProvider && spendAmount && !mentionsPoorService && !mentionsExpensiveService && !mentionsRisingBill) {
+    const nextQuestion = mentionsHouseholdCount
+      ? "¿Para qué utilizan principalmente el internet en casa: streaming, trabajo, estudio o juegos?"
+      : "¿Cuántas personas utilizan el internet en casa?";
+    return "Gracias, entonces actualmente tienes " + knownProvider + " y pagas aproximadamente S/" + spendAmount.replace(",", ".") + " al mes. Tomo nota de esos datos para comparar opciones sin asumir que tienes problemas con el servicio. " + nextQuestion;
+  }
+
   if (mentionsExistingService && (mentionsPoorService || mentionsExpensiveService)) {
     const issue = mentionsPoorService && mentionsExpensiveService
       ? "el servicio actual está funcionando muy mal y además resulta caro"
