@@ -19,7 +19,7 @@
     {
       "binding": "DB",
       "database_name": "whatsapp-ai",
-      "database_id": "231befa6-91b9-42fb-84ca-c083465b38a4",
+      "database_id": "231be6af-91b9-42fb-84ca-c083465b38a4",
       "migrations_dir": "../../packages/db/migrations"
     },
     {
