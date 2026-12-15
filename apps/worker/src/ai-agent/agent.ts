@@ -100,7 +100,7 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   if (knownProvider && spendAmount && (mentionsExpensiveService || mentionsPoorService || mentionsRisingBill)) {
     const spend = "S/" + spendAmount!.replace(",", ".");
     const problem = mentionsPoorService
-      ? " y además me comentas que tienes problemas con el servicio"
+      ? " y además me comentas que el internet está lento"
       : mentionsRisingBill
         ? " y que el recibo ha ido aumentando"
         : " y quieres reducir ese gasto";
