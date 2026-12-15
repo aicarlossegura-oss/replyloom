@@ -75,8 +75,8 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   const knownProvider = customerThread.match(/\b(Movistar|Claro|WIN|MiFibra|Entel|Bitel)\b/i)?.[1];
   // Accept natural price phrasing in either order: "pago aprox. S/120",
   // "estoy pagando aproximadamente 120 soles", or "mi recibo es de S/120".
-  const spendMatch = customerThread.match(/(?:\b(?:pago|pagando|factura|recibo)\b.{0,35}?(?:S\/\s*)?(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:soles?)?|S\/\s*(\d{2,4}(?:[.,]\d{1,2})?))/i);
-  const spendAmount = spendMatch?.[1] ?? spendMatch?.[2];
+  const spendMatch = customerThread.match(/(?:\b(?:pago|pagando|factura|recibo)\b.{0,35}?(?:S\/\s*)?(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:soles?)?|\b(?:unos?|aprox(?:imadamente)?|alrededor de)\s*(?:S\/\s*)?(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:soles?)?|S\/\s*(\d{2,4}(?:[.,]\d{1,2})?))/i);
+  const spendAmount = spendMatch?.[1] ?? spendMatch?.[2] ?? spendMatch?.[3];
   const mentionsSlowInternet = /internet.{0,45}(?:lento|lent[oa]|señal|corta|falla)|(?:lento|lent[oa]).{0,45}internet/i.test(customerThread);
   const mentionsRisingBill = /(?:pago|pagando|factura|recibo).{0,50}(?:cada vez más|sube|aumenta|alto|caro)|(?:cada vez más|sube|aumenta).{0,40}(?:pago|factura|recibo)/i.test(customerThread);
   const mentionsExpensiveService = /\b(?:car[oa]|costos[oa]|muy caro|sale caro|pago mucho|pago demasiado|estoy pagando demasiado|me cobran demasiado|es demasiado)\b/i.test(customerThread);
