@@ -77,7 +77,7 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   const mentionsRisingBill = /(?:pago|pagando|factura|recibo).{0,50}(?:cada vez más|sube|aumenta|alto|caro)|(?:cada vez más|sube|aumenta).{0,40}(?:pago|factura|recibo)/i.test(fullThread);
   const mentionsExpensiveService = /\b(?:car[oa]|costos[oa]|muy caro|sale caro|pago mucho|pago demasiado|estoy pagando demasiado|me cobran demasiado|es demasiado)\b/i.test(fullThread);
   const mentionsHouseholdCount = /\b(?:somos|viven|vivimos|personas|usuarios)\b.{0,35}\b\d+\b|\b\d+\s+personas\b/i.test(fullThread);
-  if ((knownProvider || spendAmount) && (mentionsSlowInternet || mentionsRisingBill || mentionsExpensiveService)) {
+  if ((knownProvider || spendAmount) && (mentionsSlowInternet || mentionsRisingBill || mentionsExpensiveService) && !mentionsExistingService) {
     const facts = [
       knownProvider ? "actualmente tienes " + knownProvider : "",
       spendAmount ? "pagas aproximadamente S/" + spendAmount.replace(",", ".") : "",
