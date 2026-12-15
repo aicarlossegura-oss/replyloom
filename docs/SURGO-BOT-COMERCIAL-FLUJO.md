@@ -199,3 +199,69 @@ No enviar el mensaje de transferencia si la asignación no se completó. Si fall
 5. Pruebas unitarias, de integración y conversación; activar solo tras CI y despliegue verificados.
 
 Este documento define el comportamiento esperado; no significa que el bot esté ya desplegado o habilitado.
+
+
+## 11. Actualización operativa — evaluación temprana en paralelo
+
+Esta sección prevalece sobre el orden secuencial de preguntas descrito anteriormente. La prioridad es iniciar evaluación de cobertura/elegibilidad al comienzo, mientras el bot continúa calificando comercialmente.
+
+### Orden actualizado
+
+1. Verificar campaña y consentimiento de contacto ya registrado. Si falta consentimiento verificable, no iniciar contacto proactivo.
+2. Enviar bienvenida y confirmar interés.
+3. En el primer turno posterior a la confirmación, explicar la finalidad de la evaluación y solicitar autorización para tratar los datos necesarios.
+4. Solicitar dirección completa y, solo si el flujo específico del operador lo requiere, DNI. No solicitar DNI por defecto para todas las campañas ni antes de explicar su finalidad.
+5. En cuanto se reciban datos suficientes y exista autorización, crear/actualizar el caso de evaluación y notificar al back office inmediatamente; no esperar a que termine la calificación comercial.
+6. Continuar en paralelo con operador actual, gasto mensual, necesidades, cantidad de usuarios, tipo de paquete y preferencias.
+7. Asociar el resultado de cobertura/score/eligibilidad al mismo lead cuando llegue. El bot no declara aprobación ni cobertura por su cuenta.
+8. El asesor revisa evaluación + perfil comercial + catálogo vigente y toma el cierre. El bot puede seguir contestando preguntas de planes con información verificada, siempre que el modo humano no esté activo.
+
+### Mensaje de solicitud temprana
+
+"¡Perfecto! Para revisar qué opciones están disponibles en tu domicilio y qué promociones podrías solicitar, primero necesitamos iniciar una evaluación. ¿Nos autorizas a utilizar tu dirección y, si el operador lo requiere, tu número de DNI exclusivamente para esa evaluación?"
+
+Si acepta:
+- Dirección: "Compárteme la dirección donde deseas instalar el servicio con el mayor detalle posible: tipo y nombre de vía (avenida, calle, jirón o pasaje), número o lote, manzana si corresponde, urbanización/asociación/condominio, distrito, y si es edificio incluye torre, piso y departamento/interior. Añade una referencia para ubicarlo."
+- DNI: solicitarlo solo cuando la campaña/proceso del operador confirme que es obligatorio, explicando qué validación realizará el operador. No pedir fotografía del DNI ni datos adicionales no requeridos.
+- Si el cliente no autoriza o no desea compartir un dato, no presionar: continuar con preguntas no sensibles y ofrecer atención humana o el canal seguro aprobado para completar la evaluación.
+
+### Enrutamiento al back office
+
+- Disparador: dirección validada en formato mínimo y autorización registrada; DNI adjunto solo si el operador lo exige.
+- Crear tarea con lead_id, campaña, fecha/hora, datos estrictamente necesarios, estado `pending_evaluation` y fuente de consentimiento.
+- Evitar duplicados: una evaluación abierta por lead + campaña + dirección; actualizar la existente si el cliente corrige datos.
+- Estados: `pending_data`, `ready_for_backoffice`, `submitted`, `in_review`, `approved`, `rejected`, `needs_more_info`, `expired`.
+- Registrar quién envió la evaluación, fecha/hora, respuesta del back office y evidencia. No inventar score ni resultado.
+- El CRM debe mostrar la evaluación como tarea independiente y permitir al asesor trabajarla mientras la conversación continúa.
+- Notificar al asesor/back office sin publicar DNI o dirección completa en canales de notificación no autorizados.
+- Si el sistema de envío al back office no está integrado, marcar la tarea como `ready_for_backoffice` y mostrarla en una cola visible; no decirle al cliente que ya fue enviada.
+
+### Continuación del cuestionario durante la evaluación
+
+Después de registrar la solicitud, el bot puede preguntar, una por una:
+1. "¿Con qué operador tienes internet actualmente?"
+2. "¿Cuánto pagas aproximadamente al mes?"
+3. "¿Qué te gustaría mejorar: velocidad, estabilidad, alcance del Wi-Fi o precio? Puedes elegir varias."
+4. "¿Cuántas personas suelen conectarse y para qué lo usan?"
+5. "¿Buscas solo internet o también TV/telefonía?"
+
+No volver a pedir información ya proporcionada. Si el cliente formula una pregunta sobre planes, responder desde catálogo y solo con datos confirmados; si la oferta está pendiente de vigencia o correspondencia, indicar que se está verificando.
+
+### Privacidad y seguridad de la evaluación temprana
+
+- Registrar el consentimiento específico para la evaluación, separado del consentimiento de contacto comercial.
+- Informar responsable/finalidad y limitar acceso a personal autorizado; aplicar retención y eliminación conforme a la política de SURGO y normativa aplicable.
+- No incluir DNI en mensajes de WhatsApp salientes, resúmenes generales, logs de aplicación ni notificaciones sin control de acceso.
+- Preferir un formulario o canal seguro autenticado para el DNI cuando el operador y la operación lo permitan. Si se captura en chat, aplicar controles de acceso, cifrado y enmascaramiento en vistas y logs.
+- Dirección y DNI son datos personales; la captura temprana debe ser proporcional, necesaria y autorizada.
+
+### Pruebas adicionales
+
+- Tras un "sí, me interesa", el bot solicita autorización de evaluación en el siguiente turno, no después de completar todo el cuestionario.
+- Al recibir dirección y consentimiento, crea la tarea de evaluación y continúa con operador/gasto/necesidades sin bloquear el chat.
+- No solicita DNI en campañas o procesos que no lo requieren.
+- Si la dirección está incompleta, pregunta únicamente el componente faltante (por ejemplo, número, urbanización o departamento).
+- Si el cliente ya proporcionó dirección o DNI en un mensaje anterior, no vuelve a solicitarlos; verifica solo si están completos y autorizados.
+- Si el cliente rechaza la evaluación, continúa la conversación sin presión y no crea una tarea con datos sensibles.
+- El bot no afirma "evaluación enviada" hasta que el sistema confirme el envío real al back office.
+
