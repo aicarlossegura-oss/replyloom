@@ -104,7 +104,7 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
       : mentionsRisingBill
         ? " y que el recibo ha ido aumentando"
         : " y quieres reducir ese gasto";
-    return "Entiendo. Actualmente tienes " + knownProvider + " y pagas aproximadamente " + spend + " al mes" + problem + ". Vamos a comparar alternativas de fibra que puedan ajustarse mejor, sin prometer un ahorro hasta confirmar una oferta vigente. Para recomendarte algo adecuado, ¿cuántas personas utilizan el internet en casa y para qué lo usan principalmente?";
+    return "Entiendo. Actualmente tienes " + knownProvider + " y pagas aproximadamente " + spend + " al mes" + problem + ". Vamos a comparar alternativas de fibra que puedan ajustarse mejor, sin prometer un ahorro hasta confirmar una oferta vigente. Para recomendarte algo adecuado, ¿cuántas personas utilizan el internet en casa? ¿Y para qué lo usan principalmente?";
   }
   if (mentionsExistingService && (mentionsPoorService || mentionsExpensiveService)) {
     const issue = mentionsPoorService && mentionsExpensiveService
