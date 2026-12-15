@@ -38,7 +38,7 @@ function LoginPage() {
       await login({ data: { ...data, inviteId } })
       navigate({ to: "/inbox" })
     } catch (err: any) {
-      toast.error(err?.message ?? "Login failed")
+      toast.error(err?.message ?? "No se pudo iniciar sesión. Verifica tus datos.")
     }
   }
 
@@ -46,10 +46,10 @@ function LoginPage() {
     <div>
       <div className="mb-6 text-center">
         <h1 className="mb-1 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
-          Welcome back
+          Bienvenido a SURGO
         </h1>
         <p className="text-sm text-muted-foreground">
-          Sign in to your Replyloom workspace
+          Ingresa a tu plataforma de gestión comercial
         </p>
       </div>
 
@@ -57,16 +57,16 @@ function LoginPage() {
         type="button"
         variant="outline"
         disabled
-        title="Google sign-in is coming soon"
+        title="El acceso con Google estará disponible próximamente"
         className="mb-4 w-full gap-3 rounded-full"
       >
         <GoogleIcon className="text-lg" />
-        Continue with Google
+        Continuar con Google
       </Button>
 
       <div className="relative mb-6 flex items-center">
         <div className="grow border-t border-border" />
-        <span className="px-4 text-sm text-muted-foreground">or</span>
+        <span className="px-4 text-sm text-muted-foreground">o ingresa con tu correo</span>
         <div className="grow border-t border-border" />
       </div>
 
@@ -77,12 +77,12 @@ function LoginPage() {
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email</FormLabel>
+                <FormLabel>Correo electrónico</FormLabel>
                 <FormControl>
                   <Input
                     id="email"
                     type="email"
-                    placeholder="you@example.com"
+                    placeholder="usuario@surgo.net.pe"
                     {...field}
                   />
                 </FormControl>
@@ -95,7 +95,7 @@ function LoginPage() {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Password</FormLabel>
+                <FormLabel>Contraseña</FormLabel>
                 <FormControl>
                   <Input
                     id="password"
@@ -114,11 +114,11 @@ function LoginPage() {
             disabled={form.formState.isSubmitting}
             className="mt-1 w-full rounded-full bg-gradient-to-b from-primary to-primary/80 py-3.5 shadow-sm hover:opacity-90 active:scale-[0.98]"
           >
-            {form.formState.isSubmitting ? "Signing in..." : "Sign in"}
+            {form.formState.isSubmitting ? "Ingresando..." : "Iniciar sesión"}
           </Button>
 
           <p className="mt-1 text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{" "}
+            ¿Aún no tienes una cuenta?{" "}
             <a
               href={inviteId ? `/signup?inviteId=${inviteId}` : "/signup"}
               className="font-semibold text-foreground hover:underline"
