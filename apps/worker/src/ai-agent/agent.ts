@@ -173,6 +173,23 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
  * Returns a blocked/grounded/cached result — callers (WhatsApp auto-reply,
  * HTTP integrations) just send `reply.text` if present.
  */
+/**
+ * Recover provider and monthly spend after Marcela asks for those details.
+ * Runs before RAG/generation so the model cannot erase conversational continuity.
+ */
+export function buildProviderAndSpendContinuityReply(message: string, thread = ""): string | null {
+  const askedProviderAndSpend = /(?:proveedor|empresa).{0,100}(?:pagas|pago|mensual|cu[aá]nto)|(?:pagas|pago|mensual|cu[aá]nto).{0,100}(?:proveedor|empresa)/i.test(thread);
+  if (!askedProviderAndSpend) return null;
+  const customerText = [...(thread + "\nCustomer: " + message).matchAll(/(?:^|\n)Customer:\s*([\s\S]*?)(?=\n(?:Customer|Agent):|$)/gi)].map((match) => match[1]).join("\n");
+  const provider = customerText.match(/\b(Movistar|Claro|WIN|MiFibra|Entel|Bitel|Starlink|DIRECTV|DFibra|DiFibra|Newix|Fibra Más|Fiber Pro|Magic)\b/i)?.[1];
+  const spendMatch = customerText.match(/(?:\b(?:pago|pagando|factura|recibo)\b.{0,35}?(?:S\/\s*)?(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:soles?)?|S\/\s*(\d{2,4}(?:[.,]\d{1,2})?))/i);
+  const spend = spendMatch?.[1] ?? spendMatch?.[2];
+  if (!provider || !spend) return null;
+  const amount = spend.replace(",", ".");
+  const askedHousehold = /\b(?:cu[aá]ntas? personas|cu[aá]ntos? usuarios|cu[aá]ntos? viven)\b/i.test(thread);
+  const next = askedHousehold ? "¿Para qué utilizan principalmente el internet en casa: trabajo, estudio, streaming o juegos?" : "¿Cuántas personas utilizan el internet en casa?";
+  return "Gracias, ya tengo esos datos: actualmente tienes " + provider + " y pagas S/" + amount + " al mes. Los tomo en cuenta para comparar las alternativas. " + next;
+}
 export async function handleAgentMessage(
   env: AgentEnv,
   config: AgentConfig,
@@ -216,6 +233,12 @@ export async function handleAgentMessage(
     ? (input.previewThread ?? "").slice(-MAX_THREAD_CHARS)
     : input.conversationId ? await loadConversationThread(env, input, THREAD_MESSAGE_LIMIT) : "";
   const query = thread ? `${thread}\n\n${message}` : message;
+
+  // Deterministic continuity: preserve the provider and bill answer before RAG.
+  const providerAndSpendReply = buildProviderAndSpendContinuityReply(message, thread);
+  if (providerAndSpendReply) {
+    return { text: redactSensitive(providerAndSpendReply), usedTools: [], usedContext: [], blocked: false, cached: false };
+  }
 
   // ── 2) Parallel Guardrail Gate, Tool Lookup, and RAG Context Retrieval for minimum latency ──
   const [gate, workspaceTools, context] = await Promise.all([
