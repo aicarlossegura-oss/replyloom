@@ -77,8 +77,8 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   // "estoy pagando aproximadamente 120 soles", or "mi recibo es de S/120".
   // A budget ceiling (e.g. "mi presupuesto es S/70") is not the customer's current bill.
   // Only capture an amount tied to an actual payment, invoice or receipt.
-  const spendMatch = customerThread.match(/\b(?:pago|pagando|factura|recibo)\b.{0,45}?(?:S\/\s*)?(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:soles?)?/i);
-  const spendAmount = spendMatch?.[1];
+  const spendMatch = customerThread.match(/\b(?:pago|pagando|factura|recibo)\b.{0,60}?(?:S\/\s*)?(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:soles?)?|S\/\s*(\d{2,4}(?:[.,]\d{1,2})?).{0,45}\b(?:que\s+)?pago\b/i);
+  const spendAmount = spendMatch?.[1] ?? spendMatch?.[2];
   const mentionsSlowInternet = /internet.{0,45}(?:lento|lent[oa]|señal|corta|falla)|(?:lento|lent[oa]).{0,45}internet/i.test(customerThread);
   const mentionsRisingBill = /(?:pago|pagando|factura|recibo).{0,50}(?:cada vez más|sube|aumenta|alto|caro)|(?:cada vez más|sube|aumenta).{0,40}(?:pago|factura|recibo)/i.test(customerThread);
   const mentionsExpensiveService = /\b(?:car[oa]|costos[oa]|muy caro|sale caro|pago mucho|pago demasiado|estoy pagando demasiado|me cobran demasiado|es demasiado)\b/i.test(customerThread);
