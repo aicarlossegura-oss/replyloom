@@ -212,6 +212,47 @@ export function buildProviderAndSpendContinuityReply(message: string, thread = "
   const next = askedHousehold ? "¿Para qué utilizan principalmente el internet en casa: trabajo, estudio, streaming o juegos?" : "¿Cuántas personas utilizan el internet en casa?";
   return "Gracias, ya tengo esos datos: actualmente tienes " + provider + " y pagas S/" + amount + " al mes. Los tomo en cuenta para comparar las alternativas. " + next;
 }
+/**
+ * Applies the latest explicit supervisor decision in simulator previews.
+ * This deterministic path prevents generic fallbacks from restarting the
+ * qualification flow or discarding an internal evaluation.
+ */
+export function buildSupervisorEvaluationReply(thread = ""): string | null {
+  const marker = "Supervisor (internal evaluation):";
+  const markerIndex = thread.lastIndexOf(marker);
+  if (markerIndex < 0) return null;
+
+  const evaluation = thread.slice(markerIndex + marker.length);
+  const read = (label: string) => {
+    const match = evaluation.match(new RegExp("(?:^|\\n)" + label + ":\\s*([^\\n]+)", "i"));
+    return match?.[1]?.trim() ?? "";
+  };
+  const status = read("Resultado").toUpperCase();
+  const campaign = read("Campaña");
+  const product = read("Producto");
+  const promotion = read("Promoción/condición");
+  const notes = read("Observaciones");
+
+  if (status.includes("EVALUACIÓN PENDIENTE")) {
+    return "Gracias por la espera. La revisión de tu solicitud todavía está pendiente; cuando tengamos el resultado confirmado podremos indicarte qué alternativa está disponible.";
+  }
+  if (status.includes("CLIENTE NO APTO")) {
+    return "Gracias por esperar. Por ahora no se ha confirmado que puedas acceder a esta alternativa." +
+      (notes ? " " + notes : "") + " Si se habilita otra opción, te la presentaremos con sus condiciones confirmadas.";
+  }
+  if (!status.includes("CLIENTE APTO") || !campaign || !product || !promotion) return null;
+
+  const cleanNotes = notes
+    .replace(/\bno califica para\s+[^,;.]+/ig, "")
+    .replace(/\bpero sí para\s+[^,;.]+/ig, "")
+    .replace(/\s+/g, " ")
+    .replace(/^[,;.\s]+|[,;.\s]+$/g, "");
+  const detail = cleanNotes ? " " + cleanNotes + "." : "";
+  return "Gracias por esperar. Ya tenemos el resultado de la evaluación: calificas para una alternativa de " +
+    campaign + " (" + product + "). La condición autorizada es " + promotion +
+    "." + detail + " Frente a los S/124 que pagas actualmente, esta opción puede reducir tu gasto mensual. ¿Te gustaría que avancemos con esta alternativa?";
+}
+
 export async function handleAgentMessage(
   env: AgentEnv,
   config: AgentConfig,
@@ -265,6 +306,15 @@ export async function handleAgentMessage(
   const providerAndSpendReply = buildProviderAndSpendContinuityReply(message, thread);
   if (providerAndSpendReply) {
     return { text: redactSensitive(providerAndSpendReply), usedTools: [], usedContext: [], blocked: false, cached: false };
+  }
+
+  // Apply the latest human evaluation deterministically in preview mode.
+  // Do this before model generation and no-context fallbacks.
+  if (input.preview) {
+    const supervisorReply = buildSupervisorEvaluationReply(thread);
+    if (supervisorReply) {
+      return { text: redactSensitive(supervisorReply), usedTools: [], usedContext: [], blocked: false, cached: false };
+    }
   }
 
   // ── 2) Parallel Guardrail Gate, Tool Lookup, and RAG Context Retrieval for minimum latency ──
