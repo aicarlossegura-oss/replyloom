@@ -75,8 +75,10 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
   const knownProvider = customerThread.match(/\b(Movistar|Claro|WIN|MiFibra|Entel|Bitel)\b/i)?.[1];
   // Accept natural price phrasing in either order: "pago aprox. S/120",
   // "estoy pagando aproximadamente 120 soles", or "mi recibo es de S/120".
-  const spendMatch = customerThread.match(/(?:\b(?:pago|pagando|factura|recibo)\b.{0,35}?(?:S\/\s*)?(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:soles?)?|\b(?:unos?|aprox(?:imadamente)?|alrededor de)\s*(?:S\/\s*)?(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:soles?)?|S\/\s*(\d{2,4}(?:[.,]\d{1,2})?))/i);
-  const spendAmount = spendMatch?.[1] ?? spendMatch?.[2] ?? spendMatch?.[3];
+  // A budget ceiling (e.g. "mi presupuesto es S/70") is not the customer's current bill.
+  // Only capture an amount tied to an actual payment, invoice or receipt.
+  const spendMatch = customerThread.match(/\b(?:pago|pagando|factura|recibo)\b.{0,45}?(?:S\/\s*)?(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:soles?)?/i);
+  const spendAmount = spendMatch?.[1];
   const mentionsSlowInternet = /internet.{0,45}(?:lento|lent[oa]|señal|corta|falla)|(?:lento|lent[oa]).{0,45}internet/i.test(customerThread);
   const mentionsRisingBill = /(?:pago|pagando|factura|recibo).{0,50}(?:cada vez más|sube|aumenta|alto|caro)|(?:cada vez más|sube|aumenta).{0,40}(?:pago|factura|recibo)/i.test(customerThread);
   const mentionsExpensiveService = /\b(?:car[oa]|costos[oa]|muy caro|sale caro|pago mucho|pago demasiado|estoy pagando demasiado|me cobran demasiado|es demasiado)\b/i.test(customerThread);
@@ -110,7 +112,11 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
         : " y quieres reducir ese gasto";
     return "Entiendo. Actualmente tienes " + knownProvider + " y pagas aproximadamente " + spend + " al mes" + problem + ". Vamos a comparar alternativas de fibra que puedan ajustarse mejor, sin prometer un ahorro hasta confirmar una oferta vigente. Para recomendarte algo adecuado, ¿cuántas personas utilizan el internet en casa? ¿Y para qué lo usan principalmente?";
   }
-  if (knownProvider && spendAmount && !mentionsPoorService && !mentionsExpensiveService && !mentionsRisingBill) {
+  const explicitlyNamesCurrentProvider = new RegExp(
+    String.raw`\\b(?:tengo|tenemos|actualmente|mi proveedor es|mi servicio es|estoy con)\\b.{0,45}\\b${knownProvider ? knownProvider.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\  if (knownProvider && spendAmount && !mentionsPoorService && !mentionsExpensiveService && !mentionsRisingBill) {") : "(?!)"}\\b`,
+    "i",
+  ).test(customerThread);
+  if (knownProvider && explicitlyNamesCurrentProvider && spendAmount && !mentionsPoorService && !mentionsExpensiveService && !mentionsRisingBill) {
     const nextQuestion = mentionsHouseholdCount
       ? "¿Para qué utilizan principalmente el internet en casa: streaming, trabajo, estudio o juegos?"
       : "¿Cuántas personas utilizan el internet en casa?";
