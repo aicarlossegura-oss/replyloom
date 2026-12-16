@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start"
 import { env } from "cloudflare:workers"
-import { applySafeMediaHeaders, createDb, and, eq, conversations, contacts, member } from "@workspace/db"
+import { applySafeMediaHeaders, createDb, and, eq, sql, conversations, contacts, member } from "@workspace/db"
 import { getCurrentUser, requireCurrentPermission } from "./auth"
 import { callEngine, readEngineJson } from "./wa-engine"
 
