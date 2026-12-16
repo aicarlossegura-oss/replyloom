@@ -186,7 +186,7 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
 export function buildProviderAndSpendContinuityReply(message: string, thread = ""): string | null {
   const askedProviderAndSpend = /(?:proveedor|empresa).{0,100}(?:pagas|pago|mensual|cu[aá]nto)|(?:pagas|pago|mensual|cu[aá]nto).{0,100}(?:proveedor|empresa)/i.test(thread);
   if (!askedProviderAndSpend) return null;
-  const customerText = [...(thread + "\nCustomer: " + message).matchAll(/(?:^|\n)Customer:\s*([\s\S]*?)(?=\n(?:Customer|Agent):|$)/gi)].map((match) => match[1]).join("\n");
+  const customerText = message;
   const provider = customerText.match(/\b(Movistar|Claro|WIN|MiFibra|Entel|Bitel|Starlink|DIRECTV|DFibra|DiFibra|Newix|Fibra Más|Fiber Pro|Magic)\b/i)?.[1];
   const spendMatch = customerText.match(/(?:\b(?:pago|pagando|factura|recibo)\b.{0,35}?(?:S\/\s*)?(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:soles?)?|S\/\s*(\d{2,4}(?:[.,]\d{1,2})?))/i);
   const spend = spendMatch?.[1] ?? spendMatch?.[2];
