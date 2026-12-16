@@ -225,6 +225,13 @@
       "when": 1797460000000,
       "tag": "0034_surgo_erp_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "6",
+      "when": 1797463600000,
+      "tag": "0035_surgo_erp_crm",
+      "breakpoints": true
     }
   ]
 }
