@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseToolArgs, correctRepeatedDistrictQuestion, buildNoContextPreviewReply, isSafeContextualPreviewReply } from "../agent";
+import { parseToolArgs, correctRepeatedDistrictQuestion, buildNoContextPreviewReply, buildDniConsentContinuationReply, isSafeContextualPreviewReply } from "../agent";
 
 describe("parseToolArgs", () => {
   it("passes objects through", () => {
@@ -43,6 +43,35 @@ describe("correctRepeatedDistrictQuestion", () => {
   it("does not alter replies that do not repeat the district question", () => {
     const reply = "Los planes vigentes deben confirmarse en el catálogo.";
     expect(correctRepeatedDistrictQuestion(reply, "Soy de Carabayllo, Lima.")).toBe(reply);
+  });
+});
+
+describe("buildDniConsentContinuationReply", () => {
+  it("acknowledges an 8-digit DNI after it was requested and asks consent without restarting", () => {
+    const thread = [
+      "[Previous messages]",
+      "Customer: Tengo Movistar y pago S/124; somos 4 y lo usamos para estudios y trabajo.",
+      "Agent: ¿En qué distrito sería la instalación?",
+      "Customer: Vivo en Los Olivos.",
+      "Agent: ¿Me indicas la avenida y el número exactos?",
+      "Customer: Avenida Angélica Gamarra 1245.",
+      "Agent: Para validar cobertura y elegibilidad, necesito tu DNI de 8 dígitos. ¿Me autorizas a utilizarlo para esa evaluación?",
+    ].join("\n");
+    const reply = buildDniConsentContinuationReply("12478569", thread);
+    expect(reply).toContain("ya recibí el número");
+    expect(reply).toContain("dirección que me compartiste");
+    expect(reply).toMatch(/¿me autorizas/i);
+    expect(reply).not.toContain("¿cuántas personas");
+    expect(reply).not.toContain("Movistar y pagas");
+    expect(reply).not.toContain("cobertura confirmada");
+  });
+
+  it("does not treat an eight-digit number as DNI unless Marcela requested it and an address exists", () => {
+    expect(buildDniConsentContinuationReply("12478569", "Customer: Hola")).toBeNull();
+    expect(buildDniConsentContinuationReply(
+      "12478569",
+      "Agent: ¿Me compartes tu DNI de 8 dígitos?"
+    )).toBeNull();
   });
 });
 
