@@ -13,15 +13,20 @@ Aplicación independiente del CRM de WhatsApp/Marcela. Este proyecto reúne en u
 
 ## Estado actual
 
-La primera interfaz navegable está en `index.html`. Es un prototipo visual funcional para revisar la arquitectura y navegación. Los indicadores aparecen vacíos deliberadamente: todavía no existe backend, base de datos ni lógica transaccional conectada. No usar para registrar operaciones reales.
+- La interfaz navegable inicial está en `index.html`.
+- Se incorporó la primera base de datos lógica en `packages/db/src/schema/erp.ts` y su migración `packages/db/migrations/0034_surgo_erp_foundation.sql`.
+- El modelo incluye departamentos, colaboradores, contratos, asistencia, permisos/vacaciones, periodos y conceptos de planilla, plan contable, asientos y líneas contables, cuentas financieras, movimientos de caja, presupuestos y auditoría.
+- Todas las entidades operativas están aisladas por espacio de trabajo/empresa. Los importes se almacenan como enteros en unidades monetarias menores para evitar errores de punto flotante.
+- Los indicadores de la interfaz siguen vacíos deliberadamente: aún no hay servicios de aplicación ni conexión transaccional desde la interfaz a estas tablas. No usar para registrar operaciones reales.
 
 ## Próximas etapas
 
-1. Definir e implementar modelo de datos multiempresa y autenticación.
-2. Construir CRUD de colaboradores y estructura organizacional.
-3. Construir contabilidad operativa y catálogo de cuentas.
-4. Construir tesorería, caja, bancos y presupuestos.
-5. Integrar dashboard con datos reales, reportes, roles y auditoría.
-6. Pruebas automatizadas y despliegue cuando se decida el entorno.
+1. Implementar autenticación, permisos y contexto de empresa para el ERP.
+2. Construir servicios y CRUD de colaboradores, departamentos y contratos.
+3. Implementar asistencia, permisos, vacaciones y flujo de aprobaciones.
+4. Construir contabilidad operativa, validación de partida doble y catálogo de cuentas.
+5. Construir tesorería, caja, bancos, conciliación y presupuestos.
+6. Conectar el dashboard a consultas reales y generar reportes auditables.
+7. Ejecutar pruebas automatizadas y preparar despliegue cuando se decida el entorno.
 
 La aplicación se mantiene separada del producto de WhatsApp/Marcela.
