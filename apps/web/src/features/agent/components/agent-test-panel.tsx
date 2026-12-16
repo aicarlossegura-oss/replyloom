@@ -31,7 +31,9 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
     onSuccess: (result, variables) => {
       setTurns((current) => [
         ...current,
-        { role: "customer", text: variables.message },
+        ...(variables.message.startsWith("Continúa la atención con la evaluación interna")
+          ? []
+          : [{ role: "customer" as const, text: variables.message }]),
         { role: "marcela", text: result.text || "(sin respuesta)" },
       ])
       setMessage("")
