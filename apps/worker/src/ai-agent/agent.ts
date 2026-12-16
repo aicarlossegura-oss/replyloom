@@ -183,6 +183,22 @@ export function buildNoContextPreviewReply(message: string, thread = ""): string
  * Recover provider and monthly spend after Marcela asks for those details.
  * Runs before RAG/generation so the model cannot erase conversational continuity.
  */
+/**
+ * Continue the coverage-validation flow when the customer supplies the DNI
+ * after Marcela explicitly requested it and the exact installation address
+ * is already present. Ask consent before using the personal data.
+ */
+export function buildDniConsentContinuationReply(message: string, thread = ""): string | null {
+  const dni = message.trim().match(/^(?:(?:mi\s+)?dni\s*(?:es|:)?\s*)?(\d{8})$/i);
+  if (!dni) return null;
+  const lastAgentMessage = [...thread.matchAll(/(?:^|\n)Agent:\s*([^\n]+)/g)].at(-1)?.[1] ?? "";
+  const agentAskedDni = /\bDNI\b/i.test(lastAgentMessage) &&
+    /(?:8\s*d[ií]gitos|n[uú]mero|compartir|indicas)/i.test(lastAgentMessage);
+  const hasAddress = /(?:av\.?|avenida|calle|jr\.?|jir[oó]n|pasaje|psje\.?)\s+[^,\n]{2,70}\s+\d{1,5}/i.test(thread);
+  if (!agentAskedDni || !hasAddress) return null;
+  return "Gracias, ya recibí el número. También conservo la dirección que me compartiste. Antes de utilizar estos datos, ¿me autorizas a enviarlos al operador únicamente para revisar la cobertura y las condiciones de elegibilidad de tu servicio?";
+}
+
 export function buildProviderAndSpendContinuityReply(message: string, thread = ""): string | null {
   const askedProviderAndSpend = /(?:proveedor|empresa).{0,100}(?:pagas|pago|mensual|cu[aá]nto)|(?:pagas|pago|mensual|cu[aá]nto).{0,100}(?:proveedor|empresa)/i.test(thread);
   if (!askedProviderAndSpend) return null;
@@ -241,6 +257,11 @@ export async function handleAgentMessage(
   const query = thread ? `${thread}\n\n${message}` : message;
 
   // Deterministic continuity: preserve the provider and bill answer before RAG.
+  const dniConsentReply = buildDniConsentContinuationReply(message, thread);
+  if (dniConsentReply) {
+    return { text: redactSensitive(dniConsentReply), usedTools: [], usedContext: [], blocked: false, cached: false };
+  }
+
   const providerAndSpendReply = buildProviderAndSpendContinuityReply(message, thread);
   if (providerAndSpendReply) {
     return { text: redactSensitive(providerAndSpendReply), usedTools: [], usedContext: [], blocked: false, cached: false };
