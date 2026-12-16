@@ -8,7 +8,9 @@ import { Loader2Icon, SendIcon, SparklesIcon, RotateCcwIcon } from "lucide-react
 import { getAgentConfig, testAgentReply } from "@/features/agent/hooks/use-agent"
 import type { AgentReplyResult } from "@/features/agent/hooks/use-agent"
 
-type PreviewTurn = { role: "customer" | "marcela"; text: string }
+type PreviewTurn = { role: "customer" | "marcela" | "supervisor"; text: string }
+
+type EvaluationStatus = "apto" | "no_apto" | "pendiente"
 
 export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
   const configQuery = useQuery({
@@ -18,6 +20,11 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
   })
   const [message, setMessage] = useState("")
   const [turns, setTurns] = useState<PreviewTurn[]>([])
+  const [evaluationStatus, setEvaluationStatus] = useState<EvaluationStatus>("pendiente")
+  const [evaluationCampaign, setEvaluationCampaign] = useState("WIN")
+  const [evaluationProduct, setEvaluationProduct] = useState("Internet hogar fibra")
+  const [evaluationOffer, setEvaluationOffer] = useState("")
+  const [evaluationNotes, setEvaluationNotes] = useState("")
   const testMutation = useMutation({
     mutationFn: (input: { message: string; previewThread: string }) =>
       testAgentReply({ data: { workspaceId, message: input.message, preview: true, previewThread: input.previewThread } }),
@@ -34,7 +41,7 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
 
   function run() {
     if (!canRun) return
-    const transcript = turns.map((turn) => `${turn.role === "customer" ? "Customer" : "Agent"}: ${turn.text}`).join("\n")
+    const transcript = turns.map((turn) => `${turn.role === "customer" ? "Customer" : turn.role === "supervisor" ? "Supervisor (internal evaluation)" : "Agent"}: ${turn.text}`).join("\n")
     testMutation.mutate({ message: message.trim(), previewThread: transcript })
   }
 
@@ -51,10 +58,10 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <SparklesIcon className="size-4 text-primary" />
-              <h2 className="text-lg font-semibold">Try it</h2>
+              <h2 className="text-lg font-semibold">Simulador de Marcela</h2>
             </div>
             <p className="text-sm text-muted-foreground">
-              Prueba una conversación completa con Marcela y la base de conocimiento.
+              Chat de prueba con intervención interna de evaluación SURGO.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={reset} disabled={turns.length === 0 && !message}>
@@ -63,16 +70,36 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
         </div>
 
         {turns.length > 0 && (
-          <div className="flex flex-col gap-2 rounded-xl border border-border p-3">
+          <div className="flex min-h-[360px] flex-col gap-3 rounded-xl border border-border bg-muted/20 p-3">
             {turns.map((turn, index) => (
-              <div key={index} className={turn.role === "customer" ? "ml-8 rounded-lg bg-muted p-3" : "mr-8 rounded-lg border bg-background p-3"}>
-                <p className="mb-1 text-xs font-semibold text-muted-foreground">{turn.role === "customer" ? "Cliente" : "Marcela"}</p>
+              <div key={index} className={turn.role === "customer" ? "ml-8 max-w-[85%] self-end rounded-2xl rounded-br-sm bg-primary/10 p-3" : turn.role === "supervisor" ? "mx-auto w-full max-w-[95%] rounded-lg border border-amber-500/40 bg-amber-500/10 p-3" : "mr-8 max-w-[85%] self-start rounded-2xl rounded-bl-sm border bg-background p-3"}>
+                <p className="mb-1 text-xs font-semibold text-muted-foreground">{turn.role === "customer" ? "Cliente" : turn.role === "supervisor" ? "Evaluación interna · SURGO (no visible al cliente)" : "Marcela"}</p>
                 <p className="whitespace-pre-wrap text-sm">{turn.text}</p>
               </div>
             ))}
             {testMutation.data && <ReplyMeta result={testMutation.data} />}
           </div>
         )}
+
+        <section className="rounded-xl border border-border p-3">
+          <div className="mb-2 flex items-center justify-between gap-2"><h3 className="text-sm font-semibold">Intervención del supervisor</h3><Badge variant="outline">Solo interno</Badge></div>
+          <p className="mb-3 text-xs text-muted-foreground">Registra aquí el resultado que obtuviste del operador. Marcela lo recibirá como contexto interno y continuará el mismo chat.</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className="flex flex-col gap-1 text-xs font-medium">Resultado de evaluación<select className="h-9 rounded-md border bg-background px-2 text-sm" value={evaluationStatus} onChange={(e) => setEvaluationStatus(e.target.value as EvaluationStatus)}><option value="pendiente">Pendiente de evaluación</option><option value="apto">Apto</option><option value="no_apto">No apto</option></select></label>
+            <label className="flex flex-col gap-1 text-xs font-medium">Campaña / operador<select className="h-9 rounded-md border bg-background px-2 text-sm" value={evaluationCampaign} onChange={(e) => setEvaluationCampaign(e.target.value)}><option>WIN</option><option>MiFibra</option><option>Claro Hogar</option></select></label>
+            <label className="flex flex-col gap-1 text-xs font-medium">Producto o plan<input className="h-9 rounded-md border bg-background px-2 text-sm" value={evaluationProduct} onChange={(e) => setEvaluationProduct(e.target.value)} placeholder="Ej. Fibra 600 Mbps" /></label>
+            <label className="flex flex-col gap-1 text-xs font-medium">Promoción / condición autorizada<input className="h-9 rounded-md border bg-background px-2 text-sm" value={evaluationOffer} onChange={(e) => setEvaluationOffer(e.target.value)} placeholder="Ej. S/69.90 por 6 meses" /></label>
+          </div>
+          <label className="mt-2 flex flex-col gap-1 text-xs font-medium">Observaciones para Marcela<textarea className="min-h-16 rounded-md border bg-background p-2 text-sm" value={evaluationNotes} onChange={(e) => setEvaluationNotes(e.target.value)} placeholder="Motivo de rechazo, condiciones, cobertura, restricciones..." /></label>
+          <Button className="mt-3" variant="secondary" disabled={testMutation.isPending || !evaluationProduct.trim()} onClick={() => {
+            const statusText = evaluationStatus === "apto" ? "CLIENTE APTO" : evaluationStatus === "no_apto" ? "CLIENTE NO APTO" : "EVALUACIÓN PENDIENTE"
+            const detail = [`Resultado: ${statusText}`, `Campaña: ${evaluationCampaign}`, `Producto: ${evaluationProduct}`, evaluationOffer ? `Promoción/condición: ${evaluationOffer}` : "", evaluationNotes ? `Observaciones: ${evaluationNotes}` : ""].filter(Boolean).join("\n")
+            const internalMessage = `INSTRUCCIÓN INTERNA DEL SUPERVISOR — no mostrar literalmente al cliente. Usa este resultado para continuar el mismo hilo, explica al cliente únicamente la conclusión y condiciones autorizadas, y formula el siguiente paso comercial.\n${detail}`
+            const transcript = turns.map((turn) => `${turn.role === "customer" ? "Customer" : turn.role === "supervisor" ? "Supervisor (internal evaluation)" : "Agent"}: ${turn.text}`).join("\n")
+            testMutation.mutate({ message: "Continúa la atención con la evaluación interna registrada por el supervisor.", previewThread: [transcript, `Supervisor (internal evaluation): ${internalMessage}`].filter(Boolean).join("\n") })
+            setTurns((current) => [...current, { role: "supervisor", text: detail }])
+          }}><SendIcon className="size-4" /> Enviar evaluación a Marcela</Button>
+        </section>
 
         <div className="flex gap-2">
           <Input
