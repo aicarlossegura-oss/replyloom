@@ -9,10 +9,17 @@ import { TtlCache } from "../ttl-cache";
 export const ACTIVE_GENERATOR_MODEL = "openai/gpt-oss-120b";
 
 /** Map legacy generator model ids to the active Groq model. */
-export function normalizeModelId(_model: string): string {
-  // SURGO runs its main response generation on Groq GPT-OSS 120B.
-  // Ignore legacy/workspace overrides so the active provider cannot drift.
-  return ACTIVE_GENERATOR_MODEL;
+export function normalizeModelId(model: string): string {
+  // Keep unrelated model identifiers (including embeddings) unchanged.
+  // Only migrate the deprecated Llama 3.1 ids used by older workspaces.
+  if (
+    model === "@cf/meta/infire-llama-3.1-8b-instruct" ||
+    model === "@cf/meta/llama-3.1-8b-instruct" ||
+    model === "@cf/google/gemma-4-26b-a4b-it"
+  ) {
+    return ACTIVE_GENERATOR_MODEL;
+  }
+  return model;
 }
 
 export function normalizeClassifierModelId(_model: string): string {
@@ -73,7 +80,7 @@ async function loadAgentConfigUncached(env: AgentEnv, workspaceId: string): Prom
         ...parsed,
         models: {
           classifier: normalizeClassifierModelId(parsed.models.classifier),
-          generator: normalizeModelId(parsed.models.generator),
+          generator: ACTIVE_GENERATOR_MODEL,
           embedding: normalizeModelId(parsed.models.embedding),
         },
       };
@@ -123,7 +130,7 @@ async function buildAgentConfig(env: AgentEnv, workspaceId: string): Promise<Age
       replyInGroups: row?.replyInGroups ?? defaultConfig.replyInGroups,
       models: {
         classifier: normalizeClassifierModelId(row?.classifierModel ?? defaultConfig.models.classifier),
-        generator: normalizeModelId(row?.generatorModel ?? defaultConfig.models.generator),
+        generator: ACTIVE_GENERATOR_MODEL,
         embedding: normalizeModelId(row?.embeddingModel ?? defaultConfig.models.embedding),
       },
       maxContextChunks: row?.maxContextChunks ?? defaultConfig.maxContextChunks,
