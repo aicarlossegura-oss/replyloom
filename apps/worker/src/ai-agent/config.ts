@@ -9,19 +9,15 @@ import { TtlCache } from "../ttl-cache";
 export const ACTIVE_GENERATOR_MODEL = "openai/gpt-oss-120b";
 
 /** Map legacy generator model ids to the active Groq model. */
-export function normalizeModelId(model: string): string {
-  if (
-    model === "@cf/meta/infire-llama-3.1-8b-instruct" ||
-    model === "@cf/meta/llama-3.1-8b-instruct" ||
-    model === "@cf/google/gemma-4-26b-a4b-it"
-  ) {
-    return ACTIVE_GENERATOR_MODEL;
-  }
-  return model;
+export function normalizeModelId(_model: string): string {
+  // SURGO runs its main response generation on Groq GPT-OSS 120B.
+  // Ignore legacy/workspace overrides so the active provider cannot drift.
+  return ACTIVE_GENERATOR_MODEL;
 }
 
-export function normalizeClassifierModelId(model: string): string {
-  return model.startsWith("@cf/meta/llama-3.") || model === "llama-3.1-8b-instant" ? "openai/gpt-oss-20b" : model;
+export function normalizeClassifierModelId(_model: string): string {
+  // SURGO runs intent classification on Groq GPT-OSS 20B.
+  return "openai/gpt-oss-20b";
 }
 export const defaultConfig = {
   models: {
