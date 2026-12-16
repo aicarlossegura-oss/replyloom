@@ -13,7 +13,8 @@ Aplicación independiente del CRM de WhatsApp/Marcela. Este proyecto reúne en u
 
 ## Estado actual
 
-- La interfaz navegable inicial está en `index.html`.
+- La interfaz navegable ampliada está en `index.html`, con dashboard, navegación por módulos, directorio y alta/edición de colaboradores, asientos contables de demostración, movimientos de caja, reportes y exportación CSV.
+- Los formularios y registros de esta versión se guardan únicamente en el almacenamiento local del navegador para probar los flujos. No son persistencia de servidor ni datos reales.
 - Se incorporó la primera base de datos lógica en `packages/db/src/schema/erp.ts` y su migración `packages/db/migrations/0034_surgo_erp_foundation.sql`.
 - El modelo incluye departamentos, colaboradores, contratos, asistencia, permisos/vacaciones, periodos y conceptos de planilla, plan contable, asientos y líneas contables, cuentas financieras, movimientos de caja, presupuestos y auditoría.
 - Todas las entidades operativas están aisladas por espacio de trabajo/empresa. Los importes se almacenan como enteros en unidades monetarias menores para evitar errores de punto flotante.
