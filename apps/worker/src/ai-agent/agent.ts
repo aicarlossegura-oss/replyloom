@@ -242,15 +242,9 @@ export function buildSupervisorEvaluationReply(thread = ""): string | null {
   }
   if (!status.includes("CLIENTE APTO") || !campaign || !product || !promotion) return null;
 
-  const cleanNotes = notes
-    .replace(/\bno califica para\s+[^,;.]+/ig, "")
-    .replace(/\bpero sí para\s+[^,;.]+/ig, "")
-    .replace(/\s+/g, " ")
-    .replace(/^[,;.\s]+|[,;.\s]+$/g, "");
-  const detail = cleanNotes ? " " + cleanNotes + "." : "";
   return "Gracias por esperar. Ya tenemos el resultado de la evaluación: calificas para una alternativa de " +
     campaign + " (" + product + "). La condición autorizada es " + promotion +
-    "." + detail + " Frente a los S/124 que pagas actualmente, esta opción puede reducir tu gasto mensual. ¿Te gustaría que avancemos con esta alternativa?";
+    ". Frente a los S/124 que pagas actualmente, esta opción puede reducir tu gasto mensual. ¿Te gustaría que avancemos con esta alternativa?";
 }
 
 export async function handleAgentMessage(
