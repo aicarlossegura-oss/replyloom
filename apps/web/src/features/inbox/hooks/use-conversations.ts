@@ -130,7 +130,7 @@ export const getConversationsPage = createServerFn()
       const canSeeAll = ["owner", "admin"].includes(access.role.toLowerCase())
       const ownAssignment = canSeeAll ? undefined : or(
         eq(conversations.assignedTo, access.userId),
-        eq(contacts.assignedTo, access.userId)
+        and(isNull(conversations.assignedTo), eq(contacts.assignedTo, access.userId))
       )
       const filter: InboxFilter = data.filter ?? "all"
       const q = (data.q ?? "").trim().slice(0, 100)
