@@ -10,6 +10,7 @@ import {
   isNull,
   isNotNull,
   sql,
+  or,
   conversations,
   contacts,
   groups,
@@ -124,8 +125,13 @@ export const getConversationsPage = createServerFn()
   )
   .handler(
     withSafeErrors(async ({ data }) => {
-      await requireWorkspaceAccess(data.workspaceId)
+      const access = await requirePermission(data.workspaceId, "view_inbox")
       const db = getDb()
+      const canSeeAll = ["owner", "admin"].includes(access.role.toLowerCase())
+      const ownAssignment = canSeeAll ? undefined : or(
+        eq(conversations.assignedTo, access.userId),
+        eq(contacts.assignedTo, access.userId)
+      )
       const filter: InboxFilter = data.filter ?? "all"
       const q = (data.q ?? "").trim().slice(0, 100)
       const limit = cursorLimit(data.limit)
@@ -147,6 +153,7 @@ export const getConversationsPage = createServerFn()
             .where(
               and(
                 eq(conversations.workspaceId, data.workspaceId),
+                ownAssignment,
                 isNotNull(conversations.pinnedAt),
                 ...conds
               )
@@ -163,6 +170,7 @@ export const getConversationsPage = createServerFn()
         .where(
           and(
             eq(conversations.workspaceId, data.workspaceId),
+            ownAssignment,
             isNull(conversations.pinnedAt),
             ...conds,
             cursor
@@ -224,7 +232,8 @@ export const getMessagesPage = createServerFn()
   )
   .handler(
     withSafeErrors(async ({ data }) => {
-      await requireWorkspaceAccess(data.workspaceId)
+      const access = await requirePermission(data.workspaceId, "view_inbox")
+      const canSeeAll = ["owner", "admin"].includes(access.role.toLowerCase())
       const db = getDb()
       const owned = await db
         .select({ id: conversations.id, waSessionId: conversations.waSessionId })
@@ -232,7 +241,11 @@ export const getMessagesPage = createServerFn()
         .where(
           and(
             eq(conversations.id, data.conversationId),
-            eq(conversations.workspaceId, data.workspaceId)
+            eq(conversations.workspaceId, data.workspaceId),
+            canSeeAll ? undefined : or(
+              eq(conversations.assignedTo, access.userId),
+              sql`EXISTS (SELECT 1 FROM contacts WHERE contacts.id = conversations.contact_id AND contacts.assigned_to = ${access.userId})`
+            )
           )
         )
         .get()
