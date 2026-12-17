@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { Button } from "@workspace/ui/components/button"
@@ -45,7 +45,7 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
     }) => updateAgentConfig({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["agent-config", workspaceId] })
-      toast.success("Agent settings saved")
+      toast.success("Configuración de Marcela guardada")
     },
   })
 
@@ -69,14 +69,15 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
     )
   }
 
-  if (formLoadedFor !== workspaceId && config) {
-    setFormLoadedFor(workspaceId)
+  useEffect(() => {
+    if (!config || formLoadedFor === workspaceId) return
     setEnabled(config.enabled)
     setBusinessName(config.businessName)
     setScopeDescription(config.scopeDescription)
     setSystemPrompt(config.systemPrompt ?? "")
     setReplyInGroups(config.replyInGroups)
-  }
+    setFormLoadedFor(workspaceId)
+  }, [config, formLoadedFor, workspaceId])
 
   const dirty =
     !formLoadedFor || !config
@@ -94,9 +95,9 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
           <div className="flex flex-col gap-1 pr-2">
             <div className="flex items-center gap-2">
               <SparklesIcon className="size-4 text-primary" />
-              <h2 className="text-lg font-semibold">AI Agent</h2>
+              <h2 className="text-lg font-semibold">Asistente IA · Marcela</h2>
               <Badge variant={enabled ? "default" : "outline"}>
-                {enabled ? "On" : "Off"}
+                {enabled ? "Activo" : "Pausado"}
               </Badge>
             </div>
             <p className="text-sm text-muted-foreground">
@@ -105,67 +106,67 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
             </p>
           </div>
           <div className="flex flex-col items-end gap-1">
-            <Switch checked={enabled} onCheckedChange={setEnabled} aria-label="Enable AI agent" />
+            <Switch checked={enabled} onCheckedChange={setEnabled} aria-label="Activar asistente IA" />
             <span className="text-xs text-muted-foreground">
-              {enabled ? "Active" : "Standing by"}
+              {enabled ? "En funcionamiento" : "En espera"}
             </span>
           </div>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="agent-business-name">Business name</Label>
+            <Label htmlFor="agent-business-name">Nombre de la empresa</Label>
             <Input
               id="agent-business-name"
-              placeholder="e.g. SURGO"
+              placeholder="Ej. SURGO"
               value={businessName}
               onChange={(e) => setBusinessName(e.target.value)}
             />
-            <p className="text-xs text-muted-foreground">How the agent introduces the business.</p>
+            <p className="text-xs text-muted-foreground">Nombre que utilizará el asistente al presentarse.</p>
           </div>
 
           <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3">
             <div className="flex flex-col gap-0.5">
-              <Label className="text-sm">Reply in groups</Label>
-              <p className="text-xs text-muted-foreground">Off by default — it only answers private chats.</p>
+              <Label className="text-sm">Responder en grupos</Label>
+              <p className="text-xs text-muted-foreground">Desactivado por defecto: responde únicamente chats privados.</p>
             </div>
-            <Switch checked={replyInGroups} onCheckedChange={setReplyInGroups} aria-label="Reply in groups" />
+            <Switch checked={replyInGroups} onCheckedChange={setReplyInGroups} aria-label="Responder en grupos" />
           </div>
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="agent-scope">Business scope</Label>
+          <Label htmlFor="agent-scope">Alcance comercial</Label>
           <Textarea
             id="agent-scope"
             className="min-h-24"
-            placeholder="e.g. Peru telecom sales: fiber internet, mobile plans, portability, and customer follow-up."
+            placeholder="Ej. Ventas de telecomunicaciones en Perú: internet de fibra, telefonía móvil, portabilidad y seguimiento comercial."
             value={scopeDescription}
             onChange={(e) => setScopeDescription(e.target.value)}
           />
           <p className="text-xs text-muted-foreground">
-            Define the products and customer requests the agent may handle.
+            Define los productos y consultas que el asistente está autorizado a atender.
           </p>
         </div>
 
         <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/20 p-4">
           <div className="flex flex-col gap-1">
             <Label htmlFor="agent-system-prompt" className="text-sm font-semibold">
-              Business instructions (system prompt)
+              Instrucciones comerciales del asistente
             </Label>
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-xs leading-relaxed text-muted-foreground">
                 {isSurgoWorkspace
-                  ? "Marcela's official instructions are maintained in GitHub and deployed with the engine. This CRM field is not used for SURGO, preventing old instructions from overriding the canonical prompt."
-                  : "Set the agent's role, sales process, tone, qualification questions, and handoff rules. These instructions work alongside the knowledge base and safety rules."}
+                  ? "Las instrucciones oficiales de Marcela se mantienen en el motor del asistente y se despliegan desde el repositorio. Este campo no reemplaza el prompt oficial de SURGO."
+                  : "Define el rol, proceso de venta, tono, preguntas de calificación y reglas de derivación. Estas instrucciones complementan la base de conocimiento y las reglas de seguridad."}
               </p>
-              {isSurgoWorkspace && <Badge variant="secondary">Prompt oficial: GitHub</Badge>}
+              {isSurgoWorkspace && <Badge variant="secondary">Prompt oficial centralizado</Badge>}
             </div>
           </div>
           <Textarea
             id="agent-system-prompt"
             className="min-h-36 resize-y bg-background"
             placeholder={isSurgoWorkspace
-              ? "Las instrucciones oficiales de Marcela se gestionan desde GitHub."
+              ? "Las instrucciones oficiales de Marcela se gestionan desde el motor central."
               : `Example:\n- You are a consultative sales assistant.\n- Ask one question at a time.\n- Never invent prices or availability.\n- Transfer identity and eligibility checks to a human.`}
             value={systemPrompt}
             maxLength={20000}
@@ -173,7 +174,7 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
             onChange={(e) => setSystemPrompt(e.target.value)}
           />
           <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-            <span>{isSurgoWorkspace ? "Edición centralizada en GitHub; este texto heredado se ignora." : "Do not include API keys, passwords, or other secrets."}</span>
+            <span>{isSurgoWorkspace ? "Edición centralizada en el motor; este texto heredado no se utiliza." : "No incluyas claves API, contraseñas ni otros secretos."}</span>
             <span>{systemPrompt.length.toLocaleString()}/20,000</span>
           </div>
         </div>
@@ -195,7 +196,7 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
             >
               {saveMutation.isPending && <Loader2Icon className="animate-spin" />}
               <SaveIcon />
-              {saveMutation.isPending ? "Saving…" : "Save changes"}
+              {saveMutation.isPending ? "Guardando…" : "Guardar cambios"}
             </Button>
           </div>
         )}
