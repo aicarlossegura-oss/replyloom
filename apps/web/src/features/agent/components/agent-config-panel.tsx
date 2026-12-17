@@ -167,7 +167,7 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
             className="min-h-36 resize-y bg-background"
             placeholder={isSurgoWorkspace
               ? "Las instrucciones oficiales de Marcela se gestionan desde el motor central."
-              : `Example:\n- You are a consultative sales assistant.\n- Ask one question at a time.\n- Never invent prices or availability.\n- Transfer identity and eligibility checks to a human.`}
+              : `Ejemplo:\n- Eres un asesor comercial consultivo.\n- Haz una pregunta por mensaje.\n- No inventes precios ni disponibilidad.\n- Deriva validaciones de identidad y elegibilidad a un asesor.`}
             value={systemPrompt}
             maxLength={20000}
             disabled={isSurgoWorkspace}
