@@ -47,6 +47,7 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
       queryClient.invalidateQueries({ queryKey: ["agent-config", workspaceId] })
       toast.success("Configuración de Marcela guardada")
     },
+    onError: () => toast.error("No se pudo guardar la configuración. Inténtalo nuevamente."),
   })
 
   if (configQuery.isLoading) {
