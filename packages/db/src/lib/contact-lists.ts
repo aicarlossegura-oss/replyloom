@@ -282,6 +282,9 @@ const STOP_PHRASES = [
   // French / Spanish / Portuguese / German
   "arret", "arreter", "desabonner", "se desabonner", "desinscrire", "darme de baja",
   "cancelar suscripcion", "cancelar inscricao", "descadastrar", "abmelden", "abbestellen",
+  // Additional Spanish opt-outs used in Peru and LATAM.
+  "no me escriban", "no me escribas", "no quiero mensajes", "no quiero recibir mensajes",
+  "no mas mensajes", "no enviar mensajes", "no contactar", "no contactarme", "dejen de escribirme",
   // Indonesian / Malay / Turkish
   "berhenti", "berhenti langganan", "abonelikten cik", "durdur",
 ].map((p) => normalizeStopText(p));

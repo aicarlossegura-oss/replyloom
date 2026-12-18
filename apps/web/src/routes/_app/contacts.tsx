@@ -15,7 +15,7 @@ const TABS = ["contacts", "lists", "suppression", "settings"] as const
 type ContactsTab = (typeof TABS)[number]
 
 export const Route = createFileRoute("/_app/contacts")({
-  staticData: { title: "Contacts" },
+  staticData: { title: "Contactos" },
   validateSearch: (search: Record<string, unknown>): { tab?: ContactsTab } => {
     const tab = search.tab
     return typeof tab === "string" && (TABS as readonly string[]).includes(tab) && tab !== "contacts"
@@ -61,10 +61,10 @@ function ContactsPage() {
       className="flex min-h-0 flex-1 flex-col gap-4"
     >
       <TabsList className="max-w-full shrink-0 overflow-x-auto">
-        <TabsTrigger value="contacts">All contacts</TabsTrigger>
-        <TabsTrigger value="lists">Lists</TabsTrigger>
-        <TabsTrigger value="suppression">Do not contact</TabsTrigger>
-        <TabsTrigger value="settings">Anti-ban settings</TabsTrigger>
+        <TabsTrigger value="contacts">Todos los contactos</TabsTrigger>
+        <TabsTrigger value="lists">Listas</TabsTrigger>
+        <TabsTrigger value="suppression">No contactar</TabsTrigger>
+        <TabsTrigger value="settings">Límites de envío</TabsTrigger>
       </TabsList>
 
       <TabsContent value="contacts" className="flex min-h-0 flex-1 flex-col">

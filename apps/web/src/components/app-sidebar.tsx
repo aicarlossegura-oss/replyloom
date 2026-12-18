@@ -12,7 +12,9 @@ import {
   SidebarRail,
 } from "@workspace/ui/components/sidebar"
 import {
+  LayoutDashboardIcon,
   InboxIcon,
+  BriefcaseBusinessIcon,
   UsersIcon,
   KanbanSquareIcon,
   SmartphoneIcon,
@@ -25,16 +27,18 @@ import type { AuthUser } from "@/lib/auth"
 
 const data = {
   navMain: [
-    { title: "Inbox", url: "/inbox", icon: <InboxIcon /> },
-    { title: "Contacts", url: "/contacts", icon: <UsersIcon /> },
-    { title: "Pipeline", url: "/pipeline", icon: <KanbanSquareIcon /> },
-    { title: "Broadcasts", url: "/broadcasts", icon: <MegaphoneIcon /> },
-    { title: "Automation", url: "/automation", icon: <SparklesIcon /> },
-    { title: "Integrations", url: "/integrations", icon: <SmartphoneIcon /> },
+    { title: "Panel de control", url: "/dashboard", icon: <LayoutDashboardIcon /> },
+    { title: "Bandeja de entrada", url: "/inbox", icon: <InboxIcon /> },
+    { title: "Contactos", url: "/contacts", icon: <UsersIcon /> },
+    { title: "Embudo comercial", url: "/pipeline", icon: <KanbanSquareIcon /> },
+    { title: "SURGO · Operaciones", url: "/surgo", icon: <BriefcaseBusinessIcon /> },
+    { title: "Campañas", url: "/broadcasts", icon: <MegaphoneIcon /> },
+    { title: "Automatización e IA", url: "/automation", icon: <SparklesIcon /> },
+    { title: "Conexiones de WhatsApp", url: "/integrations", icon: <SmartphoneIcon /> },
   ],
   navSecondary: [
-    { title: "Settings", url: "/settings", icon: <Settings2Icon /> },
-    { title: "Get Help", url: "/help", icon: <CircleHelpIcon /> },
+    { title: "Configuración", url: "/settings", icon: <Settings2Icon /> },
+    { title: "Ayuda", url: "/help", icon: <CircleHelpIcon /> },
   ],
 }
 
@@ -53,7 +57,7 @@ export function AppSidebar({
     // main-content look that goes with it.
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <WorkspaceSwitcher fallbackName="Replyloom" />
+        <WorkspaceSwitcher fallbackName="SURGO" />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />

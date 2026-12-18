@@ -59,7 +59,7 @@ import {
 // user menu, not from here: this page is about the workspace, not any one
 // person in it.
 export const Route = createFileRoute("/_app/settings")({
-  staticData: { title: "Settings" },
+  staticData: { title: "Configuración" },
   validateSearch: (search: Record<string, unknown>): { tab?: "workspace" | "team" | "webhooks" } => {
     const tab = search.tab
     return tab === "team" || tab === "webhooks" ? { tab } : {}
@@ -120,7 +120,7 @@ function SettingsPage() {
     }) => createRole({ data: { workspaceId, ...data } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles", workspaceId] })
-      toast.success("Role created")
+      toast.success("Rol creado")
     },
     onError: (err: any) =>
       toast.error(err?.message ?? "Couldn't create the role."),
@@ -135,7 +135,7 @@ function SettingsPage() {
     }) => updateRole({ data: { workspaceId, ...vars } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles", workspaceId] })
-      toast.success("Role updated")
+      toast.success("Rol actualizado")
     },
     onError: (err: any) =>
       toast.error(err?.message ?? "Couldn't update the role."),
@@ -146,7 +146,7 @@ function SettingsPage() {
       deleteRole({ data: { roleId, workspaceId } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles", workspaceId] })
-      toast.success("Role deleted")
+      toast.success("Rol eliminado")
     },
     onError: (err: any) =>
       toast.error(err?.message ?? "Couldn't delete the role."),
@@ -163,18 +163,18 @@ function SettingsPage() {
 
   const createTeamMutation = useMutation({
     mutationFn: (name: string) => createTeam({ data: { workspaceId, name } }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["teams", workspaceId] }); toast.success("Team created") },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["teams", workspaceId] }); toast.success("Equipo creado") },
   })
   const saveTeamMembersMutation = useMutation({
     mutationFn: (vars: { teamId: string; userIds: string[] }) => setTeamMembers({ data: { workspaceId, ...vars } }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["teams", workspaceId] }); toast.success("Team members updated") },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["teams", workspaceId] }); toast.success("Integrantes del equipo actualizados") },
   })
 
   const removeMemberMutation = useMutation({
     mutationFn: (memberId: string) => removeMember({ data: { workspaceId, memberId } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["members", workspaceId] })
-      toast.success("Member removed")
+      toast.success("Integrante eliminado")
     },
   })
 
@@ -183,7 +183,7 @@ function SettingsPage() {
       inviteMember({ data: { workspaceId, inviterId: user.id, ...vars } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invitations", workspaceId] })
-      toast.success("Invitation sent")
+      toast.success("Invitación enviada")
     },
     onError: (err: any) =>
       toast.error(err?.message ?? "Couldn't send the invitation."),
@@ -194,7 +194,7 @@ function SettingsPage() {
       cancelInvitation({ data: { workspaceId, invitationId } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invitations", workspaceId] })
-      toast.success("Invitation canceled")
+      toast.success("Invitación cancelada")
     },
     onError: (err: any) =>
       toast.error(err?.message ?? "Couldn't cancel the invitation."),
@@ -234,7 +234,7 @@ function SettingsPage() {
     mutationFn: (id: string) => deleteWebhook({ data: { id } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["webhooks", workspaceId] })
-      toast.success("Webhook deleted")
+      toast.success("Conexión externa eliminada")
     },
     onError: (err: Error) =>
       toast.error(err?.message ?? "Couldn't delete the webhook."),
@@ -244,9 +244,9 @@ function SettingsPage() {
     <div className="flex flex-1 flex-col gap-4">
       <Tabs value={tab} onValueChange={(value) => setTab(value ?? "workspace")}>
         <TabsList className="max-w-full overflow-x-auto">
-          <TabsTrigger value="workspace">Workspace</TabsTrigger>
-          <TabsTrigger value="team">Team</TabsTrigger>
-          <TabsTrigger value="webhooks">Webhooks</TabsTrigger>
+          <TabsTrigger value="workspace">Espacio de trabajo</TabsTrigger>
+          <TabsTrigger value="team">Equipo</TabsTrigger>
+          <TabsTrigger value="webhooks">Conexiones externas</TabsTrigger>
         </TabsList>
 
         <TabsContent value="workspace" className="flex flex-col gap-4">
@@ -261,13 +261,13 @@ function SettingsPage() {
           </div>
           <Panel className="divide-y divide-border">
             <div className="flex items-center justify-between gap-3 p-5">
-              <span className="text-sm text-muted-foreground">Name</span>
+              <span className="text-sm text-muted-foreground">Nombre</span>
               <span className="text-sm font-medium">
                 {workspaceQuery.data?.workspace?.name ?? "—"}
               </span>
             </div>
             <div className="flex items-center justify-between gap-3 p-5">
-              <span className="text-sm text-muted-foreground">Members</span>
+              <span className="text-sm text-muted-foreground">Integrantes</span>
               <span className="text-sm font-medium">
                 {membersQuery.data?.length ?? 0}
               </span>
@@ -280,7 +280,7 @@ function SettingsPage() {
             <div>
               <h2 className="text-lg font-semibold">Team</h2>
               <p className="text-sm text-muted-foreground">
-                Invite teammates and control what each role can do.
+                Invita a tu equipo y controla los permisos de cada rol.
               </p>
             </div>
             <InviteMemberDialog
@@ -360,7 +360,7 @@ function SettingsPage() {
             <div>
               <h2 className="text-lg font-semibold">Webhooks</h2>
               <p className="text-sm text-muted-foreground">
-                Get signed HTTP callbacks for message events.
+                Recibe notificaciones cuando ocurren eventos de mensajes.
               </p>
             </div>
             <CreateWebhookDialog

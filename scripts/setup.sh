@@ -35,6 +35,14 @@ if ! wrangler whoami >/dev/null 2>&1; then
   exit 1
 fi
 
+# R2 is required by both Workers. Check it before creating any other resources
+# so an account with R2 disabled is not left with a half-created deployment.
+if ! wrangler r2 bucket list >/dev/null 2>&1; then
+  echo "R2 is not available to this Cloudflare account yet." >&2
+  echo "Enable R2 in the Cloudflare dashboard, then re-run 'pnpm setup'." >&2
+  exit 1
+fi
+
 # ── D1 database (shared by both Workers) ────────────────────────────────
 echo "==> D1 database ($DB_NAME)..."
 CURRENT_DB_ID=$(grep -A2 '"d1_databases"' "$WORKER_CONFIG" | grep -o '"database_id": *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
@@ -77,6 +85,35 @@ else
   echo "    already configured, id=$DB_ID"
 fi
 
+# ── Existing SURGO CRM D1 (never create or migrate this database) ─────────
+echo "==> Linking existing SURGO CRM database (read/write bridge only)..."
+SURGO_DB_ID=$(wrangler d1 list --json 2>/dev/null | node -e "
+  let s = '';
+  process.stdin.on('data', (d) => { s += d; });
+  process.stdin.on('end', () => {
+    try {
+      const list = JSON.parse(s);
+      const db = list.find((d) => d.name === 'surgo-crm-db');
+      if (db) console.log(db.uuid);
+    } catch {}
+  });
+")
+if [ -z "${SURGO_DB_ID:-}" ]; then
+  echo "    ERROR: existing D1 database 'surgo-crm-db' was not found." >&2
+  echo "    It must exist before setup; this script will never create or migrate it." >&2
+  exit 1
+fi
+SURGO_DB_ID="$SURGO_DB_ID" WORKER_CONFIG="$WORKER_CONFIG" node -e '
+  const fs = require("fs");
+  const path = process.env.WORKER_CONFIG;
+  let src = fs.readFileSync(path, "utf8");
+  const pattern = /("binding": "SURGO_CRM_DB"[^\n]*"database_id": ")[^"]*"/;
+  if (!pattern.test(src)) throw new Error("SURGO_CRM_DB binding not found in worker config");
+  src = src.replace(pattern, "$1" + process.env.SURGO_DB_ID + String.fromCharCode(34));
+  fs.writeFileSync(path, src);
+'
+echo "    linked existing SURGO CRM D1; no schema migrations will run against it"
+
 # ── R2 bucket (media) ────────────────────────────────────────────────────
 echo "==> R2 bucket ($MEDIA_BUCKET)..."
 if wrangler r2 bucket list 2>/dev/null | grep -q "$MEDIA_BUCKET"; then
@@ -114,36 +151,56 @@ done
 
 # ── KV namespace (AI agent reply cache) ──────────────────────────────────
 echo "==> KV namespace ($KV_BINDING)..."
-CURRENT_KV_ID=$(grep -A2 '"kv_namespaces"' "$WORKER_CONFIG" | grep -o '"id": *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
+CURRENT_KV_ID=$(grep -A2 '"kv_namespaces"' "$WORKER_CONFIG" | grep -o '"id": *"[^"]*"' | head -1 | cut -d '"' -f4)
 if [ "$CURRENT_KV_ID" = "REPLACE_WITH_KV_NAMESPACE_ID" ] || [ -z "$CURRENT_KV_ID" ]; then
-  if ! wrangler kv namespace list --json 2>/dev/null | grep -q "\"title\": *\"$KV_BINDING\""; then
-    wrangler kv namespace create "$KV_BINDING" >/dev/null
-    echo "    created namespace"
-  else
-    echo "    found existing namespace"
-  fi
-  KV_ID=$(wrangler kv namespace list --json 2>/dev/null | node -e "
+  # List first and reuse by title. This also handles a previous run that
+  # created the namespace but stopped before writing its ID to wrangler.jsonc.
+  KV_LIST=$(curl -fsS \
+    -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN:?CLOUDFLARE_API_TOKEN is required}" \
+    "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID:?CLOUDFLARE_ACCOUNT_ID is required}/storage/kv/namespaces")
+  KV_ID=$(printf '%s' "$KV_LIST" | node -e "
     let s = '';
     process.stdin.on('data', (d) => { s += d; });
     process.stdin.on('end', () => {
-      try {
-        const list = JSON.parse(s);
-        const ns = list.find((n) => n.title === '$KV_BINDING');
-        if (ns) console.log(ns.id);
-      } catch {}
+      const response = JSON.parse(s);
+      if (!response.success) throw new Error('Cloudflare KV namespace listing failed');
+      const ns = response.result.find((n) => n.title === '$KV_BINDING');
+      if (ns) console.log(ns.id);
     });
   ")
-  if [ -n "${KV_ID:-}" ]; then
-    node -e "
-      const fs = require('fs');
-      let src = fs.readFileSync('$WORKER_CONFIG', 'utf8');
-      src = src.replace(/(\"kv_namespaces\"[\s\S]*?\"id\": *)\"[^\"]*\"/, '\$1\"$KV_ID\"');
-      fs.writeFileSync('$WORKER_CONFIG', src);
-    "
-    echo "    wrote id into $WORKER_CONFIG"
+  if [ -z "${KV_ID:-}" ]; then
+    echo "    namespace not found; creating $KV_BINDING..."
+    wrangler kv namespace create "$KV_BINDING" >/dev/null
+    KV_LIST=$(curl -fsS \
+      -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN:?CLOUDFLARE_API_TOKEN is required}" \
+      "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID:?CLOUDFLARE_ACCOUNT_ID is required}/storage/kv/namespaces")
+    KV_ID=$(printf '%s' "$KV_LIST" | node -e "
+      let s = '';
+      process.stdin.on('data', (d) => { s += d; });
+      process.stdin.on('end', () => {
+        const response = JSON.parse(s);
+        if (!response.success) throw new Error('Cloudflare KV namespace listing failed');
+        const ns = response.result.find((n) => n.title === '$KV_BINDING');
+        if (ns) console.log(ns.id);
+      });
+    ")
   else
-    echo "    WARNING: could not resolve KV namespace id — set it manually in $WORKER_CONFIG" >&2
+    echo "    reusing existing namespace"
   fi
+  if [ -z "${KV_ID:-}" ]; then
+    echo "    ERROR: Cloudflare did not return the KV namespace ID." >&2
+    exit 1
+  fi
+  WORKER_CONFIG="$WORKER_CONFIG" KV_ID="$KV_ID" node -e '
+    const fs = require("fs");
+    const path = process.env.WORKER_CONFIG;
+    let src = fs.readFileSync(path, "utf8");
+    const pattern = /("kv_namespaces"[\s\S]*?"id": *)"[^"]*"/;
+    if (!pattern.test(src)) throw new Error("REPLY_CACHE KV binding not found in worker config");
+    src = src.replace(pattern, "$1" + JSON.stringify(process.env.KV_ID));
+    fs.writeFileSync(path, src);
+  '
+  echo "    saved KV namespace id in $WORKER_CONFIG"
 else
   echo "    already configured, id=$CURRENT_KV_ID"
 fi

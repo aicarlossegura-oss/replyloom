@@ -39,7 +39,7 @@ describe("gatewayRunOptions", () => {
 });
 
 describe("FALLBACK_GENERATOR", () => {
-  it("is a workers-ai model id", () => {
-    expect(FALLBACK_GENERATOR.startsWith("@cf/")).toBe(true);
+  it("uses the smaller configured fallback model", () => {
+    expect(FALLBACK_GENERATOR).toBe("openai/gpt-oss-20b");
   });
 });

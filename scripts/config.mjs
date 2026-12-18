@@ -324,14 +324,36 @@ function runCli() {
       console.error(`Placeholders left in: ${bad.join(", ")}\nRun \`pnpm setup\` and set your URLs (see DEPLOY.md).`);
       process.exit(1);
     }
+
+    const workerConfig = readFileSync(join(root, "apps/worker/wrangler.jsonc"), "utf8");
+    const webConfig = readFileSync(join(root, "apps/web/wrangler.jsonc"), "utf8");
+    const primaryD1 = workerConfig.match(/"binding": "DB"[^}]*"database_id": "([^"]+)"/)?.[1];
+    const webD1 = webConfig.match(/"binding": "DB"[^}]*"database_id": "([^"]+)"/)?.[1];
+    const surgoD1 = workerConfig.match(/"binding": "SURGO_CRM_DB"[^}]*"database_id": "([^"]+)"/)?.[1];
+    if (!primaryD1 || !webD1 || !surgoD1) {
+      console.error("Worker config must define DB and SURGO_CRM_DB, and web config must define DB.");
+      process.exit(1);
+    }
+    if (primaryD1 !== webD1) {
+      console.error("apps/web and apps/worker must point to the same whatsapp-ai D1 database.");
+      process.exit(1);
+    }
+    if (primaryD1 === surgoD1) {
+      console.error("DB and SURGO_CRM_DB must use different D1 databases. Never point Replyloom migrations at surgo-crm-db.");
+      process.exit(1);
+    }
     process.exit(0);
   }
 
   if (mode === "--from-env") {
-    const need = ["D1_DATABASE_ID", "KV_NAMESPACE_ID", "APP_URL", "ENGINE_URL"];
+    const need = ["D1_DATABASE_ID", "SURGO_CRM_D1_ID", "KV_NAMESPACE_ID", "APP_URL", "ENGINE_URL"];
     const missing = need.filter((k) => !process.env[k]);
     if (missing.length) {
       console.error(`Missing env: ${missing.join(", ")}`);
+      process.exit(1);
+    }
+    if (process.env.D1_DATABASE_ID === process.env.SURGO_CRM_D1_ID) {
+      console.error("D1_DATABASE_ID and SURGO_CRM_D1_ID must be different databases.");
       process.exit(1);
     }
     const strip = (u) => u.replace(/\/+$/, "");
@@ -342,6 +364,11 @@ function runCli() {
       let src = readFileSync(join(root, tpl), "utf8");
       if (dst.endsWith(".jsonc")) {
         src = set(src, "database_id", process.env.D1_DATABASE_ID);
+        if (dst.startsWith("apps/worker/")) {
+          const surgoBinding = /("binding": "SURGO_CRM_DB".*?"database_id": ")[^"]*"/;
+          if (!surgoBinding.test(src)) throw new Error("SURGO_CRM_DB binding missing from worker template");
+          src = src.replace(surgoBinding, (_match, prefix) => prefix + process.env.SURGO_CRM_D1_ID + String.fromCharCode(34));
+        }
         src = src.replace(/("binding": "REPLY_CACHE", "id": )"[^"]*"/, `$1${JSON.stringify(process.env.KV_NAMESPACE_ID)}`);
         src = set(src, "BETTER_AUTH_URL", app);
         src = set(src, "VITE_ENGINE_URL", engine);

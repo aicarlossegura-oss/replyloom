@@ -56,7 +56,7 @@ import { LoadMoreButton } from "@/components/load-more-button"
 import { shownOf, totalOf } from "@/lib/format-count"
 
 export const Route = createFileRoute("/_app/automation")({
-  staticData: { title: "Automation" },
+  staticData: { title: "Automatización e IA" },
   validateSearch: (
     search: Record<string, unknown>
   ): {
@@ -102,7 +102,7 @@ function AutomationPage() {
       deleteMediaAsset({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["media-assets", workspaceId] })
-      toast.success("Asset deleted")
+      toast.success("Archivo eliminado")
     },
     onError: (err: any) =>
       toast.error(err?.message ?? "Couldn't delete the asset."),
@@ -134,7 +134,7 @@ function AutomationPage() {
       queryClient.invalidateQueries({
         queryKey: ["auto-reply-rules", workspaceId],
       })
-      toast.success("Auto-reply rule created")
+      toast.success("Regla de respuesta automática creada")
     },
     onError: (err: any) =>
       toast.error(err?.message ?? "Couldn't create the rule."),
@@ -147,10 +147,10 @@ function AutomationPage() {
       queryClient.invalidateQueries({
         queryKey: ["auto-reply-rules", workspaceId],
       })
-      toast.success("Rule updated")
+      toast.success("Regla actualizada")
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't update the rule."),
+      toast.error(err?.message ?? "No se pudo actualizar la regla."),
   })
 
   const toggleRuleMutation = useMutation({
@@ -173,7 +173,7 @@ function AutomationPage() {
       toast.success("Rule deleted")
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't delete the rule."),
+      toast.error(err?.message ?? "No se pudo eliminar la regla."),
   })
 
   const [editingRule, setEditingRule] = useState<AutoReplyRule | null>(null)
@@ -197,7 +197,7 @@ function AutomationPage() {
       createTemplate({ data: { workspaceId, ...data } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["templates", workspaceId] })
-      toast.success("Template created")
+      toast.success("Plantilla creada")
     },
     onError: (err: any) =>
       toast.error(err?.message ?? "Couldn't create the template."),
@@ -208,7 +208,7 @@ function AutomationPage() {
       updateTemplate({ data: vars }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["templates", workspaceId] })
-      toast.success("Template updated")
+      toast.success("Plantilla actualizada")
     },
     onError: (err: any) =>
       toast.error(err?.message ?? "Couldn't update the template."),
@@ -218,7 +218,7 @@ function AutomationPage() {
     mutationFn: (id: string) => deleteTemplate({ data: { id } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["templates", workspaceId] })
-      toast.success("Template deleted")
+      toast.success("Plantilla eliminada")
     },
     onError: (err: any) =>
       toast.error(err?.message ?? "Couldn't delete the template."),
@@ -231,11 +231,9 @@ function AutomationPage() {
   return (
     <div className="flex flex-1 flex-col gap-4">
       <div>
-        <h1 className="text-lg font-semibold">Automation</h1>
+        <h1 className="text-lg font-semibold">Automatización e inteligencia artificial</h1>
         <p className="text-sm text-muted-foreground">
-          The building blocks that go into a conversation without being typed
-          fresh each time — reusable media and templates, keyword auto-replies,
-          and the AI agent.
+          Configura los recursos para atender conversaciones: archivos, plantillas, respuestas automáticas por palabras clave y el agente de inteligencia artificial.
         </p>
       </div>
 
@@ -247,10 +245,9 @@ function AutomationPage() {
             <>
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold">Media Gallery</h2>
+                  <h2 className="text-lg font-semibold">Galería multimedia</h2>
                   <p className="text-sm text-muted-foreground">
-                    Upload once, reuse everywhere — templates and broadcasts can
-                    pick from here instead of re-uploading.
+                    Sube archivos una sola vez y reutilízalos en plantillas y campañas.
                   </p>
                 </div>
                 <UploadAssetButton onUploaded={handleUploaded} />

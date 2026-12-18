@@ -24,7 +24,7 @@ function AuthLayout() {
             <MessageCircleIcon className="size-4" />
           </span>
           <span className="text-lg font-bold tracking-tight text-foreground">
-            Replyloom
+            SURGO
           </span>
         </Link>
 
@@ -50,30 +50,29 @@ function AuthLayout() {
           />
           <div className="relative flex flex-col gap-6">
             <h2 className="text-3xl leading-tight font-semibold text-balance">
-              One inbox for every WhatsApp conversation your business has.
+              Tu operación comercial, conectada y bajo control.
             </h2>
             <p className="max-w-sm text-sm text-primary-foreground/80">
-              Multi-session messaging, contacts, pipeline and broadcasts —
-              unified, searchable and automated.
+              WhatsApp, prospectos, campañas y asistencia inteligente en una sola plataforma.
             </p>
             <div className="flex flex-col gap-3 pt-2">
               <div className="flex items-center gap-3 text-sm text-primary-foreground/90">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15">
                   <MessageCircleIcon className="size-4" />
                 </span>
-                Unified inbox across every connected number
+                Una bandeja para todas tus líneas de WhatsApp
               </div>
               <div className="flex items-center gap-3 text-sm text-primary-foreground/90">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15">
                   <UsersIcon className="size-4" />
                 </span>
-                Contacts, pipeline and lifecycle stages built in
+                Gestión de prospectos y oportunidades comerciales
               </div>
               <div className="flex items-center gap-3 text-sm text-primary-foreground/90">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15">
                   <ZapIcon className="size-4" />
                 </span>
-                Auto-replies, broadcasts and webhooks on autopilot
+                Automatización comercial con inteligencia artificial
               </div>
             </div>
           </div>

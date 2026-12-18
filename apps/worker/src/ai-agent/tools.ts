@@ -64,6 +64,8 @@ export function buildDefaultRegistry(): ToolRegistry {
   registry.register(recentConversationTool);
   registry.register(lookupDealsTool);
   registry.register(escalateToHumanTool);
+  registry.register(lookupSurgoOffersTool);
+  registry.register(recordSurgoSalesHandoffTool);
   return registry;
 }
 
@@ -369,6 +371,212 @@ const lookupDealsTool: ToolDefinition = {
   },
 };
 
+const lookupSurgoOffersTool: ToolDefinition = {
+  name: "lookup_surgo_offers",
+  description:
+    "Look up currently active SURGO telecom offers in the structured commercial catalogue. Always call this before quoting a price or recommending a specific plan. Keep campaign results separate.",
+  parameters: {
+    type: "object",
+    properties: {
+      campaign: { type: "string", description: "Exact campaign name, e.g. Claro Hogar, Claro Postpago, MiFibra or WIN" },
+    },
+    required: [],
+  },
+  handler: async (args, ctx) => {
+    const crm = ctx.env.SURGO_CRM_DB;
+    if (
+      ctx.config.businessName.trim().toLowerCase() !== "surgo" ||
+      !crm
+    ) {
+      return "SURGO structured offer catalogue is not enabled.";
+    }
+
+    const campaign = String(args.campaign ?? "").trim().slice(0, 80);
+    if (!campaign) {
+      return "Indica primero la campaña exacta (Claro Hogar, Claro Postpago, MiFibra o WIN). No se consultaron ni mezclaron ofertas.";
+    }
+    const rows = await crm
+      .prepare(`SELECT id, operator, name, monthly_price, details, campaign, currency,
+                      installation, permanence, eligibility, valid_until
+               FROM crm_products
+               WHERE active = 1
+                 AND (valid_until IS NULL OR date(valid_until) >= date('now'))
+                 AND campaign = ?
+               ORDER BY name
+               LIMIT 20`)
+      .bind(campaign)
+      .all<{
+        id: string;
+        operator: string;
+        name: string;
+        monthly_price: number | null;
+        details: string | null;
+        campaign: string | null;
+        currency: string | null;
+        installation: string | null;
+        permanence: string | null;
+        eligibility: string | null;
+        valid_until: string | null;
+      }>();
+
+    if (!rows.results.length) {
+      return campaign
+        ? `No hay ofertas activas y vigentes registradas para la campaña ${campaign}. No cotices; solicita validación a un asesor.`
+        : "No hay ofertas activas y vigentes registradas en el catálogo SURGO. No cotices; solicita validación a un asesor.";
+    }
+
+    return JSON.stringify(rows.results.map((offer) => ({
+      id: offer.id,
+      operator: offer.operator,
+      name: offer.name,
+      campaign: offer.campaign,
+      monthly_price: offer.monthly_price,
+      currency: offer.currency ?? "moneda no especificada",
+      details: offer.details ?? "sin detalle registrado",
+      installation: offer.installation ?? "pendiente de confirmar",
+      permanence: offer.permanence ?? "pendiente de confirmar",
+      eligibility: offer.eligibility ?? "pendiente de confirmar",
+      valid_until: offer.valid_until ?? "vigencia no configurada; confirmar antes de cotizar",
+    })));
+  },
+};
+
+function normalizeAcceptanceText(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function isExplicitHumanAcceptance(value: string): boolean {
+  const normalized = normalizeAcceptanceText(value);
+  if (!normalized || /\b(no|nunca|jamas)\b/.test(normalized)) {
+    return false;
+  }
+  return /^(si|de acuerdo|acepto|confirmo|adelante|ok|okay|por supuesto|claro)(?:\b|$)/.test(normalized) ||
+    /\b(quiero que me contacten|pueden contactarme|pueden llamarme|quiero hablar con un asesor|quiero un asesor|necesito un asesor|hablar con un asesor|que me contacte un asesor|autorizo que me contacten)\b/.test(normalized);
+}
+
+const recordSurgoSalesHandoffTool: ToolDefinition = {
+  name: "record_surgo_sales_handoff",
+  description:
+    "Create a SURGO CRM handoff for human validation ONLY after the customer explicitly accepts human follow-up. The customer's exact latest message must be supplied as customer_acceptance. This records a pending validation, never a completed sale.",
+  parameters: {
+    type: "object",
+    properties: {
+      offer_name: { type: "string", description: "Exact offer name grounded in the current approved catalogue" },
+      campaign: { type: "string", description: "Exact campaign owning this offer; required for a specific product" },
+      offer_id: { type: "string", description: "Optional existing SURGO product ID; omit if not available" },
+      customer_acceptance: { type: "string", description: "Exact text of the customer's latest inbound message accepting human follow-up" },
+      reason: { type: "string", description: "Brief qualification summary and what the human advisor must validate" },
+    },
+    required: ["offer_name", "customer_acceptance", "reason"],
+  },
+  handler: async (args, ctx) => {
+    const crm = ctx.env.SURGO_CRM_DB;
+    if (
+      ctx.config.businessName.trim().toLowerCase() !== "surgo" ||
+      !crm ||
+      ctx.env.SURGO_CRM_SYNC_ENABLED !== "true"
+    ) {
+      return "SURGO handoff is not enabled for this workspace.";
+    }
+    if (!ctx.customerPhone || !ctx.conversationId) {
+      return "Cannot create the handoff: customer phone or conversation is unavailable.";
+    }
+
+    const acceptance = String(args.customer_acceptance ?? "").trim().slice(0, 300);
+    const offerName = String(args.offer_name ?? "").trim().slice(0, 160);
+    const campaign = String(args.campaign ?? "").trim().slice(0, 80);
+    const reason = String(args.reason ?? "").trim().slice(0, 500);
+    if (!acceptance || !offerName || !reason) {
+      return "Cannot create the handoff: offer, customer acceptance and validation notes are required.";
+    }
+
+    const replyloomDb = createDb(ctx.env.DB);
+    const latestInbound = await replyloomDb
+      .select({ id: messages.id, body: messages.body })
+      .from(messages)
+      .where(and(eq(messages.conversationId, ctx.conversationId), eq(messages.direction, "in")))
+      .orderBy(desc(messages.createdAt))
+      .limit(1)
+      .get();
+    if (
+      !latestInbound?.body ||
+      normalizeAcceptanceText(acceptance) !== normalizeAcceptanceText(latestInbound.body) ||
+      !isExplicitHumanAcceptance(latestInbound.body)
+    ) {
+      return "Handoff not created: the latest customer message does not contain a verifiable explicit acceptance of human follow-up.";
+    }
+
+    const contact = await crm
+      .prepare("SELECT id, whatsapp_opt_in, ai_enabled, do_not_contact, active FROM crm_contacts WHERE phone = ? LIMIT 1")
+      .bind(ctx.customerPhone)
+      .first<{ id: string; whatsapp_opt_in: number | null; ai_enabled: number | null; do_not_contact: number | null; active: number | null }>();
+    if (!contact || contact.whatsapp_opt_in !== 1 || contact.ai_enabled !== 1 || contact.do_not_contact === 1 || contact.active !== 1) {
+      return "Handoff not created: the SURGO contact is missing, has not opted in, has AI disabled, or has opted out.";
+    }
+
+    let offerId = args.offer_id ? String(args.offer_id).trim().slice(0, 128) : null;
+    if (offerId) {
+      const product = await crm
+        .prepare("SELECT id, name, campaign FROM crm_products WHERE id = ? AND active = 1 AND (valid_until IS NULL OR date(valid_until) >= date('now')) LIMIT 1")
+        .bind(offerId)
+        .first<{ id: string; name: string; campaign: string | null }>();
+      if (
+        !product ||
+        normalizeAcceptanceText(product.name) !== normalizeAcceptanceText(offerName) ||
+        normalizeAcceptanceText(product.campaign ?? "") !== normalizeAcceptanceText(campaign)
+      ) {
+        return "Handoff not created: the supplied offer ID does not match an active SURGO product in that campaign.";
+      }
+    } else if (offerName !== "Consulta comercial") {
+      if (!campaign) return "Handoff not created: the exact campaign is required for a specific offer.";
+      const product = await crm
+        .prepare("SELECT id, name, campaign FROM crm_products WHERE name = ? AND campaign = ? AND active = 1 AND (valid_until IS NULL OR date(valid_until) >= date('now')) LIMIT 1")
+        .bind(offerName, campaign)
+        .first<{ id: string; name: string; campaign: string | null }>();
+      if (
+        !product ||
+        normalizeAcceptanceText(product.campaign ?? "") !== normalizeAcceptanceText(campaign)
+      ) {
+        return "Handoff not created: the named offer is not registered as an active, current product in that campaign.";
+      }
+      offerId = product.id;
+    }
+
+    const now = new Date().toISOString();
+    const handoffId = `replyloom:${contact.id}:${latestInbound.id}`;
+    const details = JSON.stringify({
+      handoff_id: handoffId,
+      offer_name: offerName,
+      status: "pendiente_validacion",
+      source: "replyloom",
+    });
+
+    const contactUpdate = offerName === "Consulta comercial"
+      ? crm.prepare("UPDATE crm_contacts SET updated_at = ? WHERE id = ?").bind(now, contact.id)
+      : crm.prepare(`UPDATE crm_contacts
+          SET accepted_offer_id = ?, accepted_offer_name = ?, accepted_at = ?, updated_at = ?
+          WHERE id = ?`).bind(offerId, offerName, now, now, contact.id);
+
+    await crm.batch([
+      crm.prepare(`INSERT OR IGNORE INTO crm_sales_handoffs
+        (id, contact_id, offer_id, offer_name, customer_acceptance, status, validation_notes, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, 'pendiente_validacion', ?, ?, ?)`)
+        .bind(handoffId, contact.id, offerId, offerName, acceptance, reason, now, now),
+      contactUpdate,
+      crm.prepare("INSERT OR IGNORE INTO crm_ai_events (id, contact_id, event_type, details) VALUES (?, ?, ?, ?)")
+        .bind(`${handoffId}:event`, contact.id, "sales_handoff_created", details),
+    ]);
+
+    return "Solicitud registrada en SURGO como pendiente de validación humana. No es una contratación confirmada; un asesor debe verificar oferta, titularidad, cobertura, precio final y condiciones.";
+  },
+};
+
 const escalateToHumanTool: ToolDefinition = {
   name: "escalate_to_human",
   description:
@@ -379,13 +587,42 @@ const escalateToHumanTool: ToolDefinition = {
     required: ["reason"],
   },
   handler: async (args, ctx) => {
+    const reason = String(args.reason ?? "No reason given").slice(0, 500);
     const db = createDb(ctx.env.DB);
     await db.insert(agentEscalations).values({
       workspaceId: ctx.workspaceId,
       conversationId: ctx.conversationId ?? null,
       remoteJid: ctx.remoteJid ?? null,
-      reason: String(args.reason ?? "No reason given").slice(0, 500),
+      reason,
     });
-    return "Escalated to a human agent — they'll follow up shortly.";
+
+    // When the customer explicitly asks for an advisor, mirror that request
+    // into SURGO's validation queue if the consent-gated bridge is enabled.
+    if (
+      ctx.config.businessName.trim().toLowerCase() === "surgo" &&
+      ctx.env.SURGO_CRM_DB &&
+      ctx.env.SURGO_CRM_SYNC_ENABLED === "true" &&
+      ctx.conversationId
+    ) {
+      const latestInbound = await db
+        .select({ body: messages.body })
+        .from(messages)
+        .where(and(eq(messages.conversationId, ctx.conversationId), eq(messages.direction, "in")))
+        .orderBy(desc(messages.createdAt))
+        .limit(1)
+        .get();
+      if (latestInbound?.body && isExplicitHumanAcceptance(latestInbound.body)) {
+        const handoff = await recordSurgoSalesHandoffTool.handler({
+          offer_name: "Consulta comercial",
+          customer_acceptance: latestInbound.body,
+          reason,
+        }, ctx);
+        if (handoff.startsWith("Solicitud registrada en SURGO")) return handoff;
+      }
+    }
+
+    return ctx.config.businessName.trim().toLowerCase() === "surgo"
+      ? "He marcado la conversación para revisión de un asesor. No se ha confirmado ni registrado una contratación."
+      : "Escalated to a human agent — they will follow up.";
   },
 };

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start"
 import { env } from "cloudflare:workers"
-import { applySafeMediaHeaders } from "@workspace/db"
+import { applySafeMediaHeaders, createDb, and, eq, sql, conversations, contacts, member } from "@workspace/db"
 import { getCurrentUser, requireCurrentPermission } from "./auth"
 import { callEngine, readEngineJson } from "./wa-engine"
 
@@ -41,10 +41,45 @@ export const serverConnectSession = createServerFn({ method: "POST" })
     )
   })
 
+/**
+ * Agent accounts may send only inside conversations assigned to them.
+ * Owners and admins retain workspace-wide access. Assignment is checked
+ * server-side against the actual WhatsApp session + recipient JID.
+ */
+async function assertAssignedChatAccess(workspaceId: string, sessionId: string, jid: string) {
+  const current = await getCurrentUser()
+  if (!current?.user?.id) throw new Error("Unauthorized")
+  const db = createDb(env.DB)
+  const membership = await db.select({ role: member.role })
+    .from(member)
+    .where(and(eq(member.organizationId, workspaceId), eq(member.userId, current.user.id)))
+    .get()
+  if (!membership) throw new Error("Unauthorized")
+  if (["owner", "admin"].includes(membership.role.toLowerCase())) return
+
+  const assigned = await db.select({ id: conversations.id })
+    .from(conversations)
+    .leftJoin(contacts, eq(contacts.id, conversations.contactId))
+    .where(and(
+      eq(conversations.workspaceId, workspaceId),
+      eq(conversations.waSessionId, sessionId),
+      eq(contacts.jid, jid),
+      eq(conversations.kind, "direct"),
+      // Either the conversation or its contact must be assigned to this agent.
+      // An explicit assignment to another agent always denies access.
+      sql`(conversations.assigned_to = ${current.user.id} OR contacts.assigned_to = ${current.user.id})`,
+      sql`(conversations.assigned_to IS NULL OR conversations.assigned_to = ${current.user.id})`,
+      sql`(contacts.assigned_to IS NULL OR contacts.assigned_to = ${current.user.id})`
+    ))
+    .get()
+  if (!assigned) throw new Error("This customer is not assigned to your account.")
+}
+
 export const serverSendMsg = createServerFn({ method: "POST" })
   .validator((data: { sessionId: string; to: string; text: string }) => data)
   .handler(async ({ data }) => {
     const workspaceId = await requireWorkspace("send_messages")
+    await assertAssignedChatAccess(workspaceId, data.sessionId, data.to)
     return readEngineJson<SendResult>(
       `/session/${data.sessionId}/send`,
       workspaceId,
@@ -81,6 +116,7 @@ export const serverSendMedia = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const workspaceId = await requireWorkspace("send_messages")
+    await assertAssignedChatAccess(workspaceId, data.sessionId, data.to)
     const bytes = Uint8Array.from(atob(data.fileBase64), (char) =>
       char.charCodeAt(0)
     )
@@ -108,6 +144,7 @@ export const serverSendTemplate = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const workspaceId = await requireWorkspace("send_messages")
+    await assertAssignedChatAccess(workspaceId, data.sessionId, data.to)
     return readEngineJson<SendResult>(
       `/session/${data.sessionId}/send-template`,
       workspaceId,

@@ -1,4 +1,4 @@
-import { createDb, and, eq, sql, applySafeMediaHeaders, isAllowedUploadMime, normalizeMime, waSessions, conversations, messages, broadcastCampaigns, contacts, agentConfigs, agentWebhookTools } from "@workspace/db";
+import { createDb, and, eq, inArray, sql, applySafeMediaHeaders, isAllowedUploadMime, normalizeMime, waSessions, conversations, messages, broadcastCampaigns, contacts, agentConfigs, agentWebhookTools, docChunks } from "@workspace/db";
 import {
   startCampaign,
   handleBroadcastBatch
@@ -11,6 +11,7 @@ import { pruneWebhookDeliveries } from "./automation";
 import { handleAgentMessage } from "./ai-agent/agent";
 import { loadAgentConfig, invalidateConfigCache } from "./ai-agent/config";
 import { ingestDocument } from "./ai-agent/rag";
+import { SURGO_PERU_CATALOGUE } from "./ai-agent/prompts/surgo-catalogue";
 import { listWorkspaceWebhookTools } from "./ai-agent/tools";
 import { resolveCaller, assertCallerWorkspace, unauthorized, forbidden, assertSafeOutboundUrlWithDns, MAX_MEDIA_UPLOAD_BYTES, MAX_SEND_MEDIA_BYTES  } from "./security";
 import {
@@ -27,6 +28,7 @@ import { publicMessage, publicStatus } from "./errors";
 import { readJson } from "./json";
 import * as Sentry from "@sentry/cloudflare";
 import { scrubSentryEvent } from "@workspace/db/sentry-scrub";
+import { isSurgoContactAiEligible } from "./surgo-crm-sync";
 
 export { WhatsAppSession } from "./session/whatsapp-session";
 export { Scheduler } from "./scheduler";
@@ -62,6 +64,10 @@ export interface Env {
   WHATSAPP_SESSION: DurableObjectNamespace;
   SCHEDULER: DurableObjectNamespace;
   DB: D1Database;
+  /** Optional one-way bridge to SURGO's existing commercial CRM D1. */
+  SURGO_CRM_DB?: D1Database;
+  /** Explicit opt-in switch for writing WhatsApp activity into SURGO CRM. */
+  SURGO_CRM_SYNC_ENABLED?: string;
   MEDIA: R2Bucket;
   BROADCAST_QUEUE: Queue<BroadcastQueueMessage>;
   AI: Ai;
@@ -89,6 +95,8 @@ export interface Env {
    * dashboard or via `wrangler secret put AIG_GATEWAY_ID`; defaults to the
    * auto-provisioned "default" gateway when unset.
    */
+  /** Groq API key used by the SURGO classifier and response generator. */
+  GROQ_API_KEY?: string;
   AIG_GATEWAY_ID?: string;
   /**
    * Opt-in flag ("true") to persist raw request/response payloads in
@@ -515,14 +523,27 @@ async function route(request: Request, env: Env): Promise<Response> {
       if (!parsed.success) {
         return Response.json({ ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" }, { status: 400 });
       }
-      const { workspaceId, message, conversationId, waSessionId, remoteJid, phone, isGroup } = parsed.data;
+      const { workspaceId, message, conversationId, waSessionId, remoteJid, phone, isGroup, preview, previewThread } = parsed.data;
       const scopeError = assertCallerWorkspace(caller, workspaceId);
       if (scopeError) return scopeError;
+      if (preview && (caller.kind !== "internal" || conversationId || waSessionId || remoteJid || phone || isGroup)) {
+        return Response.json({ ok: false, error: "preview_requires_internal_isolated_request" }, { status: 400 });
+      }
       const config = await loadAgentConfig(env, workspaceId);
-      if (!config.enabled) {
+      if (!config.enabled && !preview) {
         return Response.json({ ok: false, error: "agent_disabled" }, { status: 409 });
       }
-      const reply = await handleAgentMessage(env, config, { message, conversationId, waSessionId, remoteJid, customerPhone: phone, isGroup });
+      if (!preview && config.businessName.trim().toLowerCase() === "surgo") {
+        if (!env.SURGO_CRM_DB || env.SURGO_CRM_SYNC_ENABLED !== "true") {
+          return Response.json({ ok: false, error: "surgo_crm_sync_disabled" }, { status: 409 });
+        }
+        const jidPhone = remoteJid?.match(/^(\d+)@s\.whatsapp\.net$/)?.[1];
+        const customerPhone = String(phone ?? jidPhone ?? "").replace(/\D/g, "");
+        if (!(await isSurgoContactAiEligible(env.SURGO_CRM_DB, customerPhone))) {
+          return Response.json({ ok: false, error: "surgo_contact_not_eligible" }, { status: 403 });
+        }
+      }
+      const reply = await handleAgentMessage(env, config, { message, conversationId, waSessionId, remoteJid, customerPhone: phone, isGroup, preview, previewThread });
       return Response.json({ ok: true, ...reply });
     } catch (err: any) {
       captureError(err, { module: "agent-reply" });
@@ -582,7 +603,46 @@ async function route(request: Request, env: Env): Promise<Response> {
           .values({ workspaceId, ...values })
           .onConflictDoUpdate({ target: agentConfigs.workspaceId, set: { ...values, updatedAt: new Date() } });
         await invalidateConfigCache(env, workspaceId);
-        return Response.json({ ok: true });
+
+        // Refresh the versioned SURGO catalogue in the workspace RAG store.
+        // Remove v1 chunks first so obsolete catalogue facts cannot compete with v2.
+        const savedConfig = await loadAgentConfig(env, workspaceId);
+        let catalogueSeeded = false;
+        if (savedConfig.businessName.trim().toLowerCase() === "surgo") {
+          const previousChunks = await db
+            .select({ id: docChunks.id })
+            .from(docChunks)
+            .where(and(
+              eq(docChunks.workspaceId, workspaceId),
+              inArray(docChunks.docId, ["surgo-peru-catalogue-v1", "surgo-peru-catalogue-v2"]),
+            ))
+            .all();
+          if (previousChunks.length > 0) {
+            const previousIds = previousChunks.map((row) => row.id);
+            await env.AGENT_VECTORIZE.deleteByIds(previousIds).catch(() => {});
+            await db.delete(docChunks).where(and(
+              eq(docChunks.workspaceId, workspaceId),
+              inArray(docChunks.docId, ["surgo-peru-catalogue-v1", "surgo-peru-catalogue-v2"]),
+            ));
+          }
+          const currentCatalogue = await db
+            .select({ id: docChunks.id })
+            .from(docChunks)
+            .where(and(
+              eq(docChunks.workspaceId, workspaceId),
+              eq(docChunks.docId, "surgo-peru-catalogue-v3"),
+            ))
+            .get();
+          if (!currentCatalogue) {
+            await ingestDocument(env, savedConfig, {
+              source: "Catalogo comercial SURGO Perú — versión 2026-12-13",
+              docId: "surgo-peru-catalogue-v3",
+              text: SURGO_PERU_CATALOGUE,
+            });
+            catalogueSeeded = true;
+          }
+        }
+        return Response.json({ ok: true, catalogueSeeded });
       } catch (err: any) {
         captureError(err, { module: "agent-config" });
         return Response.json(

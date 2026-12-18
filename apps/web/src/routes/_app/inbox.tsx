@@ -16,7 +16,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { getSessions } from "@/features/integrations/hooks/use-sessions"
 
 export const Route = createFileRoute("/_app/inbox")({
-  staticData: { title: "Inbox" },
+  staticData: { title: "Bandeja de entrada" },
   // Lets Search deep-link straight into a conversation (?conversationId=...)
   // instead of just landing on the inbox and making the person hunt for it.
   validateSearch: (

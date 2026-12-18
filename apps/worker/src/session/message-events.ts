@@ -14,6 +14,7 @@ import { findAutoReply, dispatchWebhookEvent } from "../automation";
 import { maybeAiAutoReply } from "../ai-autoreply";
 import { indexMessageForSearch } from "../search";
 import { TtlCache } from "../ttl-cache";
+import { syncSurgoCrmMessage } from "../surgo-crm-sync";
 
 // Group subject for the search index metadata -- was one D1 read per group message.
 const groupNameCache = new TtlCache<string | null>(5 * 60_000);
@@ -113,6 +114,37 @@ export async function processLiveMessage(
     return;
   }
 
+  // Optional one-way sync into SURGO's existing commercial CRM.
+  // It syncs activity and consented message history; consent/AI flags are never enabled here.
+  // When SURGO CRM is bound, keep all automated replies off until its consent/opt-out
+  // state is actively synchronized. This makes the default deployment fail closed.
+  let surgoDoNotContact = ctx.env.SURGO_CRM_SYNC_ENABLED !== "true" || !ctx.env.SURGO_CRM_DB;
+  if (ctx.env.SURGO_CRM_DB && ctx.env.SURGO_CRM_SYNC_ENABLED === "true") {
+    const bridgeWork = syncSurgoCrmMessage(ctx.env.SURGO_CRM_DB, {
+      remoteJid: parsed.remoteJid,
+      fromMe: parsed.fromMe,
+      body: parsed.body,
+      waMessageId: parsed.waMessageId,
+      timestampMs: parsed.timestampMs,
+      pushName: parsed.pushName,
+    });
+    if (parsed.fromMe && ctx.waitUntil) {
+      // Outbound activity is metadata-only and can be recorded in the background.
+      ctx.waitUntil(bridgeWork.catch((err: any) => ctx.log("error", `SURGO CRM sync failed: ${err?.message || err}`)));
+    } else {
+      // Inbound sync is awaited so a stored opt-out suppresses any automatic reply
+      // to this message and to subsequent messages from this contact.
+      try {
+        surgoDoNotContact = await bridgeWork;
+      } catch (err: any) {
+        // Fail closed: if consent/opt-out state cannot be checked, do not send
+        // an automated response that could violate a customer's opt-out.
+        surgoDoNotContact = true;
+        ctx.log("error", `SURGO CRM sync failed; automatic reply suppressed: ${err?.message || err}`);
+      }
+    }
+  }
+
   // Broadcast to WebSocket subscribers so the CRM inbox updates in real-time.
   // Includes conversationPatch so the client can optimistically update the
   // conversation list without a D1 query.
@@ -190,7 +222,7 @@ export async function processLiveMessage(
   // agent as a fallback when no rule matched. Only for genuinely fresh
   // messages -- see AUTO_REPLY_MAX_AGE_MS above.
   const isFresh = upsertType === "notify" || Date.now() - parsed.timestampMs < AUTO_REPLY_MAX_AGE_MS;
-  if (!parsed.fromMe && ctx.socket && parsed.body && isFresh) {
+  if (!parsed.fromMe && !surgoDoNotContact && ctx.socket && parsed.body && isFresh) {
     try {
       const isGroup = parsed.remoteJid.endsWith("@g.us");
       const senderJid = parsed.participant ?? parsed.remoteJid;

@@ -43,7 +43,7 @@ On a new machine: `pnpm exec wrangler login`, export `BACKUP_ENCRYPTION_KEY`, th
 Keep `BACKUP_ENCRYPTION_KEY` somewhere outside the backup (a password manager, plus the GitHub Actions secret). If its only copy is inside `.dev.vars`, it is locked inside the encrypted backup and you can't restore on a new machine. `--backup --cloud` refuses to upload without a key; pass `--allow-unencrypted` only if you really want a plain-text copy of your secrets in R2.
 
 **GitHub Actions deploy & backup.** CI renders the three files with `node scripts/config.mjs --from-env`. Add these under Settings → Secrets and variables → Actions:
-- Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID`, `KV_NAMESPACE_ID`, `BACKUP_ENCRYPTION_KEY`
+- Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` (Replyloom `whatsapp-ai`), `SURGO_CRM_D1_ID` (existing `surgo-crm-db`, worker binding only), `KV_NAMESPACE_ID`, `BACKUP_ENCRYPTION_KEY`
 - Variables: `APP_URL` (CRM origin), `ENGINE_URL` (engine Worker URL), `SENTRY_DSN` (optional), `BACKUP_R2_BUCKET` (optional, default `whatsapp-ai-backups`), `BACKUP_RETENTION_DAYS` (optional, default `30`)
 
 The deploy job skips cleanly when any of these is missing, for example on forks. The nightly D1 backup uses the same values.
@@ -52,13 +52,20 @@ The deploy job skips cleanly when any of these is missing, for example on forks.
 
 Runs `scripts/setup.sh`, which is idempotent (safe to re-run; it reuses anything that already exists):
 
-1. **D1 database** — creates `whatsapp-ai` if `apps/worker/wrangler.jsonc`'s `database_id` is still the placeholder, and writes the real id into both `apps/worker/wrangler.jsonc` and `apps/web/wrangler.jsonc` (they must point at the *same* database).
-2. **R2 bucket** — creates `whatsapp-ai-media` for message media.
-3. **Queue** — creates `wa-broadcast-dispatch`, used to stagger broadcast sends with randomized delays.
-4. **Vectorize indexes** — creates `wa-messages` (message search) and `wa-docs` (AI agent grounding), both 1024 dimensions, cosine similarity — matching the `@cf/baai/bge-m3` embedding model.
-5. **KV namespace** — creates `REPLY_CACHE` for the AI agent's exact-match answer cache + short-lived config cache, and writes its id into `apps/worker/wrangler.jsonc`.
-6. **D1 migrations** — applies everything in `packages/db/migrations` to the remote database.
-7. **Secrets** — generates `BETTER_AUTH_SECRET` (web), plus `WS_TOKEN_SECRET` and `ENGINE_INTERNAL_SECRET` (same value on both Workers), if they aren't already set.
+1. **Replyloom D1 database** — creates `whatsapp-ai` if missing and writes its id into both Worker configs. This is Replyloom's own database; it is separate from SURGO's commercial CRM.
+2. **SURGO CRM D1 binding** — discovers the already-existing `surgo-crm-db` by name and writes its ID only into `apps/worker/wrangler.jsonc`. It fails safely if that database is missing. It never creates this database and never applies Replyloom migrations to it.
+3. **R2 buckets** — creates `whatsapp-ai-media` for message media and `whatsapp-ai-backups` for restricted backups. R2 must be enabled on the Cloudflare account.
+4. **Queue** — creates `wa-broadcast-dispatch`, used to stagger broadcast sends with randomized delays.
+5. **Vectorize indexes** — creates `wa-messages` (message search) and `wa-docs` (AI agent grounding), both 1024 dimensions, cosine similarity — matching the `@cf/baai/bge-m3` embedding model.
+6. **KV namespace** — creates `REPLY_CACHE` for the AI agent's exact-match answer cache + short-lived config cache.
+7. **D1 migrations** — applies `packages/db/migrations` only to `whatsapp-ai`; never to `surgo-crm-db`.
+8. **Secrets** — generates `BETTER_AUTH_SECRET` (web), plus `WS_TOKEN_SECRET` and `ENGINE_INTERNAL_SECRET` (same value on both Workers), if they aren't already set.
+
+### SURGO CRM bridge behavior
+
+The optional `SURGO_CRM_DB` binding points to the existing `surgo-crm-db` database. Replyloom's own tables and migrations remain in `whatsapp-ai`. Before enabling sync, confirm imported `crm_contacts.phone` values use the same international digits as WhatsApp JIDs (including country code). The bridge deliberately avoids guessing local-number formats to prevent linking a message to the wrong customer.\n\nThe bridge only accepts live direct-message events with canonical phone JIDs; historical chat backfills, group chats, broadcasts and LID-only addresses are skipped rather than guessed. It synchronizes contact activity and metadata. Message bodies are copied only into the dedicated `crm_messages` table when `whatsapp_opt_in=1` and the contact has not opted out; they are never duplicated in `crm_ai_events`. New contacts keep WhatsApp consent and AI disabled. An automatic reply is allowed only when the existing CRM contact has both `whatsapp_opt_in=1` and `ai_enabled=1`, and `do_not_contact` is not set. Recognized opt-out phrases set `do_not_contact`; opted-out contacts and inbound messages whose CRM consent state cannot be checked are excluded from automatic replies. Before enabling the sales agent, populate `crm_products` with verified active offers, keeping each campaign separate and filling price, currency, details, installation, permanence, eligibility and `valid_until`. The AI's `lookup_surgo_offers` tool returns only active, non-expired records; with an empty catalogue or missing validity it must not quote prices.
+
+The bridge does not initiate prospecting or send campaigns. When enabled, the SURGO AI can create a `crm_sales_handoffs` record only after verifying an explicit customer acceptance against the latest inbound message and checking `whatsapp_opt_in=1`, `ai_enabled=1`, `active=1`, and `do_not_contact=0`. Every handoff is `pendiente_validacion`; human staff must validate coverage, titularity, price and contract. No automated sale is marked complete. It is disabled by default with `SURGO_CRM_SYNC_ENABLED="false"`; while this switch is off or the CRM binding is missing, automated replies are suppressed. Only switch it to `"true"` after the test deployment and explicit approval.
 
 After it finishes, set your real URLs: `BETTER_AUTH_URL` in `apps/web/wrangler.jsonc` (Better Auth uses it for cookies and redirects), `CORS_ORIGIN` in `apps/worker/wrangler.jsonc`, and `VITE_ENGINE_URL` in `apps/web/wrangler.jsonc` and `apps/web/.env.production`.
 

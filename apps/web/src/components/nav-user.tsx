@@ -47,7 +47,7 @@ export function NavUser({ user }: { user: AuthUser }) {
     try {
       await logout()
     } catch (err: any) {
-      toast.error(err?.message ?? "Couldn't sign you out. Please try again.")
+      toast.error(err?.message ?? "No se pudo cerrar la sesión. Inténtalo nuevamente.")
       return
     }
     navigate({ to: "/login" })
@@ -81,7 +81,7 @@ export function NavUser({ user }: { user: AuthUser }) {
             </Avatar>
             <div className="grid flex-1 text-start text-sm leading-tight">
               <span className="truncate font-medium">
-                {user.name ?? "User"}
+                {user.name ?? "Usuario"}
               </span>
               <span className="truncate text-xs text-sidebar-foreground">
                 {user.email}

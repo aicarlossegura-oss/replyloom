@@ -12,6 +12,7 @@ export * from "./webhooks";
 export * from "./roles";
 export * from "./notifications";
 export * from "./agent";
+export * from "./surgo";
 export * from "./teams";
 export * from "./contact-lists";
 export * from "./counts";

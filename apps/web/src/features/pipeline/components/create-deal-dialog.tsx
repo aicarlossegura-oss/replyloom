@@ -148,16 +148,16 @@ export function CreateDealDialog({
       {!editing && (
         <SheetTrigger render={<Button />}>
           <PlusIcon />
-          New Lead
+          Nuevo lead
         </SheetTrigger>
       )}
       <SheetContent side="right">
         <SheetHeader>
-          <SheetTitle>{editing ? "Edit Lead" : "Create Lead"}</SheetTitle>
+          <SheetTitle>{editing ? "Editar oportunidad" : "Crear oportunidad"}</SheetTitle>
           <SheetDescription>
             {editing
-              ? "Update this lead's details."
-              : "Add a new lead to your pipeline."}
+              ? "Actualiza los datos de esta oportunidad."
+              : "Añade una oportunidad al embudo comercial."}
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
@@ -167,11 +167,11 @@ export function CreateDealDialog({
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Lead opportunity</FormLabel>
+                  <FormLabel>Nombre de la oportunidad</FormLabel>
                   <FormControl>
                     <Input
                       id="deal-title"
-                      placeholder="e.g. Website redesign"
+                      placeholder="Ej. Fibra + móvil - portabilidad"
                       {...field}
                     />
                   </FormControl>
@@ -184,9 +184,9 @@ export function CreateDealDialog({
               name="contactId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Lead contact</FormLabel>
+                  <FormLabel>Contacto</FormLabel>
                   <Input
-                    placeholder="Search by name or number"
+                    placeholder="Buscar por nombre o número"
                     value={contactSearch}
                     onChange={(e) => setContactSearch(e.target.value)}
                   />
@@ -203,8 +203,8 @@ export function CreateDealDialog({
                           {(v) => {
                             if (!v)
                               return contacts.length
-                                ? "Select a contact"
-                                : "No contacts yet"
+                                ? "Seleccionar contacto"
+                                : "Aún no hay contactos"
                             const c = contacts.find((contact) => contact.id === v)
                             return c ? (c.name ?? c.phoneNumber ?? c.jid) : ""
                           }}
@@ -236,7 +236,7 @@ export function CreateDealDialog({
                           {(v) =>
                             v
                               ? (stages.find((s) => s.id === v)?.name ?? "")
-                              : "Select a stage"
+                              : "Seleccionar etapa"
                           }
                         </SelectValue>
                       </SelectTrigger>
@@ -258,7 +258,7 @@ export function CreateDealDialog({
               name="value"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Value (optional)</FormLabel>
+                  <FormLabel>Valor estimado (S/)</FormLabel>
                   <FormControl>
                     <Input
                       id="deal-value"
@@ -280,10 +280,10 @@ export function CreateDealDialog({
               >
                 {submitting && <Loader2Icon className="animate-spin" />}
                 {submitting
-                  ? "Saving..."
+                  ? "Guardando..."
                   : editing
-                    ? "Save changes"
-                    : "Create"}
+                    ? "Guardar cambios"
+                    : "Crear"}
               </Button>
             </SheetFooter>
           </form>
