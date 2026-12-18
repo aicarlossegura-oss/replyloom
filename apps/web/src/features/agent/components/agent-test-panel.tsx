@@ -4,7 +4,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Panel } from "@workspace/ui/components/panel"
 import { Badge } from "@workspace/ui/components/badge"
-import { Loader2Icon, SendIcon, SparklesIcon, RotateCcwIcon } from "lucide-react"
+import { Loader2Icon, SendIcon, SparklesIcon, RotateCcwIcon, DownloadIcon } from "lucide-react"
 import { getAgentConfig, testAgentReply } from "@/features/agent/hooks/use-agent"
 import type { AgentReplyResult } from "@/features/agent/hooks/use-agent"
 
@@ -53,6 +53,28 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
     testMutation.reset()
   }
 
+  function exportTranscript() {
+    const content = [
+      "SURGO · REPORTE DE PRUEBA DE MARCELA",
+      `Fecha: ${new Date().toLocaleString("es-PE")}`,
+      `Campaña evaluada: ${evaluationCampaign}`,
+      "",
+      ...turns.map((turn) => {
+        const role = turn.role === "customer" ? "CLIENTE" : turn.role === "supervisor" ? "EVALUACIÓN INTERNA SURGO" : "MARCELA";
+        return `${role}:\n${turn.text}`;
+      }),
+      "",
+      "Nota: simulación interna. No representa mensajes enviados por WhatsApp ni ventas registradas.",
+    ].join("\n\n")
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `surgo-prueba-marcela-${new Date().toISOString().slice(0, 10)}.txt`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <Panel className="p-4 sm:p-5">
       <div className="flex flex-col gap-3">
@@ -66,6 +88,7 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
               Chat de prueba con intervención interna de evaluación SURGO.
             </p>
           </div>
+          {turns.length > 0 && <Button variant="outline" size="sm" onClick={exportTranscript}><DownloadIcon className="size-4" /> Exportar prueba</Button>}
           <Button variant="outline" size="sm" onClick={reset} disabled={turns.length === 0 && !message}>
             <RotateCcwIcon className="size-4" /> Reiniciar
           </Button>
